@@ -1,0 +1,110 @@
+# The story so far
+
+*A plain-English recap of the whole project, from the start, kept up to date at
+every milestone. Read this first after a break. Last updated: 2026-12-02.*
+
+## The idea in one sentence
+
+Teach a small AI model, running on an ordinary laptop, to read a description of
+an AI system and say where it falls under the EU AI Act: banned, high-risk,
+transparency only, minimal, out of scope, or "a person should look at this".
+
+## Think of it as hiring a junior colleague
+
+| Phase | In the analogy | Status |
+|---|---|---|
+| 1. The marking machine | Build a fair way to mark the junior's work | Done |
+| 2. The rulebook | Write down how decisions are made | Done |
+| 3. The exam | Write 100 questions with a checked answer key | In progress (36 of 100) |
+| 4. Pick a candidate | Four small models sit the exam; choose the best | Not started |
+| Later: training | Teach the winner, then make it sit the exam again | Later |
+
+---
+
+## Phase 0: deciding before building
+
+Before any code, everything was written down so the goalposts could not move:
+
+- **The goal, as numbers:** when the model answers, it is right at least 90% of the
+  time; it answers at least 75% of cases; and it beats the untrained model by more
+  than luck could explain.
+- **The rules:** 45 testable requirements and 64 test cases, written before code.
+- **A design review:** five independent reviewers found 59 problems in the plan,
+  all fixed before building started.
+
+## Phase 1: a model on the laptop, and a fair marker
+
+**The project skeleton.** Folders, tools, and a guard that blocks any workplace
+name from reaching this public repository.
+
+**A real model on the Mac.** A small open model, Qwen, with 0.8 billion
+*parameters* (the numbers inside the model that hold what it knows). We use a
+*4-bit* version, where each number is stored compactly: 652 MB in total, answering
+in about 1.6 seconds. Untrained, its answers were wrong and garbled.
+
+**The practice fine-tune, run by the owner.** About 300 labelled public examples.
+The words that matter:
+
+- **Fine-tuning:** showing a model examples with correct answers, so it adjusts its
+  numbers to answer like them.
+- **LoRA:** instead of changing all 0.8 billion numbers, attach a small add-on (an
+  *adapter*) and train only that: 0.24% of the numbers, a 7.2 MB file. That is how
+  training fits on a laptop.
+- **Loss:** a score for how wrong the model's guesses are. Lower is better. Training
+  means nudging the numbers, over and over, to make it smaller.
+- **Training loss vs validation loss:** training loss is measured on the examples the
+  model studies; validation loss on examples it never studies. The second is the
+  honest one, because a model can memorise what it studies.
+- **Steps and batch size:** one step looks at a few examples and nudges the numbers
+  once; batch size is how many examples per step.
+
+What happened: validation loss fell from 1.00 to 0.15 in 300 steps (12 minutes,
+peak memory 6.4 GB), and the model went from 5 to 16 right out of 20 unseen
+examples. **The lesson:** halfway through, the loss already looked excellent, yet
+every answer was broken; the model looped, repeating article numbers. A good loss
+is not a good result. You have to read real answers, which is why everything
+since has been about a strict exam.
+
+**A strict marker.** A missing field, a second sentence, or any date in an answer
+counts as wrong. Every score carries an honest range: "7 out of 10" really means
+"somewhere between 40% and 89%", which is why the real exam has 100 questions.
+Cited articles are checked against the real law, including the July 2026 changes.
+
+## Phase 2: the rules
+
+**The rulebook ("labelling guideline").** Six possible answers, a fixed order of
+questions, 18 worked examples, and four owner decisions, such as: when something
+is not stated, assume the normal case; and a system in a high-risk area only
+escapes "high-risk" if the description clearly says it does a small, harmless task.
+
+**The prompt.** The instructions the model reads before each case, generated
+automatically from the rulebook, so the two can never disagree.
+
+**The dates table.** When each rule applies, checked against the EU's Official
+Journal. The model never learns dates, because laws change; the table can be
+updated in a minute. (For example, two new bans started on 2 December 2026, a date
+the table already held.)
+
+## Phase 3: the exam (now)
+
+**The exam tools** check every case and every judgement and refuse anything
+inconsistent, naming the problem.
+
+**The exam itself.** Claude writes a made-up case with a suggested answer; the
+owner checks it. The owner chose a finance-heavy exam (their field), and chose to
+let Claude decide the clear-cut cases while the owner judges every tricky one.
+Every case records who decided it.
+
+## What comes next
+
+- **Phase 4:** four different small models sit the same exam on the laptop; the
+  owner chooses one, using the scores and the licence rules written in advance.
+- **Then the real training:** fine-tune the winner on properly written examples and
+  measure it on the same exam. The before-and-after score is the project's result.
+
+## Where to go deeper
+
+- [The whole picture](000-the-whole-picture.md), the six-step story.
+- [The film](012-video.html), seven narrated minutes on the first fine-tune.
+- [The learning log](README.md), one entry per step, with check questions.
+- [How this was built](../how-this-was-built.md), the method.

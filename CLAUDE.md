@@ -38,7 +38,9 @@ confidentiality check runs before every commit. There is no margin for a quiet f
   live stats. Keep it that way without being asked: at every milestone run
   `.venv/bin/python scripts/repo_stats.py` (refreshes the README's "Progress at a
   glance" block from the repo; never hand-edit that block), keep the README's
-  "Start here" paths, the learning index and `docs/how-this-was-built.md` current.
+  "Start here" paths, the learning index and `docs/how-this-was-built.md` current,
+  and refresh `docs/learning/the-story-so-far.md` (the owner's plain-English recap
+  from the start, which they read after a break).
 - **Confidentiality is a hard rule.** No employer name, no internal figures, no
   internal team or committee names, anywhere in the repo or its history. Public
   regulation text and freshly written cases only.

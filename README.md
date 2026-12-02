@@ -36,6 +36,9 @@ Target date 16 November 2026.
 
 Pick the path that fits you:
 
+- **Catching up, or new here.** Read [the story so far](docs/learning/the-story-so-far.md):
+  the whole project in plain English, kept up to date.
+
 - **Curious, no technical background.** Read
   [the whole picture](docs/learning/000-the-whole-picture.md) (a six-step story about
   training a junior colleague), then watch [the seven-minute film](docs/learning/012-video.html).

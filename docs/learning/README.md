@@ -7,6 +7,9 @@ came up, what you just learned, and a few check questions.
 
 This is separate from `notebook/`, which records individual training runs.
 
+**Catching up?** Start with [the story so far](the-story-so-far.md), a plain-English
+recap of the whole project that is updated at every milestone.
+
 | Entry | Step | Date |
 |---|---|---|
 | [000](000-the-whole-picture.md) | The whole picture, in plain English: read first | 2026-10-27 |
