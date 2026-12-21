@@ -15,7 +15,7 @@ transparency only, minimal, out of scope, or "a person should look at this".
 |---|---|---|
 | 1. The marking machine | Build a fair way to mark the junior's work | Done |
 | 2. The rulebook | Write down how decisions are made | Done |
-| 3. The exam | Write 100 questions with a checked answer key | In progress (60 of 100 judged) |
+| 3. The exam | Write 100 questions with a checked answer key | In progress (80 of 100 judged) |
 | 4. Pick a candidate | Four small models sit the exam; choose the best | Not started |
 | Later: training | Teach the winner, then make it sit the exam again | Later |
 
