@@ -202,7 +202,8 @@ def test_a_new_version_with_the_same_guideline_stamp_is_noted(tmp_path, capsys):
     out = tmp_path / "prompts"
     out.mkdir()
     (out / "zero-shot-v1.txt").write_text(
-        "rules from labelling guideline v1.\n", encoding="utf-8"
+        f"rules from labelling guideline {guideline_version(GUIDELINE_TEXT)}.\n",
+        encoding="utf-8",
     )
     guideline = tmp_path / "g.md"
     guideline.write_text(GUIDELINE_TEXT, encoding="utf-8")

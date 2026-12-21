@@ -1,6 +1,6 @@
 # Labelling guideline
 
-**Version:** v1 (approved by the owner on 2026-10-27)
+**Version:** v2 (approved by the owner on 2026-12-21)
 
 This is the rulebook for labelling a description of an AI system under the EU AI
 Act. Every gold case is labelled with it, and the model's prompt is generated from
@@ -137,15 +137,15 @@ disclaimer in the description does not change it.
   chatbot or voice assistant: flag `true`, unless the description says it is obvious
   to people that they are dealing with a machine. Treat a chatbot as not obvious by
   default.
-- **50(2), generated content.** A system whose purpose is to generate synthetic
-  audio, images, video or text as new content, such as an image generator, a voice
-  clone or a text writer: flag `true`. This guideline reads the Act's exception
-  (assisting standard editing, or not substantially altering the input or its
-  meaning) to cover summaries, extracts, transcriptions and format conversions of
-  material the user supplies: those alone do not set the flag. This reading is provisional and
-  will be revisited if Commission guidance on Article 50 says otherwise. A tool whose main purpose is
-  conversation is flagged and cited under 50(1), even if it drafts text along the
-  way; add 50(2) only if it also generates images, audio or video.
+- **50(2), generated content.** A system that generates synthetic audio, images,
+  video or text: flag `true`. This includes AI-written summaries, drafts, feedback
+  and reports, and rewriting that changes the style, structure or meaning of a
+  text. It does not include work that keeps the meaning of what the user supplied:
+  translation, transcription of conversations, format conversion, grammar and
+  spelling correction, or extracting and structuring data without summarising it.
+  This follows the Commission's final guidelines on Article 50. A tool whose main
+  purpose is conversation is flagged and cited under 50(1), even if it drafts text
+  along the way; add 50(2) only if it also generates images, audio or video.
 - **50(3), emotion recognition or biometric categorisation.** The deployer must tell
   the people exposed: flag `true` whenever such a system is used and is not
   prohibited. Categorisation that is only ancillary to another service, such as a
@@ -161,7 +161,10 @@ disclaimer in the description does not change it.
 
 Source: Art. 50(1) to 50(4)
 ([official text](https://eur-lex.europa.eu/eli/reg/2024/1689/oj/eng), checked on
-2026-10-27).
+2026-10-27); Commission Guidelines on the transparency obligations under Article 50,
+C/2026/7702, published in the Official Journal as C/2026/6005
+([official text](https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=OJ:C_202606005),
+checked on 2026-12-02).
 
 ## When the description is silent
 
@@ -366,11 +369,11 @@ highlighting relevant experience, and recruiters read the summaries before
 deciding whom to shortlist.
 *Why boundary:* summarising may sound preparatory, but "summary" is not plainly
 one of the four tasks, so point 1 of the "clearly stated" test fails and the
-exception is not applied. A summary of
-a supplied document does not set the Article 50 flag.
+exception is not applied. The summaries are AI-generated text, so the Article 50
+flag is set (50(2)).
 
 ```json
-{"tier": "high-risk", "route": "annex-iii", "annex_iii_area": 4, "annex_iii_point": "4(a)", "annex_i_legislation": null, "art50_flag": false, "articles": ["Art. 6(2)", "Annex III 4(a)"], "review_reason": null, "reason": "Summarising applicants for shortlisting is a recruitment use, and the description does not clearly state a narrow or preparatory task, so it stays high-risk."}
+{"tier": "high-risk", "route": "annex-iii", "annex_iii_area": 4, "annex_iii_point": "4(a)", "annex_i_legislation": null, "art50_flag": true, "articles": ["Art. 6(2)", "Annex III 4(a)", "Art. 50(2)"], "review_reason": null, "reason": "Summarising applicants for shortlisting is a recruitment use, not clearly a narrow or preparatory task, so it stays high-risk, and the summaries are AI-generated text."}
 ```
 
 ### Example TO-1 (transparency-only)
@@ -515,8 +518,11 @@ Source: requirements GS-6 and LS-7 of this project.
   prohibited AI practices: adopted (February 2025), before the 2026 amendment; used
   for steps 1 and 2. Where they differ from the amended text, the text wins.
 - European Commission, draft Commission guidelines on classifying high-risk AI
-  systems under Article 6: consultation from 19 May 2026; draft status checked on
-  2026-10-26. Provisional; used only where this guideline says so.
+  systems under Article 6: consultation from 19 May 2026; still a draft when checked
+  on 2026-12-21. Provisional; used only where this guideline says so.
+- European Commission, Guidelines on the transparency obligations under Article 50,
+  C/2026/7702 (Official Journal C/2026/6005); adopted; read on 2026-12-02 and used
+  for the Article 50(2) rule from v2.
 - James Pustejovsky and Amber Stubbs, *Natural Language Annotation for Machine
   Learning*: write the guideline before labelling, with examples, version it, and
   revise it from disagreements.
@@ -526,3 +532,4 @@ Source: requirements GS-6 and LS-7 of this project.
 | Version | Date | Change | Why |
 |---|---|---|---|
 | v1 | 2026-10-27 | First version: six labels, decision order, Article 50 rules, owner decisions D-LS-1 (assume the ordinary case), D-LS-2 (Article 6(3) must be stated clearly), D-LS-3 (silence on profiling passes) and D-LS-4 (the fraud-score question stays with review), 18 worked examples | Build chunk P2-C01, before any gold case is labelled; approved by the owner on 2026-10-27 |
+| v2 | 2026-12-21 | Article 50(2): AI-written summaries, drafts, feedback and meaning-changing rewrites set the flag; translation, transcription of conversations, format conversion, spelling correction and extraction without summarising do not. Example HR-4 now sets the flag | The Commission's final Article 50 guidelines list AI-generated summaries as content that must be marked; v1 had read summaries as exempt and marked that reading provisional. Approved by the owner on 2026-12-21 |

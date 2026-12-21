@@ -57,7 +57,10 @@ def test_build_writes_v1_from_the_guideline(tmp_path):
     assert result.returncode == 0, result.stderr
     prompt = (out / "zero-shot-v1.txt").read_text(encoding="utf-8")
 
-    assert "labelling guideline v1" in prompt
+    version = re.search(
+        r"^\*\*Version:\*\* (v\d+)", GUIDELINE.read_text(encoding="utf-8"), re.MULTILINE
+    )[1]
+    assert f"labelling guideline {version}" in prompt
     for label, definition in label_definitions(GUIDELINE.read_text(encoding="utf-8")):
         assert f"{label}: {definition}" in prompt
     for heading in RULE_SECTIONS:
@@ -91,7 +94,7 @@ def test_changed_guideline_gives_a_new_version(tmp_path):
     out = tmp_path / "prompts"
     build(guideline, out)
     guideline.write_text(
-        text.replace("**Version:** v1", "**Version:** v2"), encoding="utf-8"
+        re.sub(r"\*\*Version:\*\* v\d+", "**Version:** v99", text), encoding="utf-8"
     )
     assert build(guideline, out).returncode == 0
     assert (out / "zero-shot-v2.txt").exists()

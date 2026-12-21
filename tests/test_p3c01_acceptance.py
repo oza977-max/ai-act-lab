@@ -3,6 +3,7 @@
 import csv
 import hashlib
 import json
+import re
 import subprocess
 import sys
 
@@ -10,6 +11,9 @@ import pytest
 from conftest import ROOT
 
 GUIDELINE = ROOT / "docs" / "guideline" / "labelling-guideline.md"
+VERSION = re.search(
+    r"^\*\*Version:\*\* (v\d+)", GUIDELINE.read_text(encoding="utf-8"), re.MULTILINE
+)[1]
 FILLER_TEXT = (
     "The organisation is fictional and the system is described in plain words for the "
     "purpose of this test, with enough detail to reach the minimum length that the gold "
@@ -107,7 +111,7 @@ def spread():
                 "description": description,
                 "tags": tags,
                 "draft": draft,
-                "guideline_version": "v1",
+                "guideline_version": VERSION,
             }
         )
     return drafts
@@ -239,7 +243,7 @@ def test_full_gold_build(workspace):
     # TC-GS-6-01: never-train on every case; metadata names the file's fingerprint.
     assert all(c["never_train"] is True for c in cases)
     assert meta["sha256"] == hashlib.sha256(gold_path.read_bytes()).hexdigest()
-    assert meta["guideline_version"] == "v1" and meta["build_date"] == "2026-11-10"
+    assert meta["guideline_version"] == VERSION and meta["build_date"] == "2026-11-10"
     # The evaluation can read it.
     from lab.evaluate import load_gold
 

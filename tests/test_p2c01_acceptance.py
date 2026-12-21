@@ -121,9 +121,13 @@ def test_review_rule_is_narrow_and_names_three_reasons(text):
 
 
 def test_tc_ls_7_01_version_and_change_log(text):
-    assert re.search(r"^\*\*Version:\*\* v1\b", text, re.MULTILINE)
+    version = re.search(r"^\*\*Version:\*\* (v\d+)\b", text, re.MULTILINE)
+    assert version
     log = section(text, "Change log")
     assert re.search(r"^\| v1 \|", log, re.MULTILINE)
+    # The current version is the last change-log entry (LS-7).
+    rows = re.findall(r"^\| (v\d+) \|", log, re.MULTILINE)
+    assert rows[-1] == version.group(1)
 
 
 def test_tc_ls_8_01_article_6_3_rule_names_draft_guidance(text):

@@ -18,6 +18,7 @@ from lab.gold import (
     record_to_cells,
     write_sheet,
 )
+from lab.prompt import guideline_version
 
 GUIDELINE = ROOT / "docs" / "guideline" / "labelling-guideline.md"
 
@@ -477,7 +478,11 @@ def test_a_draft_batch_without_a_sheet_is_named(full):
 def test_a_hand_edited_guideline_version_is_caught(batch):
     case = one_case(guideline_version="v0")
     drafts, sheet = batch(case)
-    edit_rows(sheet, decision="accept", guideline_version="v1")
+    edit_rows(
+        sheet,
+        decision="accept",
+        guideline_version=guideline_version(GUIDELINE.read_text(encoding="utf-8")),
+    )
     assert any("differs from the draft's" in p for p in problems(drafts, sheet))
 
 
