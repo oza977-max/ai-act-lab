@@ -27,10 +27,10 @@ and the owner approved it. The [zero-shot prompt](prompts/zero-shot-v1.txt) is n
 generated from that guideline, so the two cannot drift apart. The
 [dates-and-duties table](data/dates/dates-table.toml) is built, every date read
 from the Official Journal, and the owner approved it. Phase 2 is complete.
-Phase 3 is under way: 40 of the 100 gold cases are written and judged, leaning
+Phase 3 is under way: 60 of the 100 gold cases are written and judged, leaning
 towards finance, the owner's field. In December the Commission's final guidance on
 Article 50 changed how AI-written summaries are treated, so the rulebook, the prompt
-and the exam moved to version 2. Next: batches 3 to 5.
+and the exam moved to version 2. Next: batches 4 and 5.
 Target date 16 November 2026.
 
 ## Start here
@@ -64,7 +64,7 @@ Pick the path that fits you:
 | Independent review passes | 26 passes over 9 chunks; 55 serious findings caught and fixed before commit |
 | Learning entries | 20, plus 1 film |
 | Training runs logged | 1 |
-| Commits | 72 |
+| Commits | 74 |
 
 **Build log.** Each chunk is reviewed by an independent reviewer until a pass finds nothing serious; the numbers show the serious findings each pass found.
 
