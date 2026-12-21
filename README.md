@@ -27,9 +27,10 @@ and the owner approved it. The [zero-shot prompt](prompts/zero-shot-v1.txt) is n
 generated from that guideline, so the two cannot drift apart. The
 [dates-and-duties table](data/dates/dates-table.toml) is built, every date read
 from the Official Journal, and the owner approved it. Phase 2 is complete.
-Phase 3 is under way: the gold-set tools are built and the first batch of 20
-cases is judged (the owner agreed with every draft they reviewed). The set leans
-towards finance, the owner's field. Next: batches 2 to 5.
+Phase 3 is under way: 40 of the 100 gold cases are written and judged, leaning
+towards finance, the owner's field. In December the Commission's final guidance on
+Article 50 changed how AI-written summaries are treated, so the rulebook, the prompt
+and the exam moved to version 2. Next: batches 3 to 5.
 Target date 16 November 2026.
 
 ## Start here
@@ -54,16 +55,16 @@ Pick the path that fits you:
 <!-- stats:start -->
 ## Progress at a glance
 
-*Counted from the repository by `scripts/repo_stats.py` on 2026-11-07; nothing in this block is typed by hand.*
+*Counted from the repository by `scripts/repo_stats.py` on 2026-12-21; nothing in this block is typed by hand.*
 
 | Measure | Now |
 |---|---|
 | Build chunks done | 9 of 21 (2 of 4 phases complete) |
 | Automated tests | 420 passing |
 | Independent review passes | 26 passes over 9 chunks; 55 serious findings caught and fixed before commit |
-| Learning entries | 19, plus 1 film |
+| Learning entries | 20, plus 1 film |
 | Training runs logged | 1 |
-| Commits | 68 |
+| Commits | 72 |
 
 **Build log.** Each chunk is reviewed by an independent reviewer until a pass finds nothing serious; the numbers show the serious findings each pass found.
 
@@ -235,6 +236,11 @@ Kept here on purpose: these are the most useful lessons.
   Reviewers (5, 1 and 0 serious findings) also showed how ordinary spreadsheet
   habits could lock the owner out. Now every surprise is reported by case id,
   and nothing Claude drafts reaches the owner unless it reads back unchanged.
+- **A provisional rule earned its label.** The first rulebook read AI-written
+  summaries as exempt from Article 50 marking, and said that reading was
+  provisional. The Commission's final guidance (November 2026) said otherwise.
+  Because the rule was marked, the fix was quick: rulebook v2, prompt v2, and two
+  exam cases re-judged, with every case re-stamped so no answers mix versions.
 - **Ten cases say little.** The 10-case practice exam scores 7 of 10, with a 95%
   interval of 40% to 89%. Every number in the report now carries its interval.
 - **Time estimates.** Early deadline options suggested months; the honest estimate

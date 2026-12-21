@@ -31,3 +31,4 @@ recap of the whole project that is updated at every milestone.
 | [016](016-the-prompt.md) | The prompt, generated from the guideline (P2-C02) | 2026-10-27 |
 | [017](017-dates-table.md) | The dates-and-duties table, checked against the Official Journal (P2-C03) | 2026-10-27 |
 | [018](018-gold-tooling.md) | The gold set and its tools, and how you review a batch (P3-C01) | 2026-10-27 |
+| [019](019-when-the-guidance-changes.md) | When official guidance changes the rulebook (guideline v2) | 2026-12-21 |

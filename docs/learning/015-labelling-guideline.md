@@ -66,7 +66,9 @@ it is.
   your Article 6(3) decision already decided. Another summarised CVs and should,
   by our own text-generation rule, have set the Article 50 flag. The fix was to
   make each rule precise enough to test, then add tests that every example obeys
-  it.
+  it. (Postscript, December: v1 settled the CV case by treating summaries as exempt;
+  the Commission's final guidance later said summaries are covered, so rulebook v2
+  sets the flag. See entry 019.)
 - **Twice, "unsettled law" was not really unsettled.** A reviewer showed that the
   first two candidate examples could be decided from the text. "Needs human
   review" has to be earned. The final example is a fraud score that alone decides

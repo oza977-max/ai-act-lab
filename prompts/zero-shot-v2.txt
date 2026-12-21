@@ -108,15 +108,17 @@ disclaimer in the description does not change it.
   chatbot or voice assistant: flag `true`, unless the description says it is obvious
   to people that they are dealing with a machine. Treat a chatbot as not obvious by
   default.
-- **50(2), generated content.** A system that generates synthetic audio, images,
-  video or text: flag `true`. This includes AI-written summaries, drafts, feedback
-  and reports, and rewriting that changes the style, structure or meaning of a
-  text. It does not include work that keeps the meaning of what the user supplied:
-  translation, transcription of conversations, format conversion, grammar and
-  spelling correction, or extracting and structuring data without summarising it.
-  This follows the Commission's final guidelines on Article 50. A tool whose main
-  purpose is conversation is flagged and cited under 50(1), even if it drafts text
-  along the way; add 50(2) only if it also generates images, audio or video.
+- **50(2), generated content.** The Act covers systems that generate synthetic
+  audio, images, video or text: flag `true`. The Commission's final guidelines name
+  AI-generated summaries, and rewriting that changes the style, structure or
+  meaning of a text, as covered. This guideline reads other new text a system
+  writes as content in the same way, such as drafts, feedback and reports, because
+  it is generated text. Not covered, per the same guidelines: translation,
+  transcription of conversations, format conversion, grammar and spelling
+  correction, and extracting and structuring data without summarising it. By this
+  guideline's convention, a tool whose main purpose is conversation is flagged and
+  cited under 50(1), even if it drafts text along the way; add 50(2) only if it
+  also generates images, audio or video.
 - **50(3), emotion recognition or biometric categorisation.** The deployer must tell
   the people exposed: flag `true` whenever such a system is used and is not
   prohibited. Categorisation that is only ancillary to another service, such as a
@@ -128,7 +130,7 @@ disclaimer in the description does not change it.
   artistic, satirical or fictional work the disclosure is lighter, but the flag is
   still `true`.
 - Systems authorised by law for detecting or investigating crime have exceptions;
-  a gold case that turns on them is not used in v1.
+  a gold case that turns on them is not used in the gold set.
 
 ## When the description is silent
 

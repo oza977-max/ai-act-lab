@@ -1,7 +1,7 @@
 # The story so far
 
 *A plain-English recap of the whole project, from the start, kept up to date at
-every milestone. Read this first after a break. Last updated: 2026-12-02.*
+every milestone. Read this first after a break. Last updated: 2026-12-21.*
 
 ## The idea in one sentence
 
@@ -15,7 +15,7 @@ transparency only, minimal, out of scope, or "a person should look at this".
 |---|---|---|
 | 1. The marking machine | Build a fair way to mark the junior's work | Done |
 | 2. The rulebook | Write down how decisions are made | Done |
-| 3. The exam | Write 100 questions with a checked answer key | In progress (36 of 100) |
+| 3. The exam | Write 100 questions with a checked answer key | In progress (40 of 100 written) |
 | 4. Pick a candidate | Four small models sit the exam; choose the best | Not started |
 | Later: training | Teach the winner, then make it sit the exam again | Later |
 
@@ -84,6 +84,12 @@ automatically from the rulebook, so the two can never disagree.
 Journal. The model never learns dates, because laws change; the table can be
 updated in a minute. (For example, two new bans started on 2 December 2026, a date
 the table already held.)
+
+**Rulebook v2 (December).** The Commission's final guidance on transparency said
+AI-written summaries must be marked as AI-made; our first rulebook had read them as
+exempt, and had flagged that reading as provisional. The rulebook, the prompt and
+the exam were all updated to v2 the same day, and two exam cases changed their
+transparency flag.
 
 ## Phase 3: the exam (now)
 

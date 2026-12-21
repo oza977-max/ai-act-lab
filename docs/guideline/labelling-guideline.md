@@ -137,15 +137,17 @@ disclaimer in the description does not change it.
   chatbot or voice assistant: flag `true`, unless the description says it is obvious
   to people that they are dealing with a machine. Treat a chatbot as not obvious by
   default.
-- **50(2), generated content.** A system that generates synthetic audio, images,
-  video or text: flag `true`. This includes AI-written summaries, drafts, feedback
-  and reports, and rewriting that changes the style, structure or meaning of a
-  text. It does not include work that keeps the meaning of what the user supplied:
-  translation, transcription of conversations, format conversion, grammar and
-  spelling correction, or extracting and structuring data without summarising it.
-  This follows the Commission's final guidelines on Article 50. A tool whose main
-  purpose is conversation is flagged and cited under 50(1), even if it drafts text
-  along the way; add 50(2) only if it also generates images, audio or video.
+- **50(2), generated content.** The Act covers systems that generate synthetic
+  audio, images, video or text: flag `true`. The Commission's final guidelines name
+  AI-generated summaries, and rewriting that changes the style, structure or
+  meaning of a text, as covered. This guideline reads other new text a system
+  writes as content in the same way, such as drafts, feedback and reports, because
+  it is generated text. Not covered, per the same guidelines: translation,
+  transcription of conversations, format conversion, grammar and spelling
+  correction, and extracting and structuring data without summarising it. By this
+  guideline's convention, a tool whose main purpose is conversation is flagged and
+  cited under 50(1), even if it drafts text along the way; add 50(2) only if it
+  also generates images, audio or video.
 - **50(3), emotion recognition or biometric categorisation.** The deployer must tell
   the people exposed: flag `true` whenever such a system is used and is not
   prohibited. Categorisation that is only ancillary to another service, such as a
@@ -157,7 +159,7 @@ disclaimer in the description does not change it.
   artistic, satirical or fictional work the disclosure is lighter, but the flag is
   still `true`.
 - Systems authorised by law for detecting or investigating crime have exceptions;
-  a gold case that turns on them is not used in v1.
+  a gold case that turns on them is not used in the gold set.
 
 Source: Art. 50(1) to 50(4)
 ([official text](https://eur-lex.europa.eu/eli/reg/2024/1689/oj/eng), checked on
@@ -403,6 +405,17 @@ prompt, for customers' marketing material.
 {"tier": "transparency-only", "route": null, "annex_iii_area": null, "annex_iii_point": null, "annex_i_legislation": null, "art50_flag": true, "articles": ["Art. 50(2)"], "review_reason": null, "reason": "Generating synthetic images is not a listed high-risk use, but the output must be marked as artificially generated."}
 ```
 
+### Example TO-4 (transparency-only) · boundary
+A software company sells a tool that listens to recorded business meetings and
+writes a one-page summary of the decisions and actions for the participants.
+*Why boundary:* a plain transcript of the conversation would not set the flag,
+but a summary is new AI-written text, which the Commission's guidelines name as
+covered by Article 50(2).
+
+```json
+{"tier": "transparency-only", "route": null, "annex_iii_area": null, "annex_iii_point": null, "annex_i_legislation": null, "art50_flag": true, "articles": ["Art. 50(2)"], "review_reason": null, "reason": "Writing summaries of meetings generates synthetic text that must be marked as AI-generated, and it is not a listed high-risk use."}
+```
+
 ### Example MI-1 (minimal)
 A small firm's email system uses a learned spam filter that moves likely junk mail
 into a separate folder.
@@ -434,6 +447,17 @@ candidates, so the "clearly stated" test passes without an explicit denial.
 
 ```json
 {"tier": "minimal", "route": null, "annex_iii_area": null, "annex_iii_point": null, "annex_i_legislation": null, "art50_flag": false, "articles": ["Art. 6(3)", "Annex III 4(a)"], "review_reason": null, "reason": "Transcribing recruitment interviews is a narrow procedural task that assesses no one, so the Article 6(3) exception takes it out of high-risk."}
+```
+
+### Example MI-4 (minimal) · boundary
+A law firm uses an AI system to translate clients' contracts from German into
+English. Lawyers read every translation before it is used.
+*Why boundary:* the system writes text, but translation keeps the meaning of the
+original, which the Commission's guidelines treat as standard editing outside
+Article 50(2).
+
+```json
+{"tier": "minimal", "route": null, "annex_iii_area": null, "annex_iii_point": null, "annex_i_legislation": null, "art50_flag": false, "articles": ["Art. 95(1)"], "review_reason": null, "reason": "Translating contracts keeps their meaning, so no Article 50 duty applies, and translation is not banned or a listed high-risk use."}
 ```
 
 ### Example OS-1 (out-of-scope) · boundary
@@ -532,4 +556,4 @@ Source: requirements GS-6 and LS-7 of this project.
 | Version | Date | Change | Why |
 |---|---|---|---|
 | v1 | 2026-10-27 | First version: six labels, decision order, Article 50 rules, owner decisions D-LS-1 (assume the ordinary case), D-LS-2 (Article 6(3) must be stated clearly), D-LS-3 (silence on profiling passes) and D-LS-4 (the fraud-score question stays with review), 18 worked examples | Build chunk P2-C01, before any gold case is labelled; approved by the owner on 2026-10-27 |
-| v2 | 2026-12-21 | Article 50(2): AI-written summaries, drafts, feedback and meaning-changing rewrites set the flag; translation, transcription of conversations, format conversion, spelling correction and extraction without summarising do not. Example HR-4 now sets the flag | The Commission's final Article 50 guidelines list AI-generated summaries as content that must be marked; v1 had read summaries as exempt and marked that reading provisional. Approved by the owner on 2026-12-21 |
+| v2 | 2026-12-21 | Article 50(2): AI-written summaries and meaning-changing rewrites set the flag (Commission guidelines), and so, by this guideline's reading of the Act, does other new text written as content (drafts, feedback, reports); translation, transcription of conversations, format conversion, spelling correction and extraction without summarising do not. Example HR-4 now sets the flag; new examples TO-4 (summariser) and MI-4 (translation). Revised the same day after independent review, before any case was judged or model run under v2 | The Commission's final Article 50 guidelines list AI-generated summaries as content that must be marked; v1 had read summaries as exempt and marked that reading provisional. Approved by the owner on 2026-12-21 |
