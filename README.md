@@ -14,7 +14,7 @@ that is right about nine times in ten on the cases it answers, hands the rest to
 human, and runs with no data leaving the laptop. This is a learning project, not
 legal advice.
 
-**Status (2026-10-27):** planning complete and reviewed; build in progress. The
+**Status (2026-12-23):** planning complete and reviewed; build in progress. The
 evaluation tool works and now marks answers strictly (a wrong field, a missing box
 or a second sentence makes an answer count as wrong, and any date in an answer is
 flagged), a first model runs on the laptop, and the owner has run a first practice
@@ -27,11 +27,14 @@ and the owner approved it. The [zero-shot prompt](prompts/zero-shot-v1.txt) is n
 generated from that guideline, so the two cannot drift apart. The
 [dates-and-duties table](data/dates/dates-table.toml) is built, every date read
 from the Official Journal, and the owner approved it. Phase 2 is complete.
-Phase 3 is under way: 80 of the 100 gold cases are written and judged, leaning
-towards finance, the owner's field. In December the Commission's final guidance on
-Article 50 changed how AI-written summaries are treated, so the rulebook, the prompt
-and the exam moved to version 2. Next: the last batch of 20.
-Target date 16 November 2026.
+Phase 3's exam is built: 100 gold cases, judged and fingerprinted, leaning towards
+finance, the owner's field. The owner judged 45 cases, including all 32 hard ones;
+Claude accepted 55 clear-cut ones, and every case records who decided it. In December the Commission's final guidance on
+Article 50 changed how AI-written summaries are treated, so the rulebook and the
+prompt moved to version 2 and every exam case was re-checked under it. Next: a blind re-check of 20 cases, then
+Phase 4, the bake-off of four candidate models. The first target date (16 November
+2026) was missed; the owner chose to keep going at a sustainable pace instead of
+setting a new one.
 
 ## Start here
 
@@ -55,16 +58,16 @@ Pick the path that fits you:
 <!-- stats:start -->
 ## Progress at a glance
 
-*Counted from the repository by `scripts/repo_stats.py` on 2026-12-21; nothing in this block is typed by hand.*
+*Counted from the repository by `scripts/repo_stats.py` on 2026-12-23; nothing in this block is typed by hand.*
 
 | Measure | Now |
 |---|---|
-| Build chunks done | 9 of 21 (2 of 4 phases complete) |
+| Build chunks done | 14 of 21 (2 of 4 phases complete) |
 | Automated tests | 420 passing |
-| Independent review passes | 26 passes over 9 chunks; 55 serious findings caught and fixed before commit |
-| Learning entries | 20, plus 1 film |
+| Independent review passes | 33 passes over 14 chunks; 70 serious findings caught and fixed before commit |
+| Learning entries | 21, plus 1 film |
 | Training runs logged | 1 |
-| Commits | 76 |
+| Commits | 80 |
 
 **Build log.** Each chunk is reviewed by an independent reviewer until a pass finds nothing serious; the numbers show the serious findings each pass found.
 
@@ -79,11 +82,11 @@ Pick the path that fits you:
 | P2-C02 | Prompt build | 1 → 1 → 0 | [handover](build/handovers/P2-C02.md) |
 | P2-C03 | Dates table | 6 → 3 → 0 | [handover](build/handovers/P2-C03.md) |
 | P3-C01 | Gold tooling | 5 → 1 → 0 | [handover](build/handovers/P3-C01.md) |
-| P3-C02 | Gold batch 1 | not started |  |
-| P3-C03 | Gold batch 2 | not started |  |
-| P3-C04 | Gold batch 3 | not started |  |
-| P3-C05 | Gold batch 4 | not started |  |
-| P3-C06 | Gold batch 5 | not started |  |
+| P3-C02 | Gold batch 1 | 2 → 0 | [handover](build/handovers/P3-C02.md) |
+| P3-C03 | Gold batch 2 | not recorded | [handover](build/handovers/P3-C03.md) |
+| P3-C04 | Gold batch 3 | not recorded | [handover](build/handovers/P3-C04.md) |
+| P3-C05 | Gold batch 4 | not recorded | [handover](build/handovers/P3-C05.md) |
+| P3-C06 | Gold batch 5 | 6 → 2 → 1 → 4 → 0 | [handover](build/handovers/P3-C06.md) |
 | P3-C07 | Blind re-label | not started |  |
 | P4-C00 | Spike: candidate builds | not started |  |
 | P4-C01 | Licence criteria | not started |  |
@@ -133,8 +136,9 @@ output, scored with two numbers together (accuracy when answering, and share
 answered), because accuracy alone can be bought by refusing everything (Geifman and
 El-Yaniv, NeurIPS 2017). Every number carries a 95% interval (Miller, 2024).
 
-The measuring stick is built first: a labelling guideline, 100 hand-checked "gold"
-cases, and an evaluation tool proven on a ten-case set small enough to count by hand.
+The measuring stick is built first: a labelling guideline, 100 "gold" cases (45
+judged by the owner, including every hard case; 55 clear-cut ones accepted by
+Claude), and an evaluation tool proven on a ten-case set small enough to count by hand.
 
 **Who decides the gold labels.** Claude drafts every case with a proposed answer.
 The owner judges every hard case: boundary cases, cases that turn on the
@@ -239,8 +243,20 @@ Kept here on purpose: these are the most useful lessons.
 - **A provisional rule earned its label.** The first rulebook read AI-written
   summaries as exempt from Article 50 marking, and said that reading was
   provisional. The Commission's final guidance (November 2026) said otherwise.
-  Because the rule was marked, the fix was quick: rulebook v2, prompt v2, and two
-  exam cases re-judged, with every case re-stamped so no answers mix versions.
+  Because the rule was marked, the fix was quick: rulebook v2 and prompt v2; two
+  cases gained the transparency flag and two others gained a cited article, and every
+  case was re-stamped so no answers mix versions.
+- **"Fictional" names were sometimes real.** An independent legal review of all
+  100 cases found no wrong tier or route (one case, reworded for clarity, moved to a
+  different Annex III point within the same area), but several invented company names belonged to
+  real organisations (one, a US bank, appeared in 14 cases). Every
+  organisation and place name was replaced with a coined word and web-checked.
+  The old names remain visible in this repository's history; the owner chose to
+  fix forward and say so here rather than rewrite history. None was the owner's
+  workplace.
+- **An answer key nobody disagreed with.** The owner changed none of the 45
+  drafted answers they judged (Claude accepted the other 55). That may mean good drafts, or that agreeing was too easy; the blind
+  re-check of 20 cases is there to tell the two apart.
 - **Ten cases say little.** The 10-case practice exam scores 7 of 10, with a 95%
   interval of 40% to 89%. Every number in the report now carries its interval.
 - **Time estimates.** Early deadline options suggested months; the honest estimate

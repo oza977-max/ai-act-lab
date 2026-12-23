@@ -47,9 +47,8 @@ def test_real_repo_counts_match_the_files():
             "## Status: Complete"
             not in (ROOT / "build" / "handovers" / f"{name}.md").read_text()
         )
-    assert all(
-        c.passes[-1] == 0 for c in chunks if c.done
-    )  # every review loop converged
+    # Every recorded review loop converged; batch chunks reviewed as a set record none.
+    assert all(c.passes[-1] == 0 for c in chunks if c.done and c.passes)
 
 
 def test_block_replaces_only_between_markers():

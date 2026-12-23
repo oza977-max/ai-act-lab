@@ -1,7 +1,7 @@
 # The story so far
 
 *A plain-English recap of the whole project, from the start, kept up to date at
-every milestone. Read this first after a break. Last updated: 2026-12-21.*
+every milestone. Read this first after a break. Last updated: 2026-12-23.*
 
 ## The idea in one sentence
 
@@ -15,7 +15,7 @@ transparency only, minimal, out of scope, or "a person should look at this".
 |---|---|---|
 | 1. The marking machine | Build a fair way to mark the junior's work | Done |
 | 2. The rulebook | Write down how decisions are made | Done |
-| 3. The exam | Write 100 questions with a checked answer key | In progress (80 of 100 judged) |
+| 3. The exam | Write 100 questions with a checked answer key | Built (blind re-check to come) |
 | 4. Pick a candidate | Four small models sit the exam; choose the best | Not started |
 | Later: training | Teach the winner, then make it sit the exam again | Later |
 
@@ -87,9 +87,9 @@ the table already held.)
 
 **Rulebook v2 (December).** The Commission's final guidance on transparency said
 AI-written summaries must be marked as AI-made; our first rulebook had read them as
-exempt, and had flagged that reading as provisional. The rulebook, the prompt and
-the exam were all updated to v2 the same day, and two exam cases changed their
-transparency flag.
+exempt, and had flagged that reading as provisional. The rulebook and the prompt
+moved to v2 the same day, every exam case was re-checked under it, and two exam cases
+changed their transparency flag.
 
 ## Phase 3: the exam (now)
 
@@ -99,7 +99,14 @@ inconsistent, naming the problem.
 **The exam itself.** Claude writes a made-up case with a suggested answer; the
 owner checks it. The owner chose a finance-heavy exam (their field), and chose to
 let Claude decide the clear-cut cases while the owner judges every tricky one.
-Every case records who decided it.
+Every case records who decided it: the owner 45, including all 32 hard ones; Claude 55.
+
+**The exam is built (December).** All 100 cases passed every quota and were
+fingerprinted. A legal review found no wrong tier or route, but some invented company
+names turned out to belong to real firms; every name was replaced with a coined
+word. The owner changed none of the drafted answers they judged, so a blind re-check of 20
+cases, done at least two days later without seeing the answers, will measure how
+consistent the labels really are.
 
 ## What comes next
 
