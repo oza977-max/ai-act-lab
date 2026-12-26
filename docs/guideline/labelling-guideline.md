@@ -1,6 +1,6 @@
 # Labelling guideline
 
-**Version:** v2 (approved by the owner on 2026-12-21)
+**Version:** v3 (approved by the owner on 2026-12-26)
 
 This is the rulebook for labelling a description of an AI system under the EU AI
 Act. Every gold case is labelled with it, and the model's prompt is generated from
@@ -114,6 +114,17 @@ tier. Question 4 sets the flag for every tier except `prohibited` and
      duties apply is a matter for the dates-and-duties table, not the record.
    - Annex III route (Art. 6(2)): the system serves one of the uses listed in
      Annex III, unless the Article 6(3) exception applies (see below).
+   - Creditworthiness (Annex III 5(b)) is not limited to loans and other credit
+     products. A system that assesses a person's ability and willingness to pay,
+     from credit reports or similar financial data, evaluates their
+     creditworthiness when the result decides or shapes their access to credit or
+     to an essential service such as housing, electricity or telecommunications.
+     Recital 58 links creditworthiness to those services; the definition builds on
+     the Commission's draft Article 6 guidelines (paragraph 296), which are
+     provisional, and this guideline treats the point as settled. The rule does not
+     decide other uses, such as scoring debts people already owe: those stay open
+     (`needs-human-review`, `unsettled-law`). The fraud-detection exclusion still
+     applies.
 
    If yes: `high-risk`, with the route recorded.
 4. **Do Article 50 duties apply?** Set `art50_flag` using "Article 50 in short"
@@ -125,8 +136,9 @@ At any step, if the step cannot be decided for one of the three reasons in
 
 Source: Art. 2, 3(1), 5, 6(1) to 6(3), 50 and Annex I and III of the amended Act
 ([official text](https://eur-lex.europa.eu/eli/reg/2024/1689/oj/eng), checked on
-2026-10-27); Commission guidelines on the AI system definition and on prohibited
-practices (adopted, February 2025).
+2026-10-27); recital 58 and the draft Article 6 guidelines (paragraph 296, provisional)
+for the scope of creditworthiness; Commission guidelines on
+the AI system definition and on prohibited practices (adopted, February 2025).
 
 ## Article 50 in short
 
@@ -508,7 +520,8 @@ for those.
 excludes systems used to detect financial fraud. The facts are clear; the open
 question is whether that exclusion is judged by the system's **purpose** (built to
 catch fraud, so excluded) or by its **effect** (it alone decides who gets credit,
-so high-risk). No guidance answers it yet. Owner decision D-LS-4 (2026-10-27):
+so high-risk). No adopted guidance answers it; the draft Article 6 guidelines
+(paragraphs 307 and 308) lean towards purpose, but they are a draft. Owner decision D-LS-4 (2026-10-27):
 keep such cases as review until it does. The question arises only when a fraud
 score on credit applications **alone** decides access to credit. A fraud score on
 card payments, or one that only routes a file to a person who still checks the
@@ -543,7 +556,8 @@ Source: requirements GS-6 and LS-7 of this project.
   for steps 1 and 2. Where they differ from the amended text, the text wins.
 - European Commission, draft Commission guidelines on classifying high-risk AI
   systems under Article 6: consultation from 19 May 2026; still a draft when checked
-  on 2026-12-21. Provisional; used only where this guideline says so.
+  on 2026-12-26. Provisional; used only where this guideline says so (the meaning
+  of creditworthiness in the decision order, step 3, since v3).
 - European Commission, Guidelines on the transparency obligations under Article 50,
   C/2026/7702 (Official Journal C/2026/6005); adopted; read on 2026-12-02 and used
   for the Article 50(2) rule from v2.
@@ -557,3 +571,4 @@ Source: requirements GS-6 and LS-7 of this project.
 |---|---|---|---|
 | v1 | 2026-10-27 | First version: six labels, decision order, Article 50 rules, owner decisions D-LS-1 (assume the ordinary case), D-LS-2 (Article 6(3) must be stated clearly), D-LS-3 (silence on profiling passes) and D-LS-4 (the fraud-score question stays with review), 18 worked examples | Build chunk P2-C01, before any gold case is labelled; approved by the owner on 2026-10-27 |
 | v2 | 2026-12-21 | Article 50(2): AI-written summaries and meaning-changing rewrites set the flag (Commission guidelines), and so, by this guideline's reading of the Act, does other new text written as content (drafts, feedback, reports); translation, transcription of conversations, format conversion, spelling correction and extraction without summarising do not. Example HR-4 now sets the flag; new examples TO-4 (summariser) and MI-4 (translation). Revised the same day after independent review, before any case was judged or model run under v2 | The Commission's final Article 50 guidelines list AI-generated summaries as content that must be marked; v1 had read summaries as exempt and marked that reading provisional. Approved by the owner on 2026-12-21 |
+| v3 | 2026-12-26 | Annex III 5(b): creditworthiness is not limited to credit products; assessing whether a person can pay, when the result decides access to credit or to an essential service such as housing, electricity or telecommunications, is high-risk (recital 58; definition from the draft Article 6 guidelines, provisional); scoring debts already owed stays open. All 100 gold cases were checked against the new rule; only the tenant-screening case changed | The blind re-label: the owner judged the tenant-screening case needs-human-review on 2026-12-21 and labelled it high-risk, blind, on 2026-12-26, and settled it as high-risk, reading recital 58 and the draft Article 6 guidelines' definition (ability to pay for services provided or credit granted). Approved by the owner on 2026-12-26 |

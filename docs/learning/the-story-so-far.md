@@ -15,7 +15,7 @@ transparency only, minimal, out of scope, or "a person should look at this".
 |---|---|---|
 | 1. The marking machine | Build a fair way to mark the junior's work | Done |
 | 2. The rulebook | Write down how decisions are made | Done |
-| 3. The exam | Write 100 questions with a checked answer key | Built (blind re-check to come) |
+| 3. The exam | Write 100 questions with a checked answer key | Done: built and re-checked |
 | 4. Pick a candidate | Four small models sit the exam; choose the best | Not started |
 | Later: training | Teach the winner, then make it sit the exam again | Later |
 
@@ -91,7 +91,7 @@ exempt, and had flagged that reading as provisional. The rulebook and the prompt
 moved to v2 the same day, every exam case was re-checked under it, and two exam cases
 changed their transparency flag.
 
-## Phase 3: the exam (now)
+## Phase 3: the exam (done)
 
 **The exam tools** check every case and every judgement and refuse anything
 inconsistent, naming the problem.
@@ -99,7 +99,8 @@ inconsistent, naming the problem.
 **The exam itself.** Claude writes a made-up case with a suggested answer; the
 owner checks it. The owner chose a finance-heavy exam (their field), and chose to
 let Claude decide the clear-cut cases while the owner judges every tricky one.
-Every case records who decided it: the owner 45, including all 32 hard ones; Claude 55.
+Every case records who decided it: the owner 45, including all 32 hard ones; Claude 55
+(exam v1; after the re-check, exam v2 has 46 and 54, with 33 hard cases).
 
 **The exam is built (December).** All 100 cases passed every quota and were
 fingerprinted. A legal review found no wrong tier or route, but some invented company
@@ -107,6 +108,20 @@ names turned out to belong to real firms; every name was replaced with a coined
 word. The owner changed none of the drafted answers they judged, so a blind re-check of 20
 cases, done at least two days later without seeing the answers, will measure how
 consistent the labels really are.
+
+**The blind re-check (26 December).** Three days later the owner answered 20
+random exam cases blind, shuffled under neutral names so nothing hinted at the
+answers (an early version listed them in exam order, which did hint; the review
+caught it before any answer was given). Same answer on 19 of 20: kappa 0.92, with
+a range of 0.74 to 1.00 because 20 cases is a small sample. The target of 0.8 is
+met, though not proven. 12 of the 20 had been decided by Claude, so for those the
+check compared the owner's blind answer with Claude's: they matched on all 12, and
+on 7 of the 8 the owner had judged before. The one difference, a landlord's tenant-screening tool using credit reports,
+was settled as high-risk: the Act's recital 58 names housing as an essential
+service that credit scoring decides, and the Commission's draft guidance (not yet
+final) defines creditworthiness the same way. That became a rule (rulebook v3). To keep the
+exam's agreed mix, one plain credit case was swapped for a new hard one (scoring
+debts people already owe, which the law leaves open): exam v2. Phase 3 is done.
 
 ## What comes next
 

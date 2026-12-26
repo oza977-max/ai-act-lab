@@ -33,3 +33,4 @@ recap of the whole project that is updated at every milestone.
 | [018](018-gold-tooling.md) | The gold set and its tools, and how you review a batch (P3-C01) | 2026-10-27 |
 | [019](019-when-the-guidance-changes.md) | When official guidance changes the rulebook (guideline v2) | 2026-12-21 |
 | [020](020-the-exam-is-built.md) | The exam is built: 100 gold cases (gold batches 1 to 5) | 2026-12-23 |
+| [021](021-the-blind-re-check.md) | The blind re-check: is the answer key reliable? (kappa 0.92) | 2026-12-26 |

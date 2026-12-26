@@ -14,7 +14,7 @@ that is right about nine times in ten on the cases it answers, hands the rest to
 human, and runs with no data leaving the laptop. This is a learning project, not
 legal advice.
 
-**Status (2026-12-23):** planning complete and reviewed; build in progress. The
+**Status (2026-12-26):** planning complete and reviewed; build in progress. The
 evaluation tool works and now marks answers strictly (a wrong field, a missing box
 or a second sentence makes an answer count as wrong, and any date in an answer is
 flagged), a first model runs on the laptop, and the owner has run a first practice
@@ -23,15 +23,17 @@ cited articles are checked against the official text (including the July 2026
 amendment), and two models can be compared case by case. Phase 2 has started:
 the [labelling guideline](docs/guideline/labelling-guideline.md), the rulebook for
 every gold label, is drafted with 18 worked examples and four owner decisions,
-and the owner approved it. The [zero-shot prompt](prompts/zero-shot-v1.txt) is now
+and the owner approved it. The [zero-shot prompt](prompts/zero-shot-v3.txt) is now
 generated from that guideline, so the two cannot drift apart. The
 [dates-and-duties table](data/dates/dates-table.toml) is built, every date read
 from the Official Journal, and the owner approved it. Phase 2 is complete.
 Phase 3's exam is built: 100 gold cases, judged and fingerprinted, leaning towards
-finance, the owner's field. The owner judged 45 cases, including all 32 hard ones;
-Claude accepted 55 clear-cut ones, and every case records who decided it. In December the Commission's final guidance on
+finance, the owner's field. In the current exam (v2) the owner judged 46 cases, including all 33 hard ones;
+Claude accepted 54 clear-cut ones, and every case records who decided it. In December the Commission's final guidance on
 Article 50 changed how AI-written summaries are treated, so the rulebook and the
-prompt moved to version 2 and every exam case was re-checked under it. Next: a blind re-check of 20 cases, then
+prompt moved to version 2 and every exam case was re-checked under it. A blind re-check of 20 cases,
+three days later, gave the same answer on 19 (kappa 0.92, 95% interval 0.74 to 1.00, target 0.8).
+The one difference became a new rule (rulebook v3) and exam v2. Phase 3 is complete. Next:
 Phase 4, the bake-off of four candidate models. The first target date (16 November
 2026) was missed; the owner chose to keep going at a sustainable pace instead of
 setting a new one.
@@ -58,16 +60,16 @@ Pick the path that fits you:
 <!-- stats:start -->
 ## Progress at a glance
 
-*Counted from the repository by `scripts/repo_stats.py` on 2026-12-23; nothing in this block is typed by hand.*
+*Counted from the repository by `scripts/repo_stats.py` on 2026-12-26; nothing in this block is typed by hand.*
 
 | Measure | Now |
 |---|---|
-| Build chunks done | 14 of 21 (2 of 4 phases complete) |
-| Automated tests | 420 passing |
-| Independent review passes | 33 passes over 14 chunks; 70 serious findings caught and fixed before commit |
-| Learning entries | 21, plus 1 film |
+| Build chunks done | 15 of 21 (3 of 4 phases complete) |
+| Automated tests | 445 passing |
+| Independent review passes | 36 passes over 15 chunks; 76 serious findings caught and fixed before commit |
+| Learning entries | 22, plus 1 film |
 | Training runs logged | 1 |
-| Commits | 80 |
+| Commits | 87 |
 
 **Build log.** Each chunk is reviewed by an independent reviewer until a pass finds nothing serious; the numbers show the serious findings each pass found.
 
@@ -87,7 +89,7 @@ Pick the path that fits you:
 | P3-C04 | Gold batch 3 | not recorded | [handover](build/handovers/P3-C04.md) |
 | P3-C05 | Gold batch 4 | not recorded | [handover](build/handovers/P3-C05.md) |
 | P3-C06 | Gold batch 5 | 6 → 2 → 1 → 4 → 0 | [handover](build/handovers/P3-C06.md) |
-| P3-C07 | Blind re-label | not started |  |
+| P3-C07 | Blind re-label | 4 → 2 → 0 | [handover](build/handovers/P3-C07.md) |
 | P4-C00 | Spike: candidate builds | not started |  |
 | P4-C01 | Licence criteria | not started |  |
 | P4-C02 | Bake-off runner | not started |  |
@@ -136,9 +138,9 @@ output, scored with two numbers together (accuracy when answering, and share
 answered), because accuracy alone can be bought by refusing everything (Geifman and
 El-Yaniv, NeurIPS 2017). Every number carries a 95% interval (Miller, 2024).
 
-The measuring stick is built first: a labelling guideline, 100 "gold" cases (45
-judged by the owner, including every hard case; 55 clear-cut ones accepted by
-Claude), and an evaluation tool proven on a ten-case set small enough to count by hand.
+The measuring stick is built first: a labelling guideline, 100 "gold" cases (46
+judged by the owner, including every hard case; 54 clear-cut ones accepted by
+Claude, in exam v2), and an evaluation tool proven on a ten-case set small enough to count by hand.
 
 **Who decides the gold labels.** Claude drafts every case with a proposed answer.
 The owner judges every hard case: boundary cases, cases that turn on the
@@ -148,8 +150,8 @@ own clear-cut drafts, to save time (decision D-GS-2, 2026-11-07). Every gold cas
 records who decided it (`decided_by`), and the build reports the split, so readers
 can judge how much of the exam rests on a person's judgement. An exam partly
 labelled by the author of its drafts is weaker evidence than one judged entirely
-by a person; the blind re-label check (20 cases, judged again by the owner) is
-there to measure how much that matters.
+by a person; the blind re-label check (20 random cases, answered blind by the owner)
+measured how much that matters: 12 of the 20 had been decided by Claude, not judged by the owner; the owner's blind answer matched on all 12, and on 7 of the 8 they had judged before.
 
 ### 4. Compare base models instead of assuming one
 
@@ -184,6 +186,15 @@ measurement):
 | Validation loss | 1.003 at the start, 0.149 at the end, still falling |
 | Held-out label accuracy | 5 of 20 untrained (it said "high-risk" every time); 16 of 20 after training |
 | Halfway snapshot (step 200) | Good loss (0.176) but 0 usable answers: every answer looped repeating article numbers |
+
+**Answer-key check** (the owner answered 20 random exam cases blind, three days
+after building the exam, and only the tier was compared; [result](data/gold/relabel/score.json)):
+
+| | Result |
+|---|---|
+| Same answer | 19 of 20: 12 of 12 on cases Claude had decided, 7 of 8 on cases the owner had judged |
+| Cohen's kappa | 0.92 (95% interval 0.74 to 1.00); target 0.8, met but not proven. Agreement shows consistency, not that the answers are legally right |
+| The one difference | Tenant screening from credit reports; settled as high-risk, which became rulebook v3 and exam v2 |
 
 ## What went wrong, and how it was caught
 
@@ -256,7 +267,21 @@ Kept here on purpose: these are the most useful lessons.
   workplace.
 - **An answer key nobody disagreed with.** The owner changed none of the 45
   drafted answers they judged (Claude accepted the other 55). That may mean good drafts, or that agreeing was too easy; the blind
-  re-check of 20 cases is there to tell the two apart.
+  re-check of 20 cases was there to tell the two apart. Three days later the owner
+  gave the same answer on 19 of 20 (kappa 0.92; with 20 cases the 95% interval is
+  0.74 to 1.00, so the target of 0.8 is met but not proven).
+- **A "blind" check that wasn't.** The first re-check sheet listed cases by exam
+  number, and every batch of 20 runs in the same order of answers, so the order
+  hinted at the answers. The independent review caught it before any answer was
+  given; the sheet now shuffles the cases under neutral names. Five descriptions had
+  been shown once in the old order.
+- **Renting and credit.** The one re-check difference was a tenant-screening tool
+  using credit reports: needs-human-review the first time, high-risk the second.
+  The owner settled it as high-risk (recital 58 names housing as an essential
+  service decided by credit scoring; the definition used builds on the Commission's
+  draft Article 6 guidelines, which are provisional), which became rulebook v3. To keep the agreed
+  mix of answers, one plain credit case was retired and a new hard case added:
+  exam v2, with v1 kept unchanged.
 - **Ten cases say little.** The 10-case practice exam scores 7 of 10, with a 95%
   interval of 40% to 89%. Every number in the report now carries its interval.
 - **Time estimates.** Early deadline options suggested months; the honest estimate

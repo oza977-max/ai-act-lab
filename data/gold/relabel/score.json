@@ -1,0 +1,20 @@
+{
+  "n": 20,
+  "agreed": 19,
+  "kappa": 0.9237,
+  "low": 0.7386,
+  "high": 1.0,
+  "skipped_resamples": 0,
+  "target": 0.8,
+  "meets_target": true,
+  "gold_version": "v1",
+  "gold_sha256": "d4e1ea9183f6b4818f5b28b80b4270bc69ad1557a36d64c11b05aeafcbb99c93",
+  "gap_days": 3,
+  "disagreements": [
+    {
+      "id": "GC-078",
+      "first_label": "needs-human-review",
+      "second_label": "high-risk"
+    }
+  ]
+}

@@ -1,0 +1,24 @@
+{
+  "gold_version": "v2",
+  "build_date": "2026-12-26",
+  "sha256": "ef57f7eab6831c71a0fccc8d7df9bd967cb953f29181e11908701ebcb7a51bea",
+  "guideline_version": "v3",
+  "cases": 100,
+  "counts": {
+    "prohibited": 10,
+    "high-risk annex-iii": 30,
+    "high-risk annex-i": 5,
+    "transparency-only": 20,
+    "minimal": 20,
+    "needs-human-review": 10,
+    "out-of-scope": 5
+  },
+  "share_changed": 0.01,
+  "changed_ids": [
+    "GC-078"
+  ],
+  "decided_by": {
+    "owner": 46,
+    "claude": 54
+  }
+}
