@@ -116,6 +116,7 @@ Interfaces below are contracts: name, inputs, outputs, behaviour. No bodies.
 - Joins outputs to gold by `id`; an output id not in gold, or a duplicate id, stops with an error; a gold case with no output is `missing` (EV-5).
 - Computes every measure in the table above with Wilson intervals; writes `report.md` (plain-English summary first, then measures and a confusion table; counts and case IDs only, never raw model text) and `metrics.json`. The header names model, build revision, prompt version, guideline version, gold-set version and run date from `run.json`.
 - Paired mode writes `results/bakeoff/<slug>/paired-vs-<other>.md` and refuses if either side lacks any gold case, naming them (EV-7).
+- (P4-C02) Refuses a run whose `run.json` has a `status` other than `complete`, or a `gold_sha256` that differs from the `--gold` file; older run files without these fields are still scored.
 
 ### `lab/gold.py` — gold set (GS-1 to GS-6, LS-7)
 
@@ -140,6 +141,8 @@ Interfaces below are contracts: name, inputs, outputs, behaviour. No bodies.
 - `python -m lab.bakeoff run --model <slug>`; the slug must be a key in `models.toml` matching `^[a-z0-9._-]+$`.
 - Per ADR-007 and cross-cutting ADR-008/009: child process, pinned revision, safetensors only, no remote code, thinking off, greedy, 400 tokens; writes `outputs.jsonl` and `run.json` as it goes.
 - `python -m lab.bakeoff smoke --model <slug>`: one case, prints the answer, seconds and peak memory (Phase 1 tracer).
+- (P4-C02) The exam is pinned: `prompts/zero-shot-v3.txt` by sha256 and `data/gold/gold-v2.jsonl` by its meta-file hash; the prompt's guideline stamp must match the gold set's. `outputs.jsonl` lines are `{"id", "raw", "seconds", "peak_memory_gb"}`, written and synced one by one. `run.json` records model, repo, revision, local build, weights hashes, prompt file/version/sha256, guideline, gold file/version/sha256, settings, mlx-lm version, run date, cases planned and answered, load seconds, mean seconds per case, peak memory and `status` (`running`, `complete`, `partial`, `excluded`, `interrupted`, `failed`). An existing run is never overwritten without `--replace`, which deletes only a run of the same model. `--limit N` (a trial) needs `--out` outside `results/bakeoff`. A registry `card_mismatch` records the candidate as excluded without using the build (TC-BO-4-02). Error text written to files has local folder names replaced (`~`).
+- `python -m lab.bakeoff compare-runs <A> <B>` (BO-7): both runs finished under identical conditions (model, revision, build, weights, prompt, gold, settings, mlx-lm, cases, status); prints "N of M identical labels" and the differing ids.
 - A `Generator` protocol (`load()`, `generate(prompt) -> str`, `peak_memory_gb() -> float`) lets tests use a stub model.
 
 ### `lab/compare.py` — comparison (BO-3, BO-5, BO-6, BO-8)

@@ -16,7 +16,7 @@ transparency only, minimal, out of scope, or "a person should look at this".
 | 1. The marking machine | Build a fair way to mark the junior's work | Done |
 | 2. The rulebook | Write down how decisions are made | Done |
 | 3. The exam | Write 100 questions with a checked answer key | Done: built and re-checked |
-| 4. Pick a candidate | Five small models sit the exam; choose the best | Started: candidates checked, licence rules approved |
+| 4. Pick a candidate | Five small models sit the exam; choose the best | Started: candidates checked, licence rules approved, runner built |
 | Later: training | Teach the winner, then make it sit the exam again | Later |
 
 ---
@@ -138,6 +138,13 @@ must-haves (commercial use, sharing a fine-tune, the intended use allowed) and f
 nice-to-haves. MiniCPM5 and EuroLLM pass outright; Qwen, Llama and Gemma pass with
 written conditions; none is excluded. The reviews caught that Qwen's October practice
 score had to be disclosed, and that one rule had been applied unevenly.
+
+**The exam runner is built (26 December).** It gives each model the same prompt and the
+same 100 cases in a separate process, saves every answer at once, and records why a
+model is excluded if it cannot finish. Three-case trials worked for all five models:
+6 to 19 seconds per case, at most 2.1 GB of memory, so about 80 minutes for all five.
+Reviews caught that one rare character could have excluded a model and that a crashed
+run could still have been scored.
 
 ## What comes next
 

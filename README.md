@@ -33,8 +33,10 @@ Claude accepted 54 clear-cut ones, and every case records who decided it. In Dec
 Article 50 changed how AI-written summaries are treated, so the rulebook and the
 prompt moved to version 2 and every exam case was re-checked under it. A blind re-check of 20 cases,
 three days later, gave the same answer on 19 (kappa 0.92, 95% interval 0.74 to 1.00, target 0.8).
-The one difference became a new rule (rulebook v3) and exam v2. Phase 3 is complete. Next:
-Phase 4, the bake-off of five candidate models. The first target date (16 November
+The one difference became a new rule (rulebook v3) and exam v2. Phase 3 is complete.
+Phase 4, the bake-off of five candidate models, has started: the candidates are checked,
+the licence rules approved before any score, and the exam runner built and tried on
+three cases per model. Next: the owner runs the full exam on all five. The first target date (16 November
 2026) was missed; the owner chose to keep going at a sustainable pace instead of
 setting a new one.
 
@@ -64,12 +66,12 @@ Pick the path that fits you:
 
 | Measure | Now |
 |---|---|
-| Build chunks done | 17 of 21 (3 of 4 phases complete) |
-| Automated tests | 460 passing |
-| Independent review passes | 43 passes over 17 chunks; 93 serious findings caught and fixed before commit |
-| Learning entries | 24, plus 1 film |
+| Build chunks done | 18 of 21 (3 of 4 phases complete) |
+| Automated tests | 525 passing |
+| Independent review passes | 49 passes over 18 chunks; 102 serious findings caught and fixed before commit |
+| Learning entries | 25, plus 1 film |
 | Training runs logged | 1 |
-| Commits | 89 |
+| Commits | 90 |
 
 **Build log.** Each chunk is reviewed by an independent reviewer until a pass finds nothing serious; the numbers show the serious findings each pass found.
 
@@ -92,7 +94,7 @@ Pick the path that fits you:
 | P3-C07 | Blind re-label | 4 → 2 → 0 | [handover](build/handovers/P3-C07.md) |
 | P4-C00 | Spike: candidate builds | 4 → 1 → 0 | [handover](build/handovers/P4-C00.md) |
 | P4-C01 | Licence criteria | 7 → 4 → 1 → 0 | [handover](build/handovers/P4-C01.md) |
-| P4-C02 | Bake-off runner | not started |  |
+| P4-C02 | Bake-off runner | 7 → 1 → 0 → 0 → 1 → 0 | [handover](build/handovers/P4-C02.md) |
 | P4-C03 | Owner runs the bake-off | not started |  |
 | P4-C04 | Comparison and choice | not started |  |
 | P4-C05 | End-to-end closure | not started |  |
@@ -204,6 +206,17 @@ case says nothing about accuracy):
 | MiniCPM5-1B | 608 MB | 1.6 s | 1.1 s | 0.87 GB | no |
 | EuroLLM-1.7B (2512, shrunk here) | 932 MB | 2.1 s | 2.7 s | 1.19 GB | no |
 
+**Bake-off runner, three-case trials** (the real prompt and exam, untrained, 2026-12-26;
+three cases say nothing about accuracy, only time and memory):
+
+| Candidate | Seconds per case | Peak memory |
+|---|---|---|
+| Qwen3.5-0.8B | 6.7 | 1.71 GB |
+| Llama 3.2 1B | 9.3 | 1.50 GB |
+| Gemma 3 1B | 6.1 | 1.50 GB |
+| MiniCPM5-1B | 6.3 | 1.36 GB |
+| EuroLLM-1.7B | 18.5 | 2.08 GB |
+
 **Answer-key check** (the owner answered 20 random exam cases blind, three days
 after building the exam, and only the tier was compared; [result](data/gold/relabel/score.json)):
 
@@ -306,10 +319,17 @@ Kept here on purpose: these are the most useful lessons.
 - **A packaging fault that looked like a model fault.** The 4-bit Gemma copy forgot to
   list Gemma's end-of-turn signal, so Gemma kept talking until the limit. The registry
   now adds the signal, so Gemma is not scored down for someone else's mistake.
+- **One rare character could have excluded a model.** Answers can contain unusual
+  Unicode line breaks; the first runner split its answers file on them and would have
+  thrown the answer away and excluded the model. The independent review caught it.
+- **A crashed run could still have been scored.** The evaluation now refuses any run
+  that did not finish, and any run made on a different exam file.
 - **Ten cases say little.** The 10-case practice exam scores 7 of 10, with a 95%
   interval of 40% to 89%. Every number in the report now carries its interval.
 - **Time estimates.** Early deadline options suggested months; the honest estimate
-  is 15 to 20 hours of the owner's time over two to three weeks.
+  is 15 to 20 hours of the owner's time over two to three weeks. The bake-off estimate
+  of 10 to 15 minutes per model was also wrong: measured, it is about 80 minutes for
+  all five, EuroLLM alone about 30.
 
 ## Learn along
 

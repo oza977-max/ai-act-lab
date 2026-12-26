@@ -13,6 +13,7 @@ Nothing is written when an input is malformed or the pair is incomplete.
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 import sys
 from collections import defaultdict
@@ -213,6 +214,22 @@ def load_run(path: Path) -> dict:
     if not isinstance(run, dict):
         raise EvaluationError(f"{path}: not a JSON object")
     return {**run, **{k: run.get(k) or "(not recorded)" for k in RUN_FIELDS}}
+
+
+def check_scorable(run: dict, gold_path: Path) -> None:
+    """Only finished runs on this exact gold set are scored (bake-off run.json fields)."""
+    status = run.get("status")
+    if status is not None and status != "complete":
+        raise EvaluationError(
+            f"the run's status is {status}; only complete runs are scored"
+        )
+    expected = run.get("gold_sha256")
+    if expected is not None:
+        actual = hashlib.sha256(Path(gold_path).read_bytes()).hexdigest()
+        if actual != expected:
+            raise EvaluationError(
+                "the run was made on a different gold file (gold_sha256 differs)"
+            )
 
 
 def load_outputs(path: Path) -> dict[str, dict]:
@@ -515,11 +532,13 @@ def main(argv: list[str] | None = None) -> int:
     try:
         gold = load_gold(args.gold)
         run = load_run(args.run / "run.json")
+        check_scorable(run, args.gold)
         outputs = load_outputs(args.run / "outputs.jsonl")
         measures = evaluate(gold, outputs)
         paired_text = paired_path = None
         if args.paired:
             other_run = load_run(args.paired / "run.json")
+            check_scorable(other_run, args.gold)
             other_outputs = load_outputs(args.paired / "outputs.jsonl")
             check_pair(gold, outputs, other_outputs, str(args.run), str(args.paired))
             paired_text = render_paired(
