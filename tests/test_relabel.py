@@ -234,3 +234,10 @@ def test_sample_refuses_when_any_earlier_output_remains(tmp_path):
     (tmp_path / "sheet.csv").unlink()
     with pytest.raises(RelabelError, match="already exists"):
         sample(GOLD, META, tmp_path, LATER)
+
+
+def test_blank_rows_added_by_a_spreadsheet_are_ignored(tmp_path):
+    labelled(tmp_path)
+    with (tmp_path / "sheet.csv").open("a", encoding="utf-8") as f:
+        f.write(",,,\n,,,\n")
+    assert score(GOLD, tmp_path)["n"] == 20

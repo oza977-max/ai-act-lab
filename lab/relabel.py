@@ -76,10 +76,12 @@ def _read_csv(path: Path, columns: tuple[str, ...]) -> list[dict[str, str]]:
             raise RelabelError(
                 f"{path} row {n}: more cells than columns; quote any text with commas"
             )
-    # A short row leaves missing cells as None; treat them as empty.
-    return [
+    # A short row leaves missing cells as None; treat them as empty. Rows that are
+    # entirely empty (spreadsheets sometimes add them) are skipped.
+    cleaned = [
         {k: (v or "").strip() for k, v in row.items() if k is not None} for row in rows
     ]
+    return [row for row in cleaned if any(row.values())]
 
 
 def sample(
