@@ -1,6 +1,7 @@
 # Model registry (specs/cross-cutting.md ADR-008; specs/data-and-evaluation.md lab/bakeoff.py).
 # One table per candidate, keyed by slug. Weights are cached outside the repository and never committed.
-# Only candidates checked so far are listed; the rest are added in P4-C00.
+# Candidates checked in P4-C00 (2026-12-26). Every template sets enable_thinking = false (ADR-009);
+# chat templates without a thinking switch ignore it.
 
 [models."qwen3.5-0.8b"]
 repo = "mlx-community/Qwen3.5-0.8B-4bit"
@@ -12,7 +13,7 @@ parameters = "0.8B"
 quantisation = "4-bit (MLX)"
 developer = "Alibaba Cloud (Qwen team)"
 jurisdiction = "China"
-training_data_disclosure = "To be completed in P4-C00 from the Qwen3.5 model card and technical report"
+training_data_disclosure = "The model card describes pre-training, post-training and 201 languages but states no data sources, data size or cutoff (checked 2026-12-26). The MLX copy's card tags Qwen3.5-0.8B-Base as its base model but says it was converted from Qwen3.5-0.8B; its chat template matches the instruct original"
 converted_with = "mlx-vlm 0.3.12 (vision-language conversion; text path loaded by mlx-lm)"
 checked_on = "2026-10-26"
 
@@ -21,3 +22,89 @@ enable_thinking = false
 
 [models."qwen3.5-0.8b".weights]
 "model.safetensors" = "f5a0d9dd3efa73510542a8023d610ff26be2b4b020d181cfc4bedaa1fcc5dd9e"
+
+[models."llama-3.2-1b"]
+repo = "mlx-community/Llama-3.2-1B-Instruct-4bit"
+revision = "08231374eeacb049a0eade7922910865b8fce912"
+original_model = "meta-llama/Llama-3.2-1B-Instruct"
+card_url = "https://huggingface.co/meta-llama/Llama-3.2-1B-Instruct"
+licence = "Llama 3.2 Community License (accepted by the owner 2026-12-26): 'Built with Llama' on anything shared, 'Llama' at the start of a shared fine-tune's name, a copy of the licence and a Notice file when redistributing, acceptable use policy"
+parameters = "1.24B"
+quantisation = "4-bit (MLX)"
+developer = "Meta"
+jurisdiction = "United States (Meta Platforms Ireland licenses EEA users)"
+training_data_disclosure = "Up to 9T tokens of publicly available online data; cutoff December 2023 (model card)"
+converted_with = "mlx-lm (mlx-community conversion)"
+checked_on = "2026-12-26"
+
+[models."llama-3.2-1b".template]
+enable_thinking = false
+# The chat template writes today's date into a system block unless given one; fix it to the
+# template's own fallback so every run sends Llama the same prompt (BO-2, BO-7).
+date_string = "26 Jul 2024"
+
+[models."llama-3.2-1b".weights]
+"model.safetensors" = "35e396644bca888eec399f9c0f843ec7fa78b8f8c5e06841661be62b4edf96dd"
+
+[models."gemma-3-1b"]
+repo = "mlx-community/gemma-3-1b-it-4bit"
+revision = "2d44e83dc9e80843d22fb941d3d699a0b1351aa6"
+original_model = "google/gemma-3-1b-it"
+card_url = "https://huggingface.co/google/gemma-3-1b-it"
+licence = "Gemma Terms of Use and Prohibited Use Policy (accepted by the owner 2026-12-26)"
+parameters = "1.0B"
+quantisation = "4-bit (MLX)"
+developer = "Google DeepMind"
+jurisdiction = "United States and United Kingdom"
+training_data_disclosure = "2T tokens for the 1B model: web documents, code and mathematics, with filtering described; cutoff August 2024 (model card)"
+converted_with = "mlx-lm (mlx-community conversion)"
+checked_on = "2026-12-26"
+# The copy's config lists only <eos> (id 1); Gemma 3 instruct ends each turn with <end_of_turn> (id 106).
+stop_tokens = ["<end_of_turn>"]
+
+[models."gemma-3-1b".template]
+enable_thinking = false
+
+[models."gemma-3-1b".weights]
+"model.safetensors" = "229f1dfe07d60d4af01e7b2e356b3d33f00c2c1c1b02394d7b3a70e6700405de"
+
+[models."minicpm5-1b"]
+repo = "mlx-community/MiniCPM5-1B-4bit"
+revision = "36447e84d28c57588a6e91907675e44afe54ab00"
+original_model = "openbmb/MiniCPM5-1B"
+card_url = "https://huggingface.co/openbmb/MiniCPM5-1B"
+licence = "Apache-2.0"
+parameters = "1.08B"
+quantisation = "4-bit (MLX)"
+developer = "OpenBMB"
+jurisdiction = "China"
+training_data_disclosure = "Training corpora published by the developer (model card)"
+converted_with = "mlx-lm (mlx-community conversion)"
+checked_on = "2026-12-26"
+
+[models."minicpm5-1b".template]
+enable_thinking = false
+
+[models."minicpm5-1b".weights]
+"model.safetensors" = "a23e0c5c79944a0b2cc92cb9ab79376b4dce41e2312383727e21ee43fe19cb4f"
+
+[models."eurollm-1.7b-2512"]
+repo = "utter-project/EuroLLM-1.7B-Instruct-2512"
+revision = "e8faa77eb3c5e3a24e7de936cac9debd591e52f4"
+local_build = "eurollm-1.7b-2512-4bit"
+original_model = "utter-project/EuroLLM-1.7B-Instruct-2512"
+card_url = "https://huggingface.co/utter-project/EuroLLM-1.7B-Instruct-2512"
+licence = "Apache-2.0"
+parameters = "1.66B"
+quantisation = "4-bit (MLX), 4.5 bits per weight with scales"
+developer = "EuroLLM project (Instituto Superior Técnico, Unbabel, University of Edinburgh, Aveni and others), EU-funded"
+jurisdiction = "EU-funded; developers in the EU and the UK"
+training_data_disclosure = "4T tokens of web, parallel and high-quality data (EuroLLM-1.7B-2512 base model card); instruction-tuned on top (Instruct card)"
+converted_with = "mlx-lm 0.32.2 on this Mac: python -m mlx_lm convert --hf-path <original at revision> --mlx-path ~/.cache/ai-act-lab/models/eurollm-1.7b-2512-4bit -q --q-bits 4 --q-group-size 64; original weights sha256 9f021b4fd0b87defffc5f57af5b2b2b7675a93a8dbdcf3f101e8155d0c5fd666"
+checked_on = "2026-12-26"
+
+[models."eurollm-1.7b-2512".template]
+enable_thinking = false
+
+[models."eurollm-1.7b-2512".weights]
+"model.safetensors" = "fc4a048147afe34dcbe1461513909c490bf3f1ea1435a1ed2a83c2aa8a61256c"

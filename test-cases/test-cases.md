@@ -376,11 +376,11 @@ And the output MUST NOT contain: use of the table before approval
 
 ## Base-Model Bake-off
 
-**TC-BO-1-01: Four candidates in the results** [EXAMPLE]
+**TC-BO-1-01: Five candidates in the results** [EXAMPLE] (amended 2026-12-26 with BO-1)
 Input: bake-off results
 Given a completed bake-off
 When rows are counted
-Then the output MUST contain: Qwen3.5-0.8B; Llama 3.2 1B Instruct; Gemma 3 1B; EuroLLM-1.7B-Instruct (or a recorded exclusion for any missing)
+Then the output MUST contain: Qwen3.5-0.8B; Llama 3.2 1B Instruct; Gemma 3 1B; EuroLLM-1.7B-Instruct-2512; MiniCPM5-1B (or a recorded exclusion for any missing)
 And the output MUST NOT contain: a candidate silently absent
 [Requirement: BO-1] [Priority: MUST]
 [Trace: G-1 → A-1 → I-3 → D-7 → BO-1 → TC-BO-1-01]
@@ -448,12 +448,12 @@ And the output MUST NOT contain: any differing label
 [Requirement: BO-7] [Priority: SHOULD]
 [Trace: G-1 → A-1 → I-3 → D-7 → BO-7 → TC-BO-7-01]
 
-**TC-BO-8-01: Optional fifth candidate is run or declined on record** [EXAMPLE]
+**TC-BO-8-01: Optional OLMo candidate is run or declined on record** [EXAMPLE] (amended 2026-12-26 with BO-1)
 Input: OLMo 2 1B Instruct
 Given a completed bake-off
 When the record is read
-Then the output MUST contain: a fifth row, or a recorded decision not to run it
-And the output MUST NOT contain: no mention
+Then the output MUST contain: an OLMo row, or a recorded decision not to run it
+And the output MUST NOT contain: no mention of OLMo
 [Requirement: BO-8] [Priority: COULD]
 [Trace: G-1 → A-1 → I-3 → D-7 → BO-8 → TC-BO-8-01]
 

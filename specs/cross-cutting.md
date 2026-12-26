@@ -92,6 +92,7 @@ A model output line, written by the runner: `id`, `raw` (the model's text, verba
 **Context.** Candidate builds are third-party downloads (design review T11).
 **Decision.** Weights only in safetensors format; never load remote code; `data/models.toml` records the repository, the exact revision and file hashes, and the runner loads that revision only. All Python dependencies, including transitive ones, are pinned in `requirements.txt`.
 **Consequences.** A build that ships code files or pickle weights is excluded with the reason recorded (BO-4).
+**Amended 2026-12-26 (P4-C00).** A build converted on this Mac (`local_build`) is loaded only from its folder outside the repository, never downloaded, and passes the same file and weights checks; its source revision and the source weights' hash are recorded. Only its weights are hashed, so its tokenizer and chat-template files rely on the folder not being changed. `stop_tokens` may add an end-of-turn token a build's configuration omits; it must exist in the tokenizer.
 
 ## ADR-009: Thinking modes off
 

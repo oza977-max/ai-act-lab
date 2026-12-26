@@ -28,7 +28,7 @@
 
 **Job statement.** When I describe an AI system in plain English, I want a trustworthy first answer on its EU AI Act tier, with the article and a reason, or an honest "needs human review", so I can spend my own review time only on the hard cases, and learn to build such a model myself.
 
-This slice builds the measuring stick before the model: the labels, the hand-checked cases, the dates table and the evaluation, then measures four untuned candidate models with it. It serves impact-map goals G-1 and G-2.
+This slice builds the measuring stick before the model: the labels, the hand-checked cases, the dates table and the evaluation, then measures five untuned candidate models with it. It serves impact-map goals G-1 and G-2.
 
 ## Target User
 
@@ -131,8 +131,8 @@ The maintained table that supplies dates and duties. The model never learns them
 
 Zero-shot comparison of candidate base models on the gold set; the owner chooses.
 
-**BO-1 (Must) [impact-deliverable: D-7]:** **[MUST]** The bake-off shall compare four instruction-tuned models under 2B parameters, quantised to 4 bits: Qwen3.5-0.8B, Llama 3.2 1B Instruct, Gemma 3 1B, and EuroLLM-1.7B-Instruct.
-*Check:* The results table has four rows, or a recorded exclusion for each missing one (BO-4).
+**BO-1 (Must) [impact-deliverable: D-7]:** **[MUST]** The bake-off shall compare five instruction-tuned models under 2B parameters, quantised to 4 bits: Qwen3.5-0.8B, Llama 3.2 1B Instruct, Gemma 3 1B, EuroLLM-1.7B-Instruct (release 2512) and MiniCPM5-1B (amended 2026-12-26, D-BO-1).
+*Check:* The results table has five rows, or a recorded exclusion for each missing one (BO-4).
 > The owner picked the first three and asked Claude for one neither had considered; Claude proposed EuroLLM (EU-funded, Apache 2.0, all 24 official EU languages).
 
 **BO-2 (Must) [impact-deliverable: D-7]:** **[MUST]** Every candidate shall be run zero-shot on all 100 gold cases with the same prompt (containing the label definitions and the output record) and the same settings. The prompt shall be recorded verbatim with a version.
@@ -153,8 +153,8 @@ Zero-shot comparison of candidate base models on the gold set; the owner chooses
 **BO-7 (Should) [impact-deliverable: D-7]:** **[SHOULD]** Running the same candidate twice on the same cases shall produce the same labels.
 *Check:* Repeat one candidate's run; compare labels case by case.
 
-**BO-8 (Could) [impact-deliverable: D-7]:** **[COULD]** If time allows, OLMo 2 1B Instruct (fully open training data, Apache 2.0) shall be added as a fifth candidate under the same conditions.
-*Check:* A fifth row exists, or a recorded decision not to run it.
+**BO-8 (Could) [impact-deliverable: D-7]:** **[COULD]** If time allows, OLMo 2 1B Instruct (fully open training data, Apache 2.0) shall be added as a sixth candidate under the same conditions.
+*Check:* An OLMo row exists, or a recorded decision not to run it (declined 2026-12-26, D-BO-3).
 
 ## Evaluation
 
@@ -219,7 +219,7 @@ Covered inside the domains: fits in 8 GB and is timed on this Mac (BO-3, BO-4); 
 ## Assumptions
 
 - Claude drafting the gold cases does not leak into training, provided the later teacher model and judge are checked against the gold set (GS-6) and the teacher is not instructed with gold cases.
-- The four candidates have usable 4-bit builds for this Mac; if not, BO-4 records it.
+- The five candidates have usable 4-bit builds for this Mac; if not, BO-4 records it.
 - The owner can spend 3 to 6 hours judging the gold set within the deadline.
 
 ## Constraints
@@ -267,14 +267,14 @@ Covered inside the domains: fits in 8 GB and is timed on this Mac (BO-3, BO-4); 
 | DT-3 | Dates-and-Duties Table | Deterministic lookup | Must |
 | DT-4 | Dates-and-Duties Table | Stale entries flagged | Should |
 | DT-5 | Dates-and-Duties Table | Reviewed by a human | Must |
-| BO-1 | Base-Model Bake-off | Four candidates | Must |
+| BO-1 | Base-Model Bake-off | Five candidates | Must |
 | BO-2 | Base-Model Bake-off | Same conditions for every model | Must |
 | BO-3 | Base-Model Bake-off | Five measures per candidate | Must |
 | BO-4 | Base-Model Bake-off | Failures recorded, not dropped | Must |
 | BO-5 | Base-Model Bake-off | Licence criteria fixed before results | Must |
 | BO-6 | Base-Model Bake-off | The owner chooses the base model | Must |
 | BO-7 | Base-Model Bake-off | Repeatable runs | Should |
-| BO-8 | Base-Model Bake-off | Optional fifth candidate | Could |
+| BO-8 | Base-Model Bake-off | Optional sixth candidate (OLMo) | Could |
 | EV-1 | Evaluation | Tier accuracy and confusion table | Must |
 | EV-2 | Evaluation | Answered-case accuracy and coverage | Must |
 | EV-3 | Evaluation | Annex III area accuracy | Must |
@@ -307,6 +307,7 @@ Covered inside the domains: fits in 8 GB and is timed on this Mac (BO-3, BO-4); 
 | 2026-10-26 | Added LG-3 (Should): a practice fine-tune on the public AI Act benchmark before the gold set | Owner request: start hands-on fine-tuning this week | owner/AI |
 | 2026-10-26 | EV-5: missing outputs count as wrong. DT-1: explicit entry for labels with no tier duties. EV-6: report names its interval method. EV-7: paired comparison refuses incomplete pairs | Requirements health report H-1 to H-4, fixes approved by the owner | owner/AI |
 | 2026-11-07 | GS-5 amended (owner decision D-GS-2): Claude may accept its own clear-cut drafts; the owner judges every hard case (boundary, Article 6(3), needs-human-review) and any case Claude is unsure of. Each gold case records who decided it (`decided_by`), and the README says so. GS-1 unchanged, but the free cases lean towards finance (owner decision D-GS-1) | The owner reviewed 17 of the first 20 cases, agreed with all of them, and asked Claude to take the clear calls; Claude accepted the other 3 | owner |
+| 2026-12-26 | BO-1 amended (owner decisions D-BO-1, D-BO-2): MiniCPM5-1B added as a fifth candidate (released in 2026, Apache 2.0, training corpora published; the only newer model checked that met the same rules); EuroLLM-1.7B-Instruct replaced by its newer release EuroLLM-1.7B-Instruct-2512 from the same developer, converted to 4 bits on this Mac. BO-8 (OLMo 2 1B) declined on record (D-BO-3) | The P4-C00 check found no trusted 4-bit EuroLLM build and that the original requires a signed-in account; the 2512 release is the developer's current one and is open. Of the newer models checked, the others were over 2B, shipped code files or had a licence mismatch. OLMo's only 4-bit MLX builds were partial or converted from the base model | owner |
 
 ---
 

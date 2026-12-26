@@ -25,6 +25,8 @@ from lab.records import parse_answer
 
 ROOT = Path(__file__).resolve().parent.parent
 REGISTRY_PATH = ROOT / "data" / "models.toml"
+# Builds this project converts itself (ADR-008 still applies): outside the repository.
+LOCAL_BUILD_DIR = Path.home() / ".cache" / "ai-act-lab" / "models"
 MEMORY_LIMIT_GB = 6.5
 MAX_TOKENS = 400
 OVER_MEMORY_EXIT = 3
@@ -75,6 +77,8 @@ class ModelEntry:
     revision: str
     weights: dict = field(default_factory=dict)
     template: dict = field(default_factory=dict)
+    local_build: str | None = None  # converted here from `repo` at `revision`
+    stop_tokens: tuple[str, ...] = ()  # end-of-turn tokens a build's config forgot
 
 
 class Registry(dict):
@@ -123,6 +127,18 @@ def _entry_from_toml(path: Path, slug: str, values: dict) -> ModelEntry:
         raise RegistryError(
             f"{path}: model {slug} revision must be a full 40-character commit hash"
         )
+    local = values.get("local_build")
+    if local is not None and not (
+        isinstance(local, str) and SLUG_PATTERN.fullmatch(local) and local.strip(".")
+    ):
+        raise RegistryError(
+            f"{path}: model {slug} local_build must be a folder name matching {SLUG_PATTERN.pattern}"
+        )
+    stops = values.get("stop_tokens", [])
+    if not (isinstance(stops, list) and all(isinstance(t, str) and t for t in stops)):
+        raise RegistryError(
+            f"{path}: model {slug} stop_tokens must be a list of token strings"
+        )
     bad = [
         name
         for name, h in values["weights"].items()
@@ -138,6 +154,8 @@ def _entry_from_toml(path: Path, slug: str, values: dict) -> ModelEntry:
         revision=values["revision"],
         weights=dict(values["weights"]),
         template=dict(values["template"]),
+        local_build=local,
+        stop_tokens=tuple(stops),
     )
 
 
@@ -198,10 +216,37 @@ class MlxGenerator:
 
     def load(self) -> None:
         import mlx.core as mx
-        from huggingface_hub import snapshot_download
         from mlx_lm import load
 
         mx.reset_peak_memory()
+        if self.entry.local_build:
+            path = LOCAL_BUILD_DIR / self.entry.local_build
+            if not path.is_dir():
+                raise BuildCheckError(
+                    f"local build {self.entry.local_build} not found in {LOCAL_BUILD_DIR}; "
+                    "convert it first (see data/models.toml converted_with)"
+                )
+        else:
+            path = self._download()
+        check_build_files(snapshot_files(path))
+        verify_weights(path, self.entry.weights)
+        self.model, self.tokenizer = load(
+            str(path), adapter_path=self.adapter_path, trust_remote_code=False
+        )
+        for token in self.entry.stop_tokens:
+            token_id = self.tokenizer.convert_tokens_to_ids(token)
+            if (
+                token_id is None
+                or self.tokenizer.convert_ids_to_tokens(token_id) != token
+            ):
+                raise BuildCheckError(
+                    f"stop token {token!r} is not in the tokenizer's vocabulary"
+                )
+            self.tokenizer.add_eos_token(token)
+
+    def _download(self) -> Path:
+        from huggingface_hub import snapshot_download
+
         try:  # use the cached pinned revision first; fetch only if it is missing
             path = Path(
                 snapshot_download(
@@ -212,11 +257,7 @@ class MlxGenerator:
             path = Path(
                 snapshot_download(self.entry.repo, revision=self.entry.revision)
             )
-        check_build_files(snapshot_files(path))
-        verify_weights(path, self.entry.weights)
-        self.model, self.tokenizer = load(
-            str(path), adapter_path=self.adapter_path, trust_remote_code=False
-        )
+        return path
 
     def render(self, prompt: str) -> str:
         return self.tokenizer.apply_chat_template(

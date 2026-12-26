@@ -16,7 +16,7 @@ transparency only, minimal, out of scope, or "a person should look at this".
 | 1. The marking machine | Build a fair way to mark the junior's work | Done |
 | 2. The rulebook | Write down how decisions are made | Done |
 | 3. The exam | Write 100 questions with a checked answer key | Done: built and re-checked |
-| 4. Pick a candidate | Four small models sit the exam; choose the best | Not started |
+| 4. Pick a candidate | Five small models sit the exam; choose the best | Started: candidates checked |
 | Later: training | Teach the winner, then make it sit the exam again | Later |
 
 ---
@@ -123,10 +123,20 @@ final) defines creditworthiness the same way. That became a rule (rulebook v3). 
 exam's agreed mix, one plain credit case was swapped for a new hard one (scoring
 debts people already owe, which the law leaves open): exam v2. Phase 3 is done.
 
+## Phase 4: choosing the base model (now)
+
+**The candidates are checked (26 December).** Five small models will sit the exam:
+Qwen3.5-0.8B, Llama 3.2 1B, Gemma 3 1B, EuroLLM-1.7B (the EU-built one, in its newer
+2512 release, shrunk to laptop size on the Mac itself because no trusted copy existed)
+and MiniCPM5-1B, a newer model added because it met the same rules. OLMo was dropped:
+its only copies were flawed. Every weights file was checked against its published fingerprint (for EuroLLM, the
+developer's original, before we shrank it). All five load in about 2 seconds and use at most 1.2 GB of memory. None
+writes a correct answer yet, which is normal before training.
+
 ## What comes next
 
-- **Phase 4:** four different small models sit the same exam on the laptop; the
-  owner chooses one, using the scores and the licence rules written in advance.
+- **Rest of Phase 4:** the licence rules are written and approved first; then all
+  five sit the exam on the laptop and the owner chooses one.
 - **Then the real training:** fine-tune the winner on properly written examples and
   measure it on the same exam. The before-and-after score is the project's result.
 

@@ -132,6 +132,17 @@ be verified when reached.
   written later and touched once.
 - 2026-10-26: design review 001: 14 themes, all fixed; verdict build from this. Thinking modes off
   for every bake-off model; a private, never-committed name list feeds the pre-commit guard.
+- 2026-12-26 (D-BO-1): MiniCPM5-1B added as a fifth bake-off candidate. The newer models
+  checked alongside it did not meet the same rules: Gemma 4 E2B (5.1B parameters, licence tag
+  mismatch), MiniCPM5-2B and LFM2.5-2.6B (over 2B), LFM3-1.7B (ships code files),
+  LFM2.5-1.2B (licence limits commercial use by larger firms).
+- 2026-12-26 (D-BO-2): EuroLLM converted to 4 bits on this Mac from the developer's own release,
+  not taken from an unknown uploader; the newer release EuroLLM-1.7B-Instruct-2512 is used,
+  because the original requires a signed-in account.
+- 2026-12-26 (D-BO-3): OLMo 2 1B (BO-8) declined: its only 4-bit MLX builds were partial or
+  made from the base model.
+- 2026-12-26 (D-BO-4): the owner read and accepted the Llama 3.2 and Gemma terms for this
+  project; anything shared that is built on Llama must say "Built with Llama".
 
 ## Sources
 

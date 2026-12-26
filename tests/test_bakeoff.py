@@ -266,3 +266,188 @@ def test_invalid_utf8_in_child_errors_is_recorded_not_raised():
         )
     )
     assert not outcome.ok and "bad" in outcome.reason
+
+
+def test_local_build_is_read_from_the_registry(tmp_path):
+    text = REGISTRY.replace(
+        'checked_on = "2026-10-26"',
+        'checked_on = "2026-10-26"\nlocal_build = "tiny-4bit-local"',
+    )
+    assert (
+        load_registry(write_registry(tmp_path, text))["tiny"].local_build
+        == "tiny-4bit-local"
+    )
+    assert load_registry(write_registry(tmp_path))["tiny"].local_build is None
+
+
+@pytest.mark.parametrize(
+    "name", ["../escape", "Has Space", "/abs/path", "..", ".", "ok\\n"]
+)
+def test_local_build_must_be_a_plain_folder_name(tmp_path, name):
+    text = REGISTRY.replace(
+        'checked_on = "2026-10-26"',
+        f'checked_on = "2026-10-26"\nlocal_build = "{name}"',
+    )
+    with pytest.raises(RegistryError, match="local_build must be"):
+        load_registry(write_registry(tmp_path, text))
+
+
+def test_missing_local_build_is_refused_without_downloading(tmp_path, monkeypatch):
+    pytest.importorskip("mlx_lm")
+    from lab import bakeoff
+
+    monkeypatch.setattr(bakeoff, "LOCAL_BUILD_DIR", tmp_path)
+    text = REGISTRY.replace(
+        'checked_on = "2026-10-26"', 'checked_on = "2026-10-26"\nlocal_build = "absent"'
+    )
+    gen = MlxGenerator(load_registry(write_registry(tmp_path, text))["tiny"])
+    monkeypatch.setattr(gen, "_download", lambda: pytest.fail("must not download"))
+    with pytest.raises(BuildCheckError, match="not found"):
+        gen.load()
+
+
+def test_local_build_runs_the_same_supply_chain_checks(tmp_path, monkeypatch):
+    pytest.importorskip("mlx_lm")
+    from lab import bakeoff
+
+    monkeypatch.setattr(bakeoff, "LOCAL_BUILD_DIR", tmp_path)
+    build = tmp_path / "local"
+    build.mkdir()
+    (build / "model.safetensors").write_bytes(b"x")
+    text = REGISTRY.replace(
+        'checked_on = "2026-10-26"', 'checked_on = "2026-10-26"\nlocal_build = "local"'
+    )
+    gen = MlxGenerator(load_registry(write_registry(tmp_path, text))["tiny"])
+    with pytest.raises(BuildCheckError, match="hash differs"):
+        gen.load()
+
+
+def test_stop_tokens_are_read_and_checked(tmp_path):
+    ok = REGISTRY.replace(
+        'checked_on = "2026-10-26"',
+        'checked_on = "2026-10-26"\nstop_tokens = ["<end_of_turn>"]',
+    )
+    assert load_registry(write_registry(tmp_path, ok))["tiny"].stop_tokens == (
+        "<end_of_turn>",
+    )
+    assert load_registry(write_registry(tmp_path))["tiny"].stop_tokens == ()
+    bad = REGISTRY.replace(
+        'checked_on = "2026-10-26"',
+        'checked_on = "2026-10-26"\nstop_tokens = "<end_of_turn>"',
+    )
+    with pytest.raises(RegistryError, match="stop_tokens must be"):
+        load_registry(write_registry(tmp_path, bad))
+
+
+class VocabTokenizer:
+    def __init__(self, vocab):
+        self.vocab, self.eos = vocab, []
+
+    def convert_tokens_to_ids(self, token):
+        return self.vocab.get(
+            token
+        )  # None, as real tokenizers without an unknown token do
+
+    def convert_ids_to_tokens(self, token_id):
+        return {v: k for k, v in self.vocab.items()}.get(token_id, "<unk>")
+
+    def add_eos_token(self, token):
+        self.eos.append(token)
+
+
+def local_generator(tmp_path, monkeypatch, extra, tokenizer):
+    """A generator for a local build whose weights hash matches, with mlx_lm.load stubbed."""
+    import hashlib
+
+    mlx_lm = pytest.importorskip("mlx_lm")
+    from lab import bakeoff
+
+    monkeypatch.setattr(bakeoff, "LOCAL_BUILD_DIR", tmp_path)
+    build = tmp_path / "local"
+    build.mkdir()
+    (build / "model.safetensors").write_bytes(b"weights")
+    digest = hashlib.sha256(b"weights").hexdigest()
+    text = REGISTRY.replace("a" * 64, digest).replace(
+        'checked_on = "2026-10-26"',
+        'checked_on = "2026-10-26"\nlocal_build = "local"\n' + extra,
+    )
+    calls = {}
+
+    def fake_load(path, **kwargs):
+        calls.update(path=path, **kwargs)
+        return object(), tokenizer
+
+    monkeypatch.setattr(mlx_lm, "load", fake_load)
+    gen = MlxGenerator(load_registry(write_registry(tmp_path, text))["tiny"])
+    monkeypatch.setattr(gen, "_download", lambda: pytest.fail("must not download"))
+    return gen, calls, build
+
+
+def test_local_build_loads_from_its_folder_without_remote_code(tmp_path, monkeypatch):
+    gen, calls, build = local_generator(tmp_path, monkeypatch, "", VocabTokenizer({}))
+    gen.load()
+    assert calls["path"] == str(build) and calls["trust_remote_code"] is False
+
+
+def test_stop_tokens_are_added_to_the_tokenizer(tmp_path, monkeypatch):
+    tok = VocabTokenizer({"<end_of_turn>": 106})
+    gen, _, _ = local_generator(
+        tmp_path, monkeypatch, 'stop_tokens = ["<end_of_turn>"]', tok
+    )
+    gen.load()
+    assert tok.eos == ["<end_of_turn>"]
+
+
+def test_a_stop_token_missing_from_the_vocabulary_is_refused(tmp_path, monkeypatch):
+    gen, _, _ = local_generator(
+        tmp_path, monkeypatch, 'stop_tokens = ["<end_of_trun>"]', VocabTokenizer({})
+    )
+    with pytest.raises(BuildCheckError, match="not in the tokenizer"):
+        gen.load()
+
+
+def test_a_code_file_in_a_local_build_is_refused(tmp_path, monkeypatch):
+    gen, _, build = local_generator(tmp_path, monkeypatch, "", VocabTokenizer({}))
+    (build / "modeling.py").write_text("print('hi')")
+    with pytest.raises(BuildCheckError, match="code or pickle"):
+        gen.load()
+
+
+def test_every_registered_prompt_is_independent_of_the_date():
+    """Templates that write today's date (Llama 3.2) must be given a fixed one (BO-2, BO-7)."""
+    import datetime
+    from pathlib import Path
+
+    from lab.bakeoff import LOCAL_BUILD_DIR, REGISTRY_PATH
+
+    pytest.importorskip("mlx_lm")
+    from huggingface_hub import snapshot_download
+
+    today = datetime.date.today()
+    stamps = {today.strftime(f) for f in ("%d %b %Y", "%Y-%m-%d", "%d %B %Y")}
+    checked = 0
+    for entry in load_registry(REGISTRY_PATH).values():
+        if entry.local_build:
+            path = LOCAL_BUILD_DIR / entry.local_build
+            if not path.is_dir():
+                continue
+        else:
+            try:
+                path = snapshot_download(
+                    entry.repo, revision=entry.revision, local_files_only=True
+                )
+            except Exception:  # noqa: BLE001, S112 - not cached on this machine
+                continue
+        from mlx_lm.tokenizer_utils import load as load_tokenizer
+
+        tok = load_tokenizer(Path(path))
+        text = tok.apply_chat_template(
+            [{"role": "user", "content": "x"}],
+            add_generation_prompt=True,
+            tokenize=False,
+            **entry.template,
+        )
+        assert not any(s in text for s in stamps), entry.slug
+        checked += 1
+    if not checked:
+        pytest.skip("no registered model is cached here")

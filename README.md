@@ -34,7 +34,7 @@ Article 50 changed how AI-written summaries are treated, so the rulebook and the
 prompt moved to version 2 and every exam case was re-checked under it. A blind re-check of 20 cases,
 three days later, gave the same answer on 19 (kappa 0.92, 95% interval 0.74 to 1.00, target 0.8).
 The one difference became a new rule (rulebook v3) and exam v2. Phase 3 is complete. Next:
-Phase 4, the bake-off of four candidate models. The first target date (16 November
+Phase 4, the bake-off of five candidate models. The first target date (16 November
 2026) was missed; the owner chose to keep going at a sustainable pace instead of
 setting a new one.
 
@@ -64,12 +64,12 @@ Pick the path that fits you:
 
 | Measure | Now |
 |---|---|
-| Build chunks done | 15 of 21 (3 of 4 phases complete) |
-| Automated tests | 445 passing |
-| Independent review passes | 36 passes over 15 chunks; 76 serious findings caught and fixed before commit |
-| Learning entries | 22, plus 1 film |
+| Build chunks done | 16 of 21 (3 of 4 phases complete) |
+| Automated tests | 460 passing |
+| Independent review passes | 39 passes over 16 chunks; 81 serious findings caught and fixed before commit |
+| Learning entries | 23, plus 1 film |
 | Training runs logged | 1 |
-| Commits | 87 |
+| Commits | 88 |
 
 **Build log.** Each chunk is reviewed by an independent reviewer until a pass finds nothing serious; the numbers show the serious findings each pass found.
 
@@ -90,7 +90,7 @@ Pick the path that fits you:
 | P3-C05 | Gold batch 4 | not recorded | [handover](build/handovers/P3-C05.md) |
 | P3-C06 | Gold batch 5 | 6 → 2 → 1 → 4 → 0 | [handover](build/handovers/P3-C06.md) |
 | P3-C07 | Blind re-label | 4 → 2 → 0 | [handover](build/handovers/P3-C07.md) |
-| P4-C00 | Spike: candidate builds | not started |  |
+| P4-C00 | Spike: candidate builds | 4 → 1 → 0 | [handover](build/handovers/P4-C00.md) |
 | P4-C01 | Licence criteria | not started |  |
 | P4-C02 | Bake-off runner | not started |  |
 | P4-C03 | Owner runs the bake-off | not started |  |
@@ -155,8 +155,10 @@ measured how much that matters: 12 of the 20 had been decided by Claude, not jud
 
 ### 4. Compare base models instead of assuming one
 
-Four candidates under 2B parameters are measured on the same cases before choosing:
-Qwen3.5-0.8B, Llama 3.2 1B, Gemma 3 1B, and EuroLLM-1.7B (EU-funded, Apache 2.0).
+Five candidates under 2B parameters are measured on the same cases before choosing:
+Qwen3.5-0.8B, Llama 3.2 1B, Gemma 3 1B, EuroLLM-1.7B (EU-funded, Apache 2.0; its 2512
+release, shrunk to 4 bits on this Mac) and MiniCPM5-1B (added in December as the one newer
+model that met the same rules).
 Licence and provenance criteria for a European compliance audience are written down
 before any result is seen.
 
@@ -186,6 +188,17 @@ measurement):
 | Validation loss | 1.003 at the start, 0.149 at the end, still falling |
 | Held-out label accuracy | 5 of 20 untrained (it said "high-risk" every time); 16 of 20 after training |
 | Halfway snapshot (step 200) | Good loss (0.176) but 0 usable answers: every answer looped repeating article numbers |
+
+**Bake-off candidates, load test** (one sample case each, untrained, 2026-12-26; one
+case says nothing about accuracy):
+
+| Candidate | Weights on disk | Load | One answer | Peak memory | Answer readable as a record |
+|---|---|---|---|---|---|
+| Qwen3.5-0.8B | 625 MB | 2.2 s | 1.6 s | 0.67 GB | no |
+| Llama 3.2 1B | 695 MB | 2.1 s | 3.9 s (ran to the 400-token limit) | 0.88 GB | no |
+| Gemma 3 1B | 733 MB | 2.6 s | 1.7 s | 0.90 GB | no |
+| MiniCPM5-1B | 608 MB | 1.6 s | 1.1 s | 0.87 GB | no |
+| EuroLLM-1.7B (2512, shrunk here) | 932 MB | 2.1 s | 2.7 s | 1.19 GB | no |
 
 **Answer-key check** (the owner answered 20 random exam cases blind, three days
 after building the exam, and only the tier was compared; [result](data/gold/relabel/score.json)):
@@ -282,6 +295,13 @@ Kept here on purpose: these are the most useful lessons.
   draft Article 6 guidelines, which are provisional), which became rulebook v3. To keep the agreed
   mix of answers, one plain credit case was retired and a new hard case added:
   exam v2, with v1 kept unchanged.
+- **Same exam, different prompt.** Llama 3.2's chat template writes today's date into
+  the prompt, so a re-run on another day would have sent Llama a different exam. The
+  independent review caught it before any bake-off run; the date is now fixed, with a
+  test that no model's prompt contains today's date.
+- **A packaging fault that looked like a model fault.** The 4-bit Gemma copy forgot to
+  list Gemma's end-of-turn signal, so Gemma kept talking until the limit. The registry
+  now adds the signal, so Gemma is not scored down for someone else's mistake.
 - **Ten cases say little.** The 10-case practice exam scores 7 of 10, with a 95%
   interval of 40% to 89%. Every number in the report now carries its interval.
 - **Time estimates.** Early deadline options suggested months; the honest estimate

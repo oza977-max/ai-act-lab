@@ -17,7 +17,7 @@ The model never guesses dates, because the law keeps changing them.
 |---|---|---|
 | 1. Write the rulebook | A short guide to how you classify, with worked examples | The labelling guideline |
 | 2. Make an answer key | 100 example cases checked by an expert | The gold set: the ruler everything is measured against |
-| 3. Test candidates before hiring | Four applicants take the same 100 cases, untrained | The bake-off: four small models, scored, one chosen |
+| 3. Test candidates before hiring | Five applicants take the same 100 cases, untrained | The bake-off: five small models, scored, one chosen |
 | 4. Train the chosen one | Lots of practice cases with model answers | Fine-tuning with LoRA: small "sticky notes" clipped onto the model, and only those are trained |
 | 5. Final exam | Fresh cases never seen before | The held-out test: right 9 times in 10 when it answers? |
 | 6. Put it to work | A desk of its own | A small app that answers and attaches the dates table |
