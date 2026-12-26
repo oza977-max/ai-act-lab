@@ -69,22 +69,29 @@ def test_tc_gs_7_01_blind_sample_and_kappa(tmp_path):
     )
     assert result.returncode == 0, result.stderr
     record = json.loads((out / "record.json").read_text(encoding="utf-8"))
+    aliases = record["aliases"]
     assert (
-        len(record["ids"]) == 20
+        len(aliases) == 20
         and record["gap_days"] == 3
         and record["gold_version"] == "v1"
     )
     sheet = (out / "sheet.csv").read_text(encoding="utf-8")
     assert sheet.splitlines()[0] == "id,description,relabel_tier,note"
     tiers = gold_tiers()
-    assert not any(
-        f",{tiers[i]}," in sheet for i in record["ids"]
-    )  # first labels are not visible
+    # Blind: no gold id, no tier, and not in id order (ids would hint at the answers).
+    assert "GC-" not in sheet and "GC-" not in "".join(aliases)
+    with (out / "sheet.csv").open(encoding="utf-8", newline="") as f:
+        rows = list(csv.DictReader(f))
+    assert all(r["relabel_tier"] == "" and r["note"] == "" for r in rows)
+    assert list(aliases.values()) != sorted(aliases.values())
+    assert "tier" not in (out / "record.json").read_text(encoding="utf-8").replace(
+        "relabel_tier", ""
+    )
 
-    labels = {i: tiers[i] for i in record["ids"]}
-    flipped = record["ids"][:2]
-    for i in flipped:
-        labels[i] = "minimal" if tiers[i] != "minimal" else "high-risk"
+    labels = {a: tiers[g] for a, g in aliases.items()}
+    flipped = list(aliases)[:2]
+    for a in flipped:
+        labels[a] = "minimal" if labels[a] != "minimal" else "high-risk"
     fill(out / "sheet.csv", labels)
     scored = relabel("score", "--gold", str(GOLD), "--out", str(out))
     assert scored.returncode == 0, scored.stderr
@@ -98,7 +105,7 @@ def test_tc_gs_7_01_blind_sample_and_kappa(tmp_path):
     # TC-GS-8-01: each disagreement is listed for the owner to resolve.
     with (out / "resolutions.csv").open(encoding="utf-8", newline="") as f:
         rows = list(csv.DictReader(f))
-    assert sorted(r["id"] for r in rows) == sorted(flipped)
+    assert sorted(r["id"] for r in rows) == sorted(aliases[a] for a in flipped)
     assert all(
         r["first_label"] == tiers[r["id"]] and r["resolution"] == "" for r in rows
     )

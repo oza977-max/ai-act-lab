@@ -1,0 +1,31 @@
+{
+  "seed": 20261026,
+  "date": "2026-12-26",
+  "date_given_on_command_line": false,
+  "gap_days": 3,
+  "aliases": {
+    "R01": "GC-015",
+    "R02": "GC-030",
+    "R03": "GC-087",
+    "R04": "GC-018",
+    "R05": "GC-063",
+    "R06": "GC-052",
+    "R07": "GC-070",
+    "R08": "GC-012",
+    "R09": "GC-002",
+    "R10": "GC-075",
+    "R11": "GC-046",
+    "R12": "GC-043",
+    "R13": "GC-044",
+    "R14": "GC-025",
+    "R15": "GC-083",
+    "R16": "GC-078",
+    "R17": "GC-035",
+    "R18": "GC-064",
+    "R19": "GC-089",
+    "R20": "GC-088"
+  },
+  "gold_version": "v1",
+  "gold_sha256": "d4e1ea9183f6b4818f5b28b80b4270bc69ad1557a36d64c11b05aeafcbb99c93",
+  "guideline_version": "v2"
+}
