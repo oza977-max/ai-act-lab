@@ -71,6 +71,11 @@ def _read_csv(path: Path, columns: tuple[str, ...]) -> list[dict[str, str]]:
             rows = list(reader)
     except csv.Error as exc:
         raise RelabelError(f"{path} cannot be read as CSV: {exc}") from exc
+    for n, row in enumerate(rows, start=2):
+        if None in row:  # more cells than columns, e.g. an unquoted comma
+            raise RelabelError(
+                f"{path} row {n}: more cells than columns; quote any text with commas"
+            )
     # A short row leaves missing cells as None; treat them as empty.
     return [
         {k: (v or "").strip() for k, v in row.items() if k is not None} for row in rows
@@ -99,10 +104,11 @@ def sample(
             f"the gold set was built on {built}; the re-label must wait at least "
             f"{MIN_GAP_DAYS} days (it has been {gap})"
         )
-    if (out_dir / "sheet.csv").exists():
-        raise RelabelError(
-            f"{out_dir / 'sheet.csv'} already exists; it may hold the owner's labels"
-        )
+    for name in ("sheet.csv", "record.json", "score.json", "resolutions.csv"):
+        if (out_dir / name).exists():
+            raise RelabelError(
+                f"{out_dir / name} already exists; it may hold the owner's work"
+            )
     cases, digest = _gold(gold)
     if digest != info["sha256"]:
         raise RelabelError(f"{gold} does not match the fingerprint in {meta}")
@@ -140,11 +146,19 @@ def sample(
     return record
 
 
-def _read_sheet(path: Path, record: dict) -> dict[str, str]:
-    """alias -> the owner's tier; every sampled alias exactly once."""
+def _read_sheet(path: Path, record: dict, cases: dict[str, dict]) -> dict[str, str]:
+    """alias -> the owner's tier; every sampled alias exactly once, next to its own description."""
     labels, problems = {}, []
     for row in _read_csv(path, SHEET_COLUMNS):
         alias, tier = row["id"], row["relabel_tier"].lower()
+        gold_id = record["aliases"].get(alias)
+        if (
+            gold_id is not None
+            and row["description"] != cases[gold_id]["description"].strip()
+        ):
+            problems.append(
+                f"{alias}: the description is not the one sampled for it (was the sheet re-sorted?)"
+            )
         if alias in labels:
             problems.append(f"{alias}: appears more than once")
         if tier not in TIERS:
@@ -173,7 +187,7 @@ def score(gold: Path = GOLD_PATH, out_dir: Path = OUT_DIR, seed: int = SEED) -> 
         raise RelabelError(
             f"{gold} is not the gold set that was sampled (fingerprint differs)"
         )
-    second = _read_sheet(out_dir / "sheet.csv", record)
+    second = _read_sheet(out_dir / "sheet.csv", record, cases)
     aliases = record["aliases"]
     first = [cases[aliases[a]]["gold"]["tier"] for a in aliases]
     again = [second[a] for a in aliases]
@@ -226,10 +240,12 @@ def unresolved(out_dir: Path = OUT_DIR) -> list[str]:
     expected = json.loads((out_dir / "score.json").read_text(encoding="utf-8"))[
         "disagreements"
     ]
-    rows = {
-        r["id"]: r for r in _read_csv(out_dir / "resolutions.csv", RESOLUTION_COLUMNS)
-    }
-    problems = []
+    listed = _read_csv(out_dir / "resolutions.csv", RESOLUTION_COLUMNS)
+    ids = [r["id"] for r in listed]
+    problems = [
+        f"{i}: appears more than once" for i in sorted(set(ids)) if ids.count(i) > 1
+    ]
+    rows = {r["id"]: r for r in listed}
     for d in expected:
         row = rows.get(d["id"])
         if row is None:

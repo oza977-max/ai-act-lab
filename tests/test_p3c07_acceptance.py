@@ -83,6 +83,11 @@ def test_tc_gs_7_01_blind_sample_and_kappa(tmp_path):
     with (out / "sheet.csv").open(encoding="utf-8", newline="") as f:
         rows = list(csv.DictReader(f))
     assert all(r["relabel_tier"] == "" and r["note"] == "" for r in rows)
+    cases = {
+        c["id"]: c
+        for c in map(json.loads, GOLD.read_text(encoding="utf-8").splitlines())
+    }
+    assert all(r["description"] == cases[aliases[r["id"]]]["description"] for r in rows)
     assert list(aliases.values()) != sorted(aliases.values())
     assert "tier" not in (out / "record.json").read_text(encoding="utf-8").replace(
         "relabel_tier", ""

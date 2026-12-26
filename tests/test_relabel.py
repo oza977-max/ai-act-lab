@@ -191,3 +191,46 @@ def test_short_rows_are_read_as_empty_cells_not_a_crash(tmp_path):
     (tmp_path / "sheet.csv").write_text("\n".join(text) + "\n", encoding="utf-8")
     with pytest.raises(RelabelError, match="must be one of"):
         score(GOLD, tmp_path)
+
+
+def test_a_resorted_sheet_is_refused(tmp_path):
+    labelled(tmp_path)
+    write(
+        tmp_path / "sheet.csv",
+        lambda rows: [
+            {**r, "description": d}
+            for r, d in zip(rows, [x["description"] for x in rows][::-1])
+        ],
+    )
+    with pytest.raises(RelabelError, match="re-sorted"):
+        score(GOLD, tmp_path)
+
+
+def test_a_repeated_resolution_is_refused(tmp_path):
+    labelled(tmp_path, flip=2)
+    score(GOLD, tmp_path)
+    write(
+        tmp_path / "resolutions.csv",
+        lambda rows: (
+            [{**r, "resolution": "x"} for r in rows] + [{**rows[0], "resolution": ""}]
+        ),
+    )
+    assert any("more than once" in p for p in unresolved(tmp_path))
+
+
+def test_extra_cells_are_refused(tmp_path):
+    labelled(tmp_path, flip=1)
+    score(GOLD, tmp_path)
+    text = (tmp_path / "resolutions.csv").read_text(encoding="utf-8").splitlines()
+    text[1] = text[1] + ",oops, a comma"
+    (tmp_path / "resolutions.csv").write_text("\n".join(text) + "\n", encoding="utf-8")
+    with pytest.raises(RelabelError, match="more cells"):
+        unresolved(tmp_path)
+
+
+def test_sample_refuses_when_any_earlier_output_remains(tmp_path):
+    labelled(tmp_path)
+    score(GOLD, tmp_path)
+    (tmp_path / "sheet.csv").unlink()
+    with pytest.raises(RelabelError, match="already exists"):
+        sample(GOLD, META, tmp_path, LATER)
