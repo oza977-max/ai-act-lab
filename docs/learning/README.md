@@ -35,3 +35,4 @@ recap of the whole project that is updated at every milestone.
 | [020](020-the-exam-is-built.md) | The exam is built: 100 gold cases (gold batches 1 to 5) | 2026-12-23 |
 | [021](021-the-blind-re-check.md) | The blind re-check: is the answer key reliable? (kappa 0.92) | 2026-12-26 |
 | [022](022-choosing-the-candidates.md) | Choosing the candidates: checking the model builds | 2026-12-26 |
+| [023](023-the-licence-rules.md) | The licence rules: deciding before the scores | 2026-12-26 |

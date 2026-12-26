@@ -16,7 +16,7 @@ transparency only, minimal, out of scope, or "a person should look at this".
 | 1. The marking machine | Build a fair way to mark the junior's work | Done |
 | 2. The rulebook | Write down how decisions are made | Done |
 | 3. The exam | Write 100 questions with a checked answer key | Done: built and re-checked |
-| 4. Pick a candidate | Five small models sit the exam; choose the best | Started: candidates checked |
+| 4. Pick a candidate | Five small models sit the exam; choose the best | Started: candidates checked, licence rules approved |
 | Later: training | Teach the winner, then make it sit the exam again | Later |
 
 ---
@@ -133,10 +133,16 @@ its only copies were flawed. Every weights file was checked against its publishe
 developer's original, before we shrank it). All five load in about 2 seconds and use at most 1.2 GB of memory. None
 writes a correct answer yet, which is normal before training.
 
+**The licence rules are approved (26 December),** before any model sits the exam. Three
+must-haves (commercial use, sharing a fine-tune, the intended use allowed) and four
+nice-to-haves. MiniCPM5 and EuroLLM pass outright; Qwen, Llama and Gemma pass with
+written conditions; none is excluded. The reviews caught that Qwen's October practice
+score had to be disclosed, and that one rule had been applied unevenly.
+
 ## What comes next
 
-- **Rest of Phase 4:** the licence rules are written and approved first; then all
-  five sit the exam on the laptop and the owner chooses one.
+- **Rest of Phase 4:** all five sit the exam on the laptop, then the owner chooses one,
+  with the licence verdicts beside the scores.
 - **Then the real training:** fine-tune the winner on properly written examples and
   measure it on the same exam. The before-and-after score is the project's result.
 

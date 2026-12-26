@@ -64,12 +64,12 @@ Pick the path that fits you:
 
 | Measure | Now |
 |---|---|
-| Build chunks done | 16 of 21 (3 of 4 phases complete) |
+| Build chunks done | 17 of 21 (3 of 4 phases complete) |
 | Automated tests | 460 passing |
-| Independent review passes | 39 passes over 16 chunks; 81 serious findings caught and fixed before commit |
-| Learning entries | 23, plus 1 film |
+| Independent review passes | 43 passes over 17 chunks; 93 serious findings caught and fixed before commit |
+| Learning entries | 24, plus 1 film |
 | Training runs logged | 1 |
-| Commits | 88 |
+| Commits | 89 |
 
 **Build log.** Each chunk is reviewed by an independent reviewer until a pass finds nothing serious; the numbers show the serious findings each pass found.
 
@@ -91,7 +91,7 @@ Pick the path that fits you:
 | P3-C06 | Gold batch 5 | 6 → 2 → 1 → 4 → 0 | [handover](build/handovers/P3-C06.md) |
 | P3-C07 | Blind re-label | 4 → 2 → 0 | [handover](build/handovers/P3-C07.md) |
 | P4-C00 | Spike: candidate builds | 4 → 1 → 0 | [handover](build/handovers/P4-C00.md) |
-| P4-C01 | Licence criteria | not started |  |
+| P4-C01 | Licence criteria | 7 → 4 → 1 → 0 | [handover](build/handovers/P4-C01.md) |
 | P4-C02 | Bake-off runner | not started |  |
 | P4-C03 | Owner runs the bake-off | not started |  |
 | P4-C04 | Comparison and choice | not started |  |
@@ -159,8 +159,12 @@ Five candidates under 2B parameters are measured on the same cases before choosi
 Qwen3.5-0.8B, Llama 3.2 1B, Gemma 3 1B, EuroLLM-1.7B (EU-funded, Apache 2.0; its 2512
 release, shrunk to 4 bits on this Mac) and MiniCPM5-1B (added in December as the one newer
 model that met the same rules).
-Licence and provenance criteria for a European compliance audience are written down
-before any result is seen.
+Licence and provenance criteria for a European compliance audience were written down
+and approved before any bake-off score existed
+([licence criteria](docs/bakeoff/licence-criteria.md)): MiniCPM5-1B and EuroLLM are
+acceptable; Qwen, Llama and Gemma are acceptable with conditions; none is excluded.
+Qwen3.5-0.8B had been scored once before, in the October practice run on public data;
+the criteria disclose it.
 
 ### 5. Get hands-on early
 
