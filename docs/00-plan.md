@@ -156,6 +156,23 @@ be verified when reached.
   condition is recorded with this choice. Fallbacks named in the recommendation:
   MiniCPM5-1B (needs a training memory test first; Claude's later estimate adds making the
   training tool model-neutral) and the 2B stretch model (needs the exam run first).
+- 2026-12-27 (D-S2-1): **slice 2 is "train and measure"**: training examples, training runs,
+  a fresh held-out test set and the before-and-after score. Shipping (the Ollama export, the
+  local triage page, the model card) moves to slice 3. Chosen by the owner from three options.
+- 2026-12-27 (D-S2-2): **Claude writes the training examples in the chat**, in batches. Each
+  must pass the record rules, a leakage check compares them with the gold set, and the owner
+  spot-checks a sample. This replaces the planned judge model from a different family: the
+  local candidates scored near 0 untrained, so none could judge. Chosen by the owner over a
+  paid API (cost, an API key, prompts sent outside) and a local model (could not write a
+  valid record).
+- 2026-12-27 (D-S2-3): **start with 500 training examples**, train and measure, and grow
+  toward the planned 2,000 only if the score shows data is the bottleneck. Claude's estimate:
+  3 to 4 hours of writing over several sessions, plus about 30 minutes of the owner's
+  spot-checks. Chosen by the owner over 1,000 and 2,000 first.
+- 2026-12-27 (D-S2-4): **the held-out test set is 100 new cases** with the gold set's spread
+  and rulebook. Claude drafts; the owner judges every hard case (as D-GS-2); it is used once,
+  at the end, to measure goal G-1. Claude's estimate: 3 to 5 hours of the owner's time over
+  a week. Chosen by the owner over 50 cases (intervals too wide to show 90%) and deciding later.
 
 ## Sources
 
