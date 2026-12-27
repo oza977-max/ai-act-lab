@@ -16,7 +16,7 @@ transparency only, minimal, out of scope, or "a person should look at this".
 | 1. The marking machine | Build a fair way to mark the junior's work | Done |
 | 2. The rulebook | Write down how decisions are made | Done |
 | 3. The exam | Write 100 questions with a checked answer key | Done: built and re-checked |
-| 4. Pick a candidate | Five small models sit the exam; choose the best | Base model chosen: Qwen3.5-0.8B; end-to-end check next |
+| 4. Pick a candidate | Five small models sit the exam; choose the best | Base model chosen: Qwen3.5-0.8B; whole pipeline checked end to end |
 | Later: training | Teach the winner, then make it sit the exam again | Later |
 
 ---
@@ -159,10 +159,16 @@ Qwen3.5-0.8B. It is the only candidate shown to train on this Mac, and it alread
 the record's shape, though with wrong content. Reviews caught Claude using a borrowed memory
 figure when your own memory test had measured one.
 
+**Everything checked from scratch (27 December).** A fresh copy of the repository ran every
+tool again with Qwen: the tests, the commit guard, the exam's rebuild, the prompt, the dates,
+the blind re-check, two training steps, the full exam and the scoring. All 19 steps passed,
+and Qwen gave the same 100 answers, word for word, as in the bake-off. The check also found
+four textbook entries missing their lesson and recap, and a wrong file name in the wiring
+table; both are fixed. Slice 1 is complete.
+
 ## What comes next
 
-- **Rest of Phase 4:** an end-to-end check that the chosen model runs through every step.
-- **Then the real training:** fine-tune the winner on properly written examples and
+- **Slice 2, the real training:** fine-tune Qwen3.5-0.8B on properly written examples and
   measure it on the same exam. The before-and-after score is the project's result.
 
 ## Where to go deeper

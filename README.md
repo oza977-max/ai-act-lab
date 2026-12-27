@@ -14,7 +14,7 @@ that is right about nine times in ten on the cases it answers, hands the rest to
 human, and runs with no data leaving the laptop. This is a learning project, not
 legal advice.
 
-**Status (2026-12-27):** planning complete and reviewed; build in progress; base model chosen (Qwen3.5-0.8B). The
+**Status (2026-12-27):** planning complete and reviewed; slice 1 complete: base model chosen (Qwen3.5-0.8B) and the whole pipeline checked end to end. The
 evaluation tool works and now marks answers strictly (a wrong field, a missing box
 or a second sentence makes an answer count as wrong, and any date in an answer is
 flagged), a first model runs on the laptop, and the owner has run a first practice
@@ -37,7 +37,11 @@ The one difference became a new rule (rulebook v3) and exam v2. Phase 3 is compl
 Phase 4, the bake-off of five candidate models, has started: the candidates are checked,
 the licence rules approved before any score, the exam runner built, and the owner has run
 all five on the full exam. Untrained, none can do it reliably yet: at most 16 of 100 answers
-were valid records, and the best tier score was 2 of 100. The comparison is published and the owner chose Qwen3.5-0.8B as the base model. Next: an end-to-end check of the chosen model (P4-C05). The first target date (16 November
+were valid records, and the best tier score was 2 of 100. The comparison is published and the owner chose Qwen3.5-0.8B as the base model. An
+[end-to-end check](results/end-to-end/report.md) then ran every tool again from a fresh copy
+of the repository: all 19 steps passed, and the chosen model gave the same 100 answers, word
+for word, as in the bake-off. Phase 4 and slice 1 are complete. Next: slice 2, the real
+fine-tune. The first target date (16 November
 2026) was missed; the owner chose to keep going at a sustainable pace instead of
 setting a new one.
 
@@ -67,12 +71,12 @@ Pick the path that fits you:
 
 | Measure | Now |
 |---|---|
-| Build chunks done | 20 of 21 (3 of 4 phases complete) |
-| Automated tests | 579 passing |
-| Independent review passes | 59 passes over 20 chunks; 126 serious findings caught and fixed before commit |
-| Learning entries | 27, plus 1 film |
+| Build chunks done | 21 of 21 (4 of 4 phases complete) |
+| Automated tests | 626 passing |
+| Independent review passes | 63 passes over 21 chunks; 136 serious findings caught and fixed before commit |
+| Learning entries | 28, plus 1 film |
 | Training runs logged | 1 |
-| Commits | 93 |
+| Commits | 95 |
 
 **Build log.** Each chunk is reviewed by an independent reviewer until a pass finds nothing serious; the numbers show the serious findings each pass found.
 
@@ -98,7 +102,7 @@ Pick the path that fits you:
 | P4-C02 | Bake-off runner | 7 → 1 → 0 → 0 → 1 → 0 | [handover](build/handovers/P4-C02.md) |
 | P4-C03 | Owner runs the bake-off | 6 → 2 → 1 → 0 | [handover](build/handovers/P4-C03.md) |
 | P4-C04 | Comparison and choice | 7 → 4 → 0 → 3 → 1 → 0 | [handover](build/handovers/P4-C04.md) |
-| P4-C05 | End-to-end closure | not started |  |
+| P4-C05 | End-to-end closure | 7 → 2 → 1 → 0 | [handover](build/handovers/P4-C05.md) |
 <!-- stats:end -->
 
 ---
@@ -361,6 +365,11 @@ Kept here on purpose: these are the most useful lessons.
   review found seven serious problems, among them ways stale or mismatched numbers could
   have reached the table; it now re-scores every saved answer and refuses to publish on any
   mismatch.
+- **The end-to-end check found gaps nobody had noticed.** Four learning entries lacked
+  the lesson and recap the project's rules require, and the wiring table named a file that
+  never existed. Its own first version could also pass a tool that silently did nothing;
+  review caught that, and committed outputs are now deleted in the fresh copy so each tool
+  must write them again, byte for byte.
 - **A crashed run could still have been scored.** The evaluation now refuses any run
   that did not finish, and any run made on a different exam file.
 - **Ten cases say little.** The 10-case practice exam scores 7 of 10, with a 95%

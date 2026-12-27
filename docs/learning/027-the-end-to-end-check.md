@@ -36,6 +36,14 @@ that file is deleted from the copy first, so the tool has to write it again, byt
 It writes
 [results/end-to-end/report.md](../../results/end-to-end/report.md).
 
+## What happened
+
+Every one of the 19 steps passed, in about 8.5 minutes. The fresh exam gave all 100 of
+Qwen's answers word for word the same as your bake-off run, so every score matched too
+(still 0 of 100 tier correct: this is the untrained model). All 14 rows of the wiring
+table were exercised by a step that passed, and all 21 build steps have a complete entry
+in this textbook.
+
 ## What went wrong and how it was caught
 
 Building the check found problems in the project, and the independent reviews found

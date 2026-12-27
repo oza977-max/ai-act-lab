@@ -74,6 +74,9 @@ From the handovers and the README's "what went wrong" list:
 - The first draft of the base-model recommendation quoted a training-memory figure
   borrowed from another project, when the project's own memory test had measured a
   higher one. The reviewer caught it before the owner chose. (P4-C04)
+- The first version of the end-to-end check passed a tool if no committed file changed,
+  so a tool that silently wrote nothing would have passed. The reviewer caught it; the
+  check now deletes those files in its fresh copy first. (P4-C05)
 
 None of these would have failed an ordinary test written by the same author,
 because the author's blind spots are in the tests too. That is the case for
