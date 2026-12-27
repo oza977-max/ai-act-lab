@@ -52,7 +52,7 @@ Track B (owner):     └─> P2-C01 ─> P2-C02       └─> P3-C02..C06 (5 bat
 | Entry point | Consumed modules | Wiring chunk | Demanded by |
 |---|---|---|---|
 | `python -m lab.evaluate` | `lab.records.parse_answer`, `lab.records.validate`, `lab.records.contains_date`, `lab.articles.is_valid`, `lab.articles.article_number`, `lab.stats.wilson`, `lab.stats.paired_bootstrap_diff` | P1-C01, P1-C04 | P1-C01 (TC-EV-1-01, TC-EV-2-01); P1-C04 (TC-EV-3 to TC-EV-10) |
-| `mlx_lm.lora` (practice run) | `scripts/prepare_benchmark.py` output under `data/practice/` | P1-C02b | P1-C02b (LG-3 notebook check) |
+| `mlx_lm.lora` (practice run, through `python -m lab.practice train`) | `lab.practice prepare` output under `data/practice/` | P1-C02b | P1-C02b (LG-3 notebook check) |
 | `python -m lab.bakeoff smoke` | `lab.bakeoff` child-process runner, `data/models.toml` | P1-C02 | P1-C02 (one-case smoke acceptance) |
 | `python -m lab.prompt build` | `lab.records` vocabularies and example, guideline file | P2-C02 | P2-C02 (prompt-matches-guideline test) |
 | `python -m lab.dates lookup` | `lab.dates.lookup`, `lab.records` vocabularies | P2-C03 | P2-C03 (TC-DT-1-01 to TC-DT-5-01) |
@@ -60,6 +60,7 @@ Track B (owner):     └─> P2-C01 ─> P2-C02       └─> P3-C02..C06 (5 bat
 | `python -m lab.relabel sample` / `score` | `lab.stats.cohen_kappa`, `lab.stats.kappa_bootstrap` | P3-C07 | P3-C07 (TC-GS-7-01, TC-GS-7-02, TC-GS-8-01) |
 | `python -m lab.bakeoff run` | child-process runner, `data/models.toml`, prompt file, gold file | P4-C02 | P4-C03 (the owner's first real run) |
 | `python -m lab.compare` | `metrics.json`, `run.json`, `excluded.md`, `models.toml`, licence criteria | P4-C04 | P4-C04 (TC-BO-1-01, TC-BO-3-01, TC-BO-6-01) |
+| `python -m lab.closure` | every entry point above, each run as a child process in a fresh clone | P4-C05 | P4-C05 (integration closure, TC-LG-2-01) |
 | git pre-commit hook | `scripts/confidentiality-check.sh`, `.private/deny-terms.txt` | P1-C01 | P1-C01 (TC-GS-2-03: a planted name is blocked) |
 | `lab.records` | (shared: evaluate, gold, prompt, dates) | P1-C01, P1-C03 | P1-C01 (TC-EV-5-01 needs unreadable answers detected) |
 | `lab.articles` | (shared: evaluate, gold) | P1-C04 | P1-C04 (TC-EV-4-01) |
@@ -136,6 +137,7 @@ Design review 001 findings are applied; `/gvm-build` starts at P1-C01.
 
 | Date | Change | Reason | Author |
 |---|---|---|---|
+| 2026-12-27 | Wiring matrix: the practice row names `lab.practice` (the file `scripts/prepare_benchmark.py` never existed); `python -m lab.closure` row added | Found by the P4-C05 wiring audit | owner/AI |
 | 2026-10-26 | Added P1-C02b, an owner-run practice fine-tune on the public benchmark (LG-3) | Owner request | owner/AI |
 | 2026-10-26 | Model smoke test moved into Phase 1 (P1-C02); record rules before full evaluation (P1-C03, P1-C04, no longer parallel); prompt build chunk added (P2-C02); gold review split into five batch chunks (P3-C02 to P3-C06); comparison split from end-to-end closure (P4-C04, P4-C05); guard hook in P1-C01; learning entry in every chunk's done-criteria; wiring matrix extended | Design review 001, themes T1, T9, T10, T12, T14 | owner/AI |
 

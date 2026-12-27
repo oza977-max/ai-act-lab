@@ -23,7 +23,7 @@ recap of the whole project that is updated at every milestone.
 | [008](008-design-review.md) | The design review: five narrow readers before building (`/gvm-design-review`) | 2026-10-26 |
 | [009](009-first-build-chunk.md) | The first build chunk: red, green, and an honest reviewer (P1-C01) | 2026-10-26 |
 | [010](010-first-real-model.md) | A real model on this Mac (P1-C02) | 2026-10-26 |
-| [011](011-first-fine-tune.md) | Your first fine-tune (practice run 001) | 2026-10-27 |
+| [011](011-first-fine-tune.md) | Your first fine-tune (P1-C02b, practice run 001) | 2026-10-27 |
 | [012](012-the-words-so-far.md) | The words so far, slowly: every term from the first fine-tune ([film version](012-video.html)) | 2026-10-27 |
 | [013](013-record-rules.md) | The rules for a proper answer (P1-C03) | 2026-10-27 |
 | [014](014-full-evaluation.md) | The full scoring report: intervals, citations, paired comparison (P1-C04) | 2026-10-27 |
@@ -32,10 +32,11 @@ recap of the whole project that is updated at every milestone.
 | [017](017-dates-table.md) | The dates-and-duties table, checked against the Official Journal (P2-C03) | 2026-10-27 |
 | [018](018-gold-tooling.md) | The gold set and its tools, and how you review a batch (P3-C01) | 2026-10-27 |
 | [019](019-when-the-guidance-changes.md) | When official guidance changes the rulebook (guideline v2) | 2026-12-21 |
-| [020](020-the-exam-is-built.md) | The exam is built: 100 gold cases (gold batches 1 to 5) | 2026-12-23 |
-| [021](021-the-blind-re-check.md) | The blind re-check: is the answer key reliable? (kappa 0.92) | 2026-12-26 |
-| [022](022-choosing-the-candidates.md) | Choosing the candidates: checking the model builds | 2026-12-26 |
-| [023](023-the-licence-rules.md) | The licence rules: deciding before the scores | 2026-12-26 |
-| [024](024-the-exam-invigilator.md) | The exam invigilator: the bake-off runner | 2026-12-26 |
-| [025](025-the-bake-off.md) | The bake-off: five models sit the exam | 2026-12-27 |
-| [026](026-choosing-the-base-model.md) | Choosing the base model when nobody passed | 2026-12-27 |
+| [020](020-the-exam-is-built.md) | The exam is built: 100 gold cases (P3-C02 to P3-C06, gold batches 1 to 5) | 2026-12-23 |
+| [021](021-the-blind-re-check.md) | The blind re-check: is the answer key reliable? (P3-C07, kappa 0.92) | 2026-12-26 |
+| [022](022-choosing-the-candidates.md) | Choosing the candidates: checking the model builds (P4-C00) | 2026-12-26 |
+| [023](023-the-licence-rules.md) | The licence rules: deciding before the scores (P4-C01) | 2026-12-26 |
+| [024](024-the-exam-invigilator.md) | The exam invigilator: the bake-off runner (P4-C02) | 2026-12-26 |
+| [025](025-the-bake-off.md) | The bake-off: five models sit the exam (P4-C03) | 2026-12-27 |
+| [026](026-choosing-the-base-model.md) | Choosing the base model when nobody passed (P4-C04) | 2026-12-27 |
+| [027](027-the-end-to-end-check.md) | The end-to-end check: does the whole thing work from scratch? (P4-C05) | 2026-12-27 |

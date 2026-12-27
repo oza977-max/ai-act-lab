@@ -2,6 +2,14 @@
 
 *27 December 2026. Phase 4, step 4 (P4-C03). You ran this one yourself.*
 
+## The lesson before the step
+
+*(Added on 27 December 2026: the end-to-end check found this entry had no lesson or recap section.)*
+
+Each candidate sits the same exam, untrained, so we know where each one starts before
+any fine-tuning. What usually goes wrong: reading only the headline score, when the saved
+answers show *why* a model scored what it did.
+
 ## What you did
 
 You gave all five candidates the same exam: the same prompt (v3), the same 100 cases
@@ -51,6 +59,13 @@ not remove the other uncertainty: 100 cases is still a small exam.
 - **Valid record ("readable"):** an answer that can be read as the record and passes
   all its rules (for example, a route only for high-risk). Format compliance is the share
   of answers that are valid records.
+
+## What you just learned
+
+- An untrained score is a starting line, not a verdict on the project.
+- Read the answers behind a score: Gemma's 2 correct came from copying the prompt's example.
+- Gemma's repeat run gave identical answers, so on this Mac its result did not change
+  between runs; that does not make 100 cases a large exam.
 
 ## Check questions
 

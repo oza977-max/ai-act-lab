@@ -99,3 +99,27 @@ def test_train_command_uses_pinned_snapshot_and_owner_settings():
     assert cmd[1:4] == ["-m", "mlx_lm", "lora"]
     assert cmd[cmd.index("-c") + 1] == str(CONFIG)
     assert cmd[cmd.index("--model") + 1] == "/cache/snapshots/da28692b"
+
+
+def test_train_passes_extra_options_through_and_other_commands_refuse_them(monkeypatch):
+    import subprocess
+
+    import huggingface_hub
+    import pytest
+
+    from lab import practice
+
+    seen = {}
+    monkeypatch.setattr(huggingface_hub, "snapshot_download", lambda *a, **k: "/snap")
+    monkeypatch.setattr(
+        subprocess,
+        "run",
+        lambda cmd, **k: (
+            seen.setdefault("cmd", cmd) and type("R", (), {"returncode": 0})()
+        ),
+    )
+    assert practice.main(["train", "--iters", "2", "--adapter-path", "/tmp/x"]) == 0
+    assert seen["cmd"][-4:] == ["--iters", "2", "--adapter-path", "/tmp/x"]
+    assert seen["cmd"][seen["cmd"].index("--model") + 1] == "/snap"
+    with pytest.raises(SystemExit):
+        practice.main(["prepare", "--iters", "2"])

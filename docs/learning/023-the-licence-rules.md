@@ -2,6 +2,15 @@
 
 *26 December 2026. Phase 4, step 2 (P4-C01).*
 
+## The lesson before the step
+
+*(Added on 27 December 2026: the end-to-end check found this entry had no lesson or recap section.)*
+
+A licence is the set of rules a model's maker attaches to it: who may use it, for what,
+and on what terms. This step writes down which licences are acceptable *before* any model
+is scored. What usually goes wrong: the rules get written after the results, and quietly
+bend to fit the model that scored best.
+
 ## What we did
 
 Before any of the five candidates sits the exam, we wrote down which licences a European
@@ -45,6 +54,14 @@ becomes a written condition.
 - A rule must fit every candidate the same way. Two reviews found cells that did not
   match their own rule's wording (Apache's notice duties, its voluntary indemnity) and
   fixed the wording, not the cells.
+
+## What you just learned
+
+- Rules decided before the evidence cannot be bent to fit it; the commit date proves the order.
+- A licence check has must-haves (fail one and the model is out) and nice-to-haves (fall
+  short and it becomes a written condition).
+- A rule must read the same way for every candidate: when a cell did not fit the rule, the
+  wording was fixed, not the cell.
 
 ## Check questions
 

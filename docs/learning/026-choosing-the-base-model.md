@@ -2,6 +2,15 @@
 
 *27 December 2026. Phase 4, step 5 (P4-C04). You made the call.*
 
+## The lesson before the step
+
+*(Added on 27 December 2026: the end-to-end check found this entry had no lesson or recap section.)*
+
+Choosing the base model is your decision. The facts (the comparison table) and Claude's
+opinion (the recommendation) are kept in separate files so you can check one without taking
+on the other. What usually goes wrong: picking the top score when every score is too low
+to rank the models.
+
 ## What you did
 
 You were given one comparison table and a separate recommendation, asked who makes the
@@ -46,6 +55,13 @@ borrowing someone else's.
   build a new one.
 - **Fallback:** the option kept ready in case the first choice fails. Here MiniCPM5-1B (it
   would first need a memory test) or the 2B stretch model (it would first need the exam).
+
+## What you just learned
+
+- When scores are near zero, choose on what can be shown: whether it trains here, the kind
+  of mistake it makes, and its licence.
+- Committing the recommendation before the choice means any later rewrite would show in the history.
+- Look for your own measurement before borrowing someone else's figure.
 
 ## Check questions
 

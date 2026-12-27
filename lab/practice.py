@@ -182,8 +182,12 @@ def train_command(model_path: str) -> list[str]:
     ]
 
 
-def train() -> int:
-    """Run mlx-lm's LoRA training with the owner's settings on the pinned model."""
+def train(extra: list[str] | None = None) -> int:
+    """Run mlx-lm's LoRA training with the owner's settings on the pinned model.
+
+    Extra mlx-lm options (such as a two-step `--iters 2` for the end-to-end check) are
+    passed through and override the settings file.
+    """
     import subprocess
 
     from huggingface_hub import snapshot_download
@@ -200,7 +204,8 @@ def train() -> int:
     print(
         "Watch the 'val' lines: when they stop falling, the model has started memorising.\n"
     )
-    return subprocess.run(train_command(model_path), check=False, cwd=ROOT).returncode
+    command = train_command(model_path) + list(extra or [])
+    return subprocess.run(command, check=False, cwd=ROOT).returncode
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -211,11 +216,13 @@ def main(argv: list[str] | None = None) -> int:
     ask_parser = sub.add_parser("ask")
     ask_parser.add_argument("--adapter", default=None, help="trained adapter folder")
     ask_parser.add_argument("--label", default=None, help="name for the results file")
-    args = parser.parse_args(argv)
+    args, extra = parser.parse_known_args(argv)
+    if extra and args.command != "train":
+        parser.error(f"unrecognized arguments: {' '.join(extra)}")
     if args.command == "prepare":
         return prepare()
     if args.command == "train":
-        return train()
+        return train(extra)
     return ask(args.adapter, args.label or ("after" if args.adapter else "before"))
 
 

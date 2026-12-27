@@ -2,6 +2,15 @@
 
 *26 December 2026. Phase 4, step 3 (P4-C02).*
 
+## The lesson before the step
+
+*(Added on 27 December 2026: the end-to-end check found this entry had no lesson or recap section.)*
+
+Before five models sit the exam, we need an invigilator: a program that gives every
+model exactly the same questions, under the same conditions, and records what happens. What
+usually goes wrong: a model runs out of memory and takes the whole run down with it, or a
+small difference in settings makes two models' scores incomparable.
+
 ## What we built
 
 `python -m lab.bakeoff run --model <name>` gives one candidate the bake-off exam: the
@@ -40,6 +49,13 @@ to `results/bakeoff/<name>/outputs.jsonl` the moment it arrives, and the conditi
 - **My time estimate was wrong.** I said 10 to 15 minutes per model. Three-case trials
   with the real prompt measured 6 to 19 seconds per case: about 10 to 16 minutes for four
   models and about 30 minutes for EuroLLM, so about 80 minutes for all five.
+
+## What you just learned
+
+- Running the model in a separate process lets the runner survive a crash and say why.
+- Saving each answer as it arrives means a crash loses only the case in progress.
+- Pinning the exam by fingerprint stops a quietly edited prompt or exam file being used.
+- A repeat run is checked for identical conditions before its labels are compared.
 
 ## Check questions
 
