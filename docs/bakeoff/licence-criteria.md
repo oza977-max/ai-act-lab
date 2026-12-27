@@ -74,7 +74,7 @@ follows from the institutions its card lists. Apache-2.0 (section 9) contains an
 indemnity only for someone who chooses to offer a warranty or accept liability when
 redistributing; that is voluntary, so it does not fail L7.
 
-The table between the markers will be read by `python -m lab.compare` (not yet built; chunk P4-C04). Allowed cell values:
+The table between the markers is read by `python -m lab.compare` (chunk P4-C04), which refuses a verdict that does not follow from its criteria. Allowed cell values:
 `pass`, `conditional`, `fail`; verdicts: `acceptable`, `acceptable with conditions`,
 `not acceptable`. Every slug in `data/models.toml` must have exactly one row; a missing
 or unknown slug will be an error, so adding a candidate means adding a row here too.
@@ -184,5 +184,6 @@ or unknown slug will be an error, so adding a candidate means adding a row here 
 
 | Version | Date | Change |
 |---|---|---|
+| 1.1 | 2026-12-27 | Wording only: the note on the verdict table now says `lab.compare` is built and checks each verdict against its criteria. No rule, cell or verdict changed |
 | 1 | 2026-12-26 | Approved by the owner; no change to the rules |
 | draft | 2026-12-26 | First draft with the owner's decisions; revised after independent review pass 1 (L5 and L7 decided by the owner; rule wording, sources and the machine-readable table fixed) pass 2 (the earlier Qwen practice score disclosed; L2 and L7 wording; every condition listed) and pass 3 (L2 conditions for Llama and Gemma; plain-English terms) |
