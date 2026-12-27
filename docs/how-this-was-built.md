@@ -23,7 +23,7 @@ next phase starts.
 |---|---|---|---|
 | Expert calibration | Whose published advice should guide this work? | `init/init-001.md` | [001](learning/001-expert-calibration.md) |
 | Impact map | Why build this, for whom, and what would change? | `impact-map.md` | [004](learning/004-impact-map.md) |
-| Requirements | What exactly must it do, in testable sentences? | `requirements/requirements.md` | [005](learning/005-requirements.md) |
+| Requirements | What exactly must it do, in testable sentences? | `requirements/requirements.md` (slice 1), `requirements/requirements-002.md` (slice 2) | [005](learning/005-requirements.md) |
 | Test cases | How will we know each requirement is met, decided before any code? | `test-cases/test-cases.md` | [006](learning/006-test-cases.md) |
 | Technical spec | How will it be built, in what order of small chunks? | `specs/` | [007](learning/007-tech-spec.md) |
 | Design review | Before building, could independent readers break the design? | `design-review/design-review-001.html` | [008](learning/008-design-review.md) |

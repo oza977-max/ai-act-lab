@@ -173,6 +173,35 @@ be verified when reached.
   and rulebook. Claude drafts; the owner judges every hard case (as D-GS-2); it is used once,
   at the end, to measure goal G-1. Claude's estimate: 3 to 5 hours of the owner's time over
   a week. Chosen by the owner over 50 cases (intervals too wide to show 90%) and deciding later.
+- 2026-12-27 (D-S2-5): **the training examples lean to the hard lines**: every label has at
+  least 20, about 15% are needs-human-review, a third sit on a boundary. Chosen over copying the
+  gold spread and over equal counts per label.
+- 2026-12-27 (D-S2-6): **the owner checks 10 random examples per batch of 100**; 2 or more wrong
+  means the whole batch is rewritten and checked again. Chosen over 5 per batch and over checking
+  every hard case.
+- 2026-12-27 (D-S2-7): **the examples are broad, with finance well covered**, about as much as the
+  exam. Chosen over mostly finance and over equal counts per sector.
+- 2026-12-27 (D-S2-8): **at most 4 training runs** before the final test: three learning rates,
+  then one follow-up. Chosen over 2 and 8.
+- 2026-12-27 (D-S2-9): **the adapter for the final test is chosen by a rule fixed now**: among
+  saved copies answering at least 75% of gold cases, the most accurate on the cases it answers.
+  Chosen over highest tier accuracy and over choosing after seeing the results.
+- 2026-12-27 (D-S2-10): **the test cases are drafted after the training set is frozen**, in a
+  separate session. Chosen over drafting them first and over alternating.
+- 2026-12-27 (D-S2-11): **if the final test misses G-1, the result is published as measured**,
+  and any retry is judged on another fresh test set. Chosen over one flagged retry on the same
+  cases and over deciding later.
+- 2026-12-27 (D-S2-12): **a G-1 target is "met" when the measured value reaches it**, and "met,
+  not proven" when its interval also dips below. Chosen over requiring the whole interval and
+  over the measured value with no qualifier.
+- 2026-12-27 (D-S2-13): **the owner starts every training run** from the given command. Chosen
+  over running only the first and over Claude running them all.
+- 2026-12-27 (D-S2-14): **no untrained 2B baseline in slice 2**; it moves to the 2B stretch.
+- 2026-12-27 (D-S2-15): **the finance share is measured, not guessed**: a keyword script tags the
+  gold cases by sector, so Claude never reads them, and the examples match its finance share
+  within 10 points.
+- 2026-12-27 (D-S2-16): **the impact map's training-set line (D-11) is updated** to match D-S2-2
+  and D-S2-3.
 
 ## Sources
 

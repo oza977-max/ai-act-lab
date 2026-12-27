@@ -166,10 +166,16 @@ and Qwen gave the same 100 answers, word for word, as in the bake-off. The check
 four textbook entries missing their lesson and recap, and a wrong file name in the wiring
 table; both are fixed. Slice 1 is complete.
 
+**Slice 2 planned (27 December).** You made sixteen decisions and approved a new
+requirements document for "train and measure": 500 training examples written by Claude and
+spot-checked by you, at most 4 training runs that you start yourself, and 100 fresh test cases
+used once at the end. How the final adapter is chosen, and what counts as meeting the goal,
+were fixed before any result. A guessed finance share was replaced by a measured one.
+
 ## What comes next
 
-- **Slice 2, the real training:** fine-tune Qwen3.5-0.8B on properly written examples and
-  measure it on the same exam. The before-and-after score is the project's result.
+- **Slice 2, the build:** the test cases and build plan for slice 2, then the training
+  examples, the runs and the final test. The before-and-after score is the project's result.
 
 ## Where to go deeper
 

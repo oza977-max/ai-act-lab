@@ -14,7 +14,7 @@ that is right about nine times in ten on the cases it answers, hands the rest to
 human, and runs with no data leaving the laptop. This is a learning project, not
 legal advice.
 
-**Status (2026-12-27):** planning complete and reviewed; slice 1 complete: base model chosen (Qwen3.5-0.8B) and the whole pipeline checked end to end. The
+**Status (2026-12-27):** slice 1 complete: base model chosen (Qwen3.5-0.8B) and the whole pipeline checked end to end. Slice 2 (train and measure) is planned: its [requirements](requirements/requirements-002.md) are approved. The
 evaluation tool works and now marks answers strictly (a wrong field, a missing box
 or a second sentence makes an answer count as wrong, and any date in an answer is
 flagged), a first model runs on the laptop, and the owner has run a first practice
@@ -40,8 +40,9 @@ all five on the full exam. Untrained, none can do it reliably yet: at most 16 of
 were valid records, and the best tier score was 2 of 100. The comparison is published and the owner chose Qwen3.5-0.8B as the base model. An
 [end-to-end check](results/end-to-end/report.md) then ran every tool again from a fresh copy
 of the repository: all 19 steps passed, and the chosen model gave the same 100 answers, word
-for word, as in the bake-off. Phase 4 and slice 1 are complete. Next: slice 2, the real
-fine-tune. The first target date (16 November
+for word, as in the bake-off. Phase 4 and slice 1 are complete. Slice 2, the real fine-tune, is planned: 500 training
+examples, at most 4 training runs, and 100 fresh test cases used once, with every rule for
+choosing and judging fixed before any result. The first target date (16 November
 2026) was missed; the owner chose to keep going at a sustainable pace instead of
 setting a new one.
 
@@ -74,9 +75,9 @@ Pick the path that fits you:
 | Build chunks done | 21 of 21 (4 of 4 phases complete) |
 | Automated tests | 626 passing |
 | Independent review passes | 63 passes over 21 chunks; 136 serious findings caught and fixed before commit |
-| Learning entries | 28, plus 1 film |
+| Learning entries | 29, plus 1 film |
 | Training runs logged | 1 |
-| Commits | 95 |
+| Commits | 97 |
 
 **Build log.** Each chunk is reviewed by an independent reviewer until a pass finds nothing serious; the numbers show the serious findings each pass found.
 
@@ -370,6 +371,10 @@ Kept here on purpose: these are the most useful lessons.
   never existed. Its own first version could also pass a tool that silently did nothing;
   review caught that, and committed outputs are now deleted in the fresh copy so each tool
   must write them again, byte for byte.
+- **A guessed share.** While planning slice 2, Claude set the training examples' finance
+  share from a reading of the owner's words (30% to 45%). A rough word search over the exam
+  then suggested it may be more than half finance. The share will now be measured by a
+  script, and the examples must match it within 10 points.
 - **A crashed run could still have been scored.** The evaluation now refuses any run
   that did not finish, and any run made on a different exam file.
 - **Ten cases say little.** The 10-case practice exam scores 7 of 10, with a 95%

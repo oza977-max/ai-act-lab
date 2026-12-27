@@ -43,7 +43,7 @@ AI Act Lab. Drafted 2026-10-26 with the owner during `/gvm-impact-map`. Every re
 | D-8 | I-3 | Held-out test set touched once at the end, with a leakage check against training cases | process |
 | D-9 | I-4 | Dates-and-duties lookup table from Regulation (EU) 2024/1689 as amended by Regulation (EU) 2026/1744, each entry with a source link and a last-checked date | content |
 | D-10 | I-4 | Fine-tuned LoRA adapter on the chosen base model, returning tier, Annex III category, article and a one-sentence reason | feature |
-| D-11 | I-4 | Teacher-written training set of about 2,000 cases, filtered by a judge from a different model family | content |
+| D-11 | I-4 | Training set of 500 cases written by Claude, checked by the record rules, a near-copy check against the gold and test sets, and owner spot-checks; grows only by a new decision | content |
 | D-12 | I-4 | Citation checker against a fixed table of valid articles | tool |
 | D-13 | I-4 | Local triage page that attaches the lookup table to the model's answer and runs offline | tool |
 | D-14 | I-4 | Model card: intended use, out-of-scope use, evaluation numbers with intervals, known limits | content |
@@ -56,3 +56,4 @@ AI Act Lab. Drafted 2026-10-26 with the owner during `/gvm-impact-map`. Every re
 | Date | Change | Rationale |
 |---|---|---|
 | 2026-10-26 | Approved by the owner: G-1, G-2; A-1 to A-3; I-1 to I-8; D-1 to D-18 | Elicited with the owner in /gvm-impact-map; validator clean (no implicit parents, goals pass the ambiguity scan, no childless nodes) |
+| 2026-12-27 | D-11 reworded: 500 Claude-written cases checked by rules, a near-copy check and owner spot-checks, instead of about 2,000 cases filtered by a judge model from a different family | Owner decisions D-S2-2, D-S2-3 and D-S2-16 while planning slice 2 |

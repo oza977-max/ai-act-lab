@@ -1,0 +1,466 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AI Act Lab — Requirements, Slice 2</title>
+  <style>
+/* ── Reset & Base ── */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { font-size: 16px; -webkit-font-smoothing: antialiased; }
+
+body {
+  font-family: "ET Book", Palatino, "Palatino Linotype", "Book Antiqua", Georgia, serif;
+  color: #111;
+  background: #fffff8;
+  line-height: 1.6;
+  padding: 2rem 1rem 6rem;
+  max-width: 1480px;
+  margin: 0 auto;
+}
+
+/* ── Typography ── */
+h1 {
+  font-size: 2.4rem;
+  font-weight: 400;
+  letter-spacing: -0.02em;
+  margin-bottom: 0.4rem;
+  color: #111;
+}
+
+h2 {
+  font-size: 1.5rem;
+  font-weight: 400;
+  font-style: italic;
+  margin-top: 3rem;
+  margin-bottom: 1rem;
+  color: #111;
+  border-bottom: 1px solid #ccc;
+  padding-bottom: 0.3rem;
+}
+
+h3 {
+  font-size: 1.15rem;
+  font-weight: 600;
+  margin-top: 2rem;
+  margin-bottom: 0.6rem;
+  color: #333;
+}
+
+p, li {
+  font-size: 1rem;
+  line-height: 1.7;
+  margin-bottom: 0.8rem;
+  max-width: 640px;
+}
+
+ul, ol { padding-left: 1.4rem; margin-bottom: 1.2rem; }
+li { margin-bottom: 0.4rem; }
+
+.subtitle {
+  font-size: 1.1rem;
+  font-style: italic;
+  color: #555;
+  margin-bottom: 2.5rem;
+  max-width: 640px;
+}
+
+.date {
+  font-size: 0.9rem;
+  color: #888;
+  margin-bottom: 0.2rem;
+}
+
+/* ── Floating TOC (Left Side) ── */
+nav.toc {
+  position: fixed;
+  top: 2rem;
+  left: 2rem;
+  width: 220px;
+  max-height: calc(100vh - 4rem);
+  overflow-y: auto;
+  background: #fffff8;
+  border-right: 2px solid #ddd;
+  padding: 1rem 1rem 1rem 0;
+  font-size: 0.82rem;
+  line-height: 1.6;
+  z-index: 100;
+}
+
+nav.toc .toc-title {
+  font-weight: 600;
+  font-size: 0.75rem;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: #999;
+  margin-bottom: 0.6rem;
+}
+
+nav.toc a {
+  color: #555;
+  text-decoration: none;
+  display: block;
+  padding: 0.15rem 0;
+  transition: color 0.15s;
+}
+
+nav.toc a:hover { color: #111; }
+nav.toc a.active { color: #111; font-weight: 600; }
+nav.toc .toc-h3 { padding-left: 0.8rem; font-size: 0.78rem; color: #888; }
+nav.toc .toc-h3:hover { color: #555; }
+
+/* Offset main content for left TOC */
+main {
+  margin-left: 260px;
+}
+
+/* ── Sidenotes (Right Margin) ── */
+.sidenote {
+  float: right;
+  clear: right;
+  width: 220px;
+  margin-right: -260px;
+  font-size: 0.82rem;
+  line-height: 1.5;
+  color: #666;
+  padding-left: 1rem;
+  border-left: 2px solid #e0e0e0;
+}
+
+/* ── Tables (Few's principles) ── */
+table {
+  border-collapse: collapse;
+  margin: 1.5rem 0 2rem;
+  font-size: 0.92rem;
+  line-height: 1.5;
+  width: auto;
+  min-width: 480px;
+}
+
+thead th {
+  text-align: left;
+  font-weight: 600;
+  padding: 0.5rem 1rem 0.5rem 0;
+  border-bottom: 2px solid #333;
+  color: #111;
+}
+
+tbody td {
+  padding: 0.45rem 1rem 0.45rem 0;
+  border-bottom: 1px solid #e8e8e8;
+  vertical-align: top;
+}
+
+tbody tr:last-child td { border-bottom: 2px solid #333; }
+tbody tr:nth-child(even) { background: #f9f9f4; }
+
+caption {
+  font-style: italic;
+  font-size: 0.88rem;
+  color: #666;
+  text-align: left;
+  margin-bottom: 0.4rem;
+}
+
+/* ── Requirement Blocks ── */
+.req {
+  background: #f7f7f0;
+  border-left: 3px solid #999;
+  padding: 0.8rem 1rem;
+  margin: 1rem 0 1.2rem;
+  max-width: 640px;
+}
+
+.req-id {
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: #888;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  margin-bottom: 0.2rem;
+}
+
+.req p { margin-bottom: 0.3rem; }
+
+/* ── Priority Chips (MoSCoW) ── */
+.priority {
+  display: inline-block;
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  padding: 0.1rem 0.45rem;
+  border-radius: 2px;
+  vertical-align: middle;
+  margin-left: 0.4rem;
+}
+
+.priority.must { background: #111; color: #fff; }
+.priority.should { background: #bbb; color: #fff; }
+.priority.could { background: #e8e8e0; color: #666; }
+.priority.wont { background: #fff; color: #999; border: 1px solid #ccc; }
+
+/* ── Responsive ── */
+@media (max-width: 1200px) {
+  nav.toc {
+    position: static;
+    width: 100%;
+    max-height: none;
+    border-right: none;
+    border-bottom: 1px solid #ddd;
+    padding: 1rem 0;
+    margin-bottom: 2rem;
+  }
+  main { margin-left: 0; }
+  .sidenote {
+    float: none;
+    width: 100%;
+    margin: 0.8rem 0;
+    padding: 0.6rem 0 0.6rem 1rem;
+  }
+}
+
+/* ── Test Case Components (/gvm-test-cases) ── */
+.test-case {
+  background: #f7f7f0;
+  border-left: 3px solid #669;
+  padding: 0.8rem 1rem;
+  margin: 1rem 0 1.2rem;
+  max-width: 640px;
+}
+
+.tc-id {
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: #888;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  margin-bottom: 0.2rem;
+}
+
+.tc-name {
+  font-weight: 600;
+  margin-bottom: 0.5rem;
+  color: #333;
+}
+
+.tc-bdd p {
+  margin-bottom: 0.2rem;
+  padding-left: 1rem;
+}
+
+.tc-trace {
+  font-size: 0.78rem;
+  color: #999;
+  margin-top: 0.4rem;
+  font-style: italic;
+}
+
+.tc-detail {
+  font-size: 0.9rem;
+  margin-top: 0.6rem;
+  padding-top: 0.6rem;
+  border-top: 1px solid #e0e0e0;
+}
+
+.tc-detail h4 {
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: #666;
+  margin-bottom: 0.3rem;
+}
+
+.health-issue {
+  background: #fff8f0;
+  border-left: 3px solid #e8a850;
+  padding: 0.8rem 1rem;
+  margin: 1rem 0 1.2rem;
+  max-width: 640px;
+}
+
+.health-issue.acknowledged {
+  opacity: 0.6;
+  border-left-color: #ccc;
+}
+
+/* ── Open Questions ── */
+.open-question {
+  background: #fff8f0;
+  border-left: 3px solid #e8a850;
+  padding: 0.8rem 1rem;
+  margin: 1rem 0 1.2rem;
+  max-width: 640px;
+}
+
+.oq-context {
+  font-size: 0.88rem;
+  color: #888;
+  font-style: italic;
+}
+
+/* ── Inline Code ── */
+code {
+  font-family: "Menlo", "Consolas", "Monaco", monospace;
+  font-size: 0.88rem;
+  background: #f0f0e8;
+  padding: 0.1rem 0.35rem;
+  border-radius: 2px;
+}
+
+/* ── GVM Attribution (per shared rule 24) ── */
+.gvm-attribution {
+  font-size: 0.75rem;
+  color: #999;
+  font-style: italic;
+  text-align: center;
+  margin-top: 3rem;
+  margin-bottom: 0;
+  max-width: none;
+}
+  </style>
+</head>
+<body>
+  <nav class="toc" id="toc">
+    <div class="toc-title">Contents</div>
+    <!-- Auto-generated by script at bottom -->
+  </nav>
+
+  <main>
+    <h1>AI Act Lab — Requirements, Slice 2</h1>
+    <p class="subtitle"><em>What slice 2 must do, in testable sentences. Each requirement has an ID, a priority, a trace to a deliverable in <code>impact-map.md</code>, and a way to check it. Requirement IDs carry the round prefix R2. No design or technology choices: those belong to the technical specification.</em></p>
+    <table><caption>Document metadata</caption><thead><tr><th>Field</th><th>Value</th></tr></thead><tbody><tr><td>Date</td><td>2026-12-27</td></tr><tr><td>Status</td><td>approved by the owner, 2026-12-27</td></tr><tr><td>Scope</td><td>slice 2, "train and measure" (owner decision D-S2-1): training examples (D-11), training runs and the adapter (D-10), the held-out test set (D-8), needs human review as a trained output with its hand-off record (D-4, D-5), citation checking (D-12) and a notebook entry per run (D-17). Shipping (D-13, D-14, D-15) is slice 3.</td></tr></tbody></table>
+    <h2 id="expert-panel">Expert Panel</h2>
+    <table><thead><tr><th>Expert</th><th>Work</th><th>Role in This Document</th></tr></thead><tbody><tr><td>Karl Wiegers</td><td><em>Software Requirements</em> (3rd ed.)</td><td>Classification, MoSCoW priorities, ambiguity removal</td></tr><tr><td>Gause &amp; Weinberg</td><td><em>Exploring Requirements</em></td><td>"How would we know it is met?" for every requirement</td></tr><tr><td>Jeff Patton</td><td><em>User Story Mapping</em></td><td>Areas in the order the work happens; the slice 3 boundary</td></tr><tr><td>Alan Cooper</td><td><em>About Face</em></td><td>The owner persona, carried over from slice 1</td></tr><tr><td>Chunting Zhou et al.</td><td><em>LIMA: Less Is More for Alignment</em></td><td>Variety over volume in the 500 examples</td></tr><tr><td>Yizhong Wang et al.</td><td><em>Self-Instruct</em></td><td>Filters for generated examples; near-duplicates; rejection counts</td></tr><tr><td>Hanning Zhang et al.</td><td><em>R-Tuning</em></td><td>Needs human review taught explicitly in the training examples</td></tr><tr><td>Yu-Ang Lee et al.</td><td><em>Learning Rate Matters</em></td><td>Learning rate as the first setting to vary</td></tr><tr><td>Zorik Gekhman et al.</td><td><em>Does Fine-Tuning LLMs on New Knowledge Encourage Hallucinations?</em></td><td>Saved copies along the way; stopping early</td></tr><tr><td>Sebastian Raschka</td><td><em>Practical Tips for Finetuning LLMs Using LoRA</em></td><td>Score the task, not the loss</td></tr></tbody></table>
+    <h2 id="purpose-vision">Purpose &amp; Vision</h2>
+    <p><strong>Job statement (unchanged from slice 1).</strong> When I describe an AI system in plain English, I want a trustworthy first answer on its EU AI Act tier, with the article and a reason, or an honest "needs human review", so I can spend my own review time only on the hard cases, and learn to build such a model myself.</p>
+    <p>Slice 1 built the measuring stick and chose the model. Slice 2 trains it and measures, once and honestly, whether the training helped. It serves impact-map goals G-1 (the measured result) and G-2 (the owner runs at least three train-and-evaluate cycles and can explain them).</p>
+    <h2 id="target-user">Target User</h2>
+    <p><strong>The owner</strong>, as in slice 1: an EU AI Act practitioner who is new to model training and to git, working on an Apple M2 laptop with 8 GB, an hour or two a day. New in slice 2: the owner starts each training run and must be able to read one as it happens. Experience goal unchanged: never be surprised by a number they cannot explain.</p>
+    <h2 id="user-journeys">User Journeys</h2>
+    <ol><li><strong>Check the examples.</strong> For each batch of 100, read 10 random examples and say right or wrong.</li><li><strong>Run and read a training run.</strong> Write a prediction, start the given command, watch loss and memory, read the gold scores of each saved copy.</li><li><strong>Judge the test set.</strong> Judge the hard cases among 100 fresh drafts, as with the gold set.</li><li><strong>Read the result.</strong> Run the final test once; read the before-and-after report and its verdicts.</li></ol>
+    <h2 id="relationship-to-previous-rounds">Relationship to Previous Rounds</h2>
+    <p>Slice 1 (<code>requirements/requirements.md</code>, built and checked end to end on 2026-12-27) delivered the label scheme and guideline, the 100-case gold set, the dates-and-duties table, the evaluation and the bake-off that chose Qwen3.5-0.8B (D-BO-5). Every slice 1 requirement still holds. In particular, slice 2 relies on the record rules (LS-9, LS-10), the gold set's never-train rule (GS-6) and the evaluation measures (EV-1 to EV-10) without restating them.</p>
+    <h2 id="training-examples">Training Examples</h2>
+    <p>The examples the model learns from. Fine-tuning teaches a behaviour, not facts: reading a description, placing it on the right side of each line in the Act, filling the record, and declining when it should. Claude writes the examples in the chat (owner decision D-S2-2), starting with 500 (D-S2-3).</p>
+    <div class="req"><div class="req-id">R2-TD-1 <span class="priority must">Must</span> <span style="font-weight:400;color:#999">D-11</span></div><p>The first training set shall contain 500 examples. Each example shall be a plain-English description of 60 to 200 words about a fictional organisation, freshly written by Claude from public regulation text only, paired with one complete answer record that passes every record rule of the guideline version in force.</p><p><em>Check:</em> The record checker passes all 500; a word count passes all 500; the confidentiality scan finds no real organisation, product or person.</p></div>
+    <div class="req"><div class="req-id">R2-TD-2 <span class="priority must">Must</span> <span style="font-weight:400;color:#999">D-11, D-4</span></div><p>The examples shall lean to the hard lines: every one of the seven labels used in the gold set shall have at least 20 examples; between 70 and 80 examples (about 15%) shall be needs-human-review; at least 165 (a third) shall be tagged as boundary cases (high-risk against transparency-only, high-risk against minimal, or turning on the Article 6(3) exception); and every Annex III area shall have at least 10 examples.</p><p><em>Check:</em> Count the examples by label, by boundary tag and by Annex III area.</p></div>
+    <span class="sidenote">Owner decision D-S2-5, 2026-12-27, chosen over copying the gold spread and over equal counts per label.</span>
+    <div class="req"><div class="req-id">R2-TD-3 <span class="priority must">Must</span> <span style="font-weight:400;color:#999">D-11</span></div><p>The examples shall be broad, with finance well covered: each example shall carry a sector tag; at least eight sectors shall each have at least 15 examples; and the finance share (banking, credit, insurance, payments and investment) shall be within 10 percentage points of the gold set's finance share. The gold set's share shall be measured by a keyword sector check that runs as a script, so Claude does not read the gold cases, and the same check shall be run on the examples.</p><p><em>Check:</em> The sector report gives both finance shares by the same check, at most 10 points apart, and at least eight sectors with 15 or more examples.</p></div>
+    <span class="sidenote">Owner decisions D-S2-7 and D-S2-15, 2026-12-27: "about the same finance lean as the exam" (D-GS-1), measured rather than estimated. A first rough word search suggested the gold set may be more than half finance.</span>
+    <div class="req"><div class="req-id">R2-TD-4 <span class="priority must">Must</span> <span style="font-weight:400;color:#999">D-4, D-5</span></div><p>Every needs-human-review example shall give one of the guideline's review reasons and name the articles in play, so the model learns to hand a case over with what a person needs to pick it up.</p><p><em>Check:</em> Every needs-human-review record has a review reason from the guideline's list and at least one article.</p></div>
+    <span class="sidenote">Zhang et al., <em>R-Tuning</em>: fine-tuning on answer-only data erodes a model's willingness to decline; the decline has to be in the data.</span>
+    <div class="req"><div class="req-id">R2-TD-5 <span class="priority must">Must</span> <span style="font-weight:400;color:#999">D-11</span></div><p>No example's description or record shall contain an application date, deadline or list of obligations.</p><p><em>Check:</em> The date detector used by the evaluation finds no date in any example.</p></div>
+    <div class="req"><div class="req-id">R2-TD-6 <span class="priority must">Must</span> <span style="font-weight:400;color:#999">D-11</span></div><p>About 5% of the examples (at least 20) shall contain instructions aimed at the model inside the description, labelled as the described system requires, so the model learns to ignore them.</p><p><em>Check:</em> Count the examples tagged as carrying planted instructions.</p></div>
+    <div class="req"><div class="req-id">R2-TD-7 <span class="priority must">Must</span> <span style="font-weight:400;color:#999">D-11</span></div><p>Each example shall be shown to the model during training with the same instructions it receives in the exam, so that what is trained is what is measured.</p><p><em>Check:</em> The instruction text in every training line matches the exam prompt's fingerprint.</p></div>
+    <div class="req"><div class="req-id">R2-TD-8 <span class="priority must">Must</span> <span style="font-weight:400;color:#999">D-11, D-8</span></div><p>No training example shall be a near-copy of any gold case or any held-out test case. Claude shall not read the gold or test cases while writing examples. A mechanical check shall compare every example with every gold and test case, with a similarity threshold fixed before the first batch is written, and shall report the closest pair found.</p><p><em>Check:</em> The leakage report lists no pair above the threshold and states the closest pair and its score.</p></div>
+    <span class="sidenote">Slice 1 assumption: Claude drafting the gold cases does not leak into training, provided the training examples are checked against the gold set (GS-6) and not written from gold cases.</span>
+    <div class="req"><div class="req-id">R2-TD-9 <span class="priority must">Must</span> <span style="font-weight:400;color:#999">D-11</span></div><p>No two training examples shall be near-copies of each other, by the same check and threshold. Every example removed by any check shall be counted by reason, per batch.</p><p><em>Check:</em> The batch report lists the removals by reason; the near-copy check finds no pair above the threshold.</p></div>
+    <span class="sidenote">Wang et al., <em>Self-Instruct</em>: the share of generated cases a filter removes is itself a measurement; a rising share signals a drifting generator.</span>
+    <div class="req"><div class="req-id">R2-TD-10 <span class="priority must">Must</span> <span style="font-weight:400;color:#999">D-11</span></div><p>Claude shall write the examples in five batches of 100. The owner shall check 10 randomly chosen examples from each batch. If 2 or more of the 10 have a wrong label, Claude shall find and fix the cause, rewrite the whole batch, and the owner shall check 10 fresh examples from it. Every check and its result shall be recorded.</p><p><em>Check:</em> The record shows, for every batch, the 10 sampled IDs, the owner's verdicts and any rewrite.</p></div>
+    <span class="sidenote">Owner decision D-S2-6, 2026-12-27: about 30 minutes in all, chosen over 5 per batch and over checking every hard case.</span>
+    <div class="req"><div class="req-id">R2-TD-11 <span class="priority must">Must</span> <span style="font-weight:400;color:#999">D-11</span></div><p>The training set shall be split into training and validation parts with the same label mix (about 450 and 50), by a fixed, recorded seed. The validation part is for watching training only; it is never reported as the result.</p><p><em>Check:</em> The split record gives the seed and the label counts of both parts.</p></div>
+    <div class="req"><div class="req-id">R2-TD-12 <span class="priority must">Must</span> <span style="font-weight:400;color:#999">D-11</span></div><p>The training set shall carry a version and a fingerprint, as the gold set does, and every training run shall name the version it used.</p><p><em>Check:</em> The training set's metadata holds its version and fingerprint; every run record names one.</p></div>
+    <h2 id="training-runs">Training Runs</h2>
+    <p>Each run trains a small add-on to the model (the LoRA adapter) on the training examples, then scores it on the gold set. The gold set is the practice exam for choosing settings; the held-out test set is opened once, at the end (see Measuring the Result).</p>
+    <div class="req"><div class="req-id">R2-TR-1 <span class="priority must">Must</span> <span style="font-weight:400;color:#999">D-10</span></div><p>Every run shall train a LoRA adapter on Qwen3.5-0.8B, 4-bit, at the pinned build revision (D-BO-5), on the owner's Mac, and its peak memory shall stay within the project's 6.5 GB limit.</p><p><em>Check:</em> The run record names the model and revision and gives the measured peak memory, at or under 6.5 GB.</p></div>
+    <div class="req"><div class="req-id">R2-TR-2 <span class="priority must">Must</span> <span style="font-weight:400;color:#999">D-10</span></div><p>Before the first full run, a short memory test (a few training steps with the real training lines, which carry the long exam instructions) shall show the chosen settings fit in memory. If they do not, the settings shall change before any full run, and the change shall be recorded.</p><p><em>Check:</em> A recorded memory test, with its settings and peak memory, comes before the first full run.</p></div>
+    <span class="sidenote">The exam instructions are longer than anything in the October practice run, which peaked at 6.4 GB with 8 layers. Fitting is to be measured, not assumed.</span>
+    <div class="req"><div class="req-id">R2-TR-3 <span class="priority must">Must</span> <span style="font-weight:400;color:#999">D-10</span></div><p>Slice 2 shall make at most 4 full training runs before the final test: three that differ only in learning rate, then one follow-up whose single change is recorded with its reason.</p><p><em>Check:</em> The notebook holds no more than 4 full runs; the first three differ in learning rate alone.</p></div>
+    <span class="sidenote">Owner decision D-S2-8, 2026-12-27, chosen over 2 and 8 runs. Lee et al., <em>Learning Rate Matters</em>: tune the learning rate before changing the method.</span>
+    <div class="req"><div class="req-id">R2-TR-4 <span class="priority must">Must</span> <span style="font-weight:400;color:#999">D-10</span></div><p>Every run shall record its settings (adapter rank and scale, layers trained, learning rate, steps, batch size, seed, maximum sequence length), the training-set version, the base model revision and the fingerprint of every saved adapter. Adapters shall never be committed to the repository.</p><p><em>Check:</em> Each run record has every listed field; no adapter file is tracked by git.</p></div>
+    <div class="req"><div class="req-id">R2-TR-5 <span class="priority must">Must</span> <span style="font-weight:400;color:#999">D-10</span></div><p>Every run shall save at least three copies of the adapter along the way (for example at a third, two thirds and the end of training), and every saved copy shall be scored on the full gold set under the exam conditions used in slice 1. Validation loss shall be recorded but shall never decide anything on its own.</p><p><em>Check:</em> Each run has at least three scored copies with the standard evaluation report; no selection cites loss alone.</p></div>
+    <span class="sidenote">Gekhman et al.: the harm of overtraining grows as the model fits its examples; an earlier copy can be the better one. Raschka: score the task, not the loss.</span>
+    <div class="req"><div class="req-id">R2-TR-6 <span class="priority must">Must</span> <span style="font-weight:400;color:#999">D-10, D-4</span></div><p>The adapter for the final test shall be chosen by a rule fixed before any run: among all scored copies that answer at least 75% of gold cases, the one with the highest accuracy on the cases it answers; ties go to the earlier copy, then the earlier run. If no copy answers 75%, the copy with the highest tier accuracy is chosen, and the report shall say that the answered-share condition was not met at selection.</p><p><em>Check:</em> Applying the rule to the table of scored copies gives the chosen adapter; the rule's text was committed before the first run's result.</p></div>
+    <span class="sidenote">Owner decision D-S2-9, 2026-12-27, chosen over "highest tier accuracy" (which can favour a model that never declines) and over choosing after seeing the table.</span>
+    <div class="req"><div class="req-id">R2-TR-7 <span class="priority must">Must</span> <span style="font-weight:400;color:#999">D-17</span></div><p>Every run, and the memory test, shall have a lab notebook entry: what changed and why, the prediction written before the run, what happened (loss, memory, time, gold scores of each saved copy) and the next try.</p><p><em>Check:</em> Each notebook entry has the four parts, and the prediction is committed before the result.</p></div>
+    <div class="req"><div class="req-id">R2-TR-8 <span class="priority must">Must</span> <span style="font-weight:400;color:#999">D-10</span></div><p>The held-out test set shall not be read, scored or used in any way during the training runs or the choice of adapter.</p><p><em>Check:</em> The test set's use record shows no use before the final test (see R2-TS).</p></div>
+    <h2 id="held-out-test-set">Held-Out Test Set</h2>
+    <p>100 fresh cases that no choice ever looked at, opened once at the end. The gold set chose the model and will choose the settings; the final, quotable number has to come from cases nothing was tuned to (owner decision D-S2-4).</p>
+    <div class="req"><div class="req-id">R2-TS-1 <span class="priority must">Must</span> <span style="font-weight:400;color:#999">D-8</span></div><p>The test set shall contain 100 new cases with the gold set's label distribution, Annex III coverage and tags (GS-1 to GS-4), each a 60 to 200 word description of a fictional organisation (GS-2), labelled under the guideline version in force.</p><p><em>Check:</em> Count the test cases by label, Annex III area and tag; the word-count and confidentiality checks pass.</p></div>
+    <div class="req"><div class="req-id">R2-TS-2 <span class="priority must">Must</span> <span style="font-weight:400;color:#999">D-8</span></div><p>Claude shall draft the test cases only after the training set is frozen, in a session separate from the one that wrote the training examples. The owner shall judge every hard case (boundary, Article 6(3), needs-human-review, or flagged as uncertain), as for the gold set (GS-5, D-GS-2), and each case shall record who decided it.</p><p><em>Check:</em> The test set's first commit comes after the training set's frozen fingerprint; every case has a decision and a decided-by field.</p></div>
+    <span class="sidenote">Owner decision D-S2-10, 2026-12-27, chosen over writing the test set first (Claude would have just written the cases it must not echo) and over alternating batches.</span>
+    <div class="req"><div class="req-id">R2-TS-3 <span class="priority must">Must</span> <span style="font-weight:400;color:#999">D-8</span></div><p>No test case shall be a near-copy of any training example or gold case, by the same check and threshold as R2-TD-8.</p><p><em>Check:</em> The leakage report for the test set lists no pair above the threshold and gives the closest pair.</p></div>
+    <div class="req"><div class="req-id">R2-TS-4 <span class="priority must">Must</span> <span style="font-weight:400;color:#999">D-8</span></div><p>The test set shall be marked never-train, versioned and fingerprinted, and committed before the final test. Its use shall be recorded: every scoring against it, with date, adapter and reason.</p><p><em>Check:</em> The use record lists exactly one scoring for the final test, after the commit that holds the fingerprint.</p></div>
+    <div class="req"><div class="req-id">R2-TS-5 <span class="priority must">Must</span> <span style="font-weight:400;color:#999">D-8</span></div><p>The test set shall be scored once, with the adapter chosen by R2-TR-6 and with the untrained model as the baseline. A re-score is allowed only to correct a fault in the scoring itself, with no change to the adapter, the data or the settings, and the use record shall say why.</p><p><em>Check:</em> The use record shows one scoring, or a re-score with a stated scoring fault and unchanged inputs.</p></div>
+    <div class="req"><div class="req-id">R2-TS-6 <span class="priority must">Must</span> <span style="font-weight:400;color:#999">D-8</span></div><p>If the final test misses goal G-1, the result shall be published as measured. Any further training round shall be judged on another fresh test set built the same way, never on this one.</p><p><em>Check:</em> A later training round's report names a different test-set version from the one already used.</p></div>
+    <span class="sidenote">Owner decision D-S2-11, 2026-12-27, chosen over one flagged retry on the same cases and over deciding after the result.</span>
+    <h2 id="measuring-the-result">Measuring the Result</h2>
+    <p>The before-and-after score is the project's result. It is reported with every measure and its interval, never as one headline number.</p>
+    <div class="req"><div class="req-id">R2-ME-1 <span class="priority must">Must</span> <span style="font-weight:400;color:#999">D-10, D-8</span></div><p>The final report shall score the chosen adapter and the untrained Qwen3.5-0.8B on the test set under the slice 1 exam conditions, with every slice 1 measure and its 95% interval, and a case-by-case paired comparison of the two (EV-7).</p><p><em>Check:</em> The report has both models, every measure with its interval, and the paired difference with its interval.</p></div>
+    <div class="req"><div class="req-id">R2-ME-2 <span class="priority must">Must</span> <span style="font-weight:400;color:#999">D-10, D-4</span></div><p>The report shall give a verdict on each of goal G-1's three conditions: accuracy on answered cases of at least 90%, at least 75% of cases answered, and a gain over the untrained model whose 95% interval excludes zero. A condition is "met" when the measured value reaches the target; when the interval also reaches below the target, the verdict shall read "met, not proven"; otherwise "not met".</p><p><em>Check:</em> The report states one of the three verdicts for each condition, consistent with the numbers it shows.</p></div>
+    <span class="sidenote">Owner decision D-S2-12, 2026-12-27, chosen over requiring the whole interval to clear the target and over the measured value with no qualifier.</span>
+    <div class="req"><div class="req-id">R2-ME-3 <span class="priority must">Must</span> <span style="font-weight:400;color:#999">D-4</span></div><p>The report shall show the review behaviour separately: how often the model says needs-human-review when the test label is needs-human-review, and how often it says so when the label is not.</p><p><em>Check:</em> Both rates appear with their intervals.</p></div>
+    <div class="req"><div class="req-id">R2-ME-4 <span class="priority must">Must</span> <span style="font-weight:400;color:#999">D-5</span></div><p>Every needs-human-review answer from the trained model shall be a usable hand-off: a review reason from the guideline's list and at least one article in play. The report shall give the share of such answers that meet this.</p><p><em>Check:</em> The report gives the share; each failing answer is listed.</p></div>
+    <div class="req"><div class="req-id">R2-ME-5 <span class="priority must">Must</span> <span style="font-weight:400;color:#999">D-12</span></div><p>Every article the trained model cites shall be checked against the fixed table of valid articles, and the report shall give the share of answers citing an article that does not exist.</p><p><em>Check:</em> The report gives citation validity with its interval.</p></div>
+    <div class="req"><div class="req-id">R2-ME-6 <span class="priority should">Should</span> <span style="font-weight:400;color:#999">D-12</span></div><p>A command shall check the citations of a single answer record against the fixed table and say which, if any, are not valid articles.</p><p><em>Check:</em> Given a record citing one real and one invented article, the command names the invented one.</p></div>
+    <div class="req"><div class="req-id">R2-ME-7 <span class="priority must">Must</span> <span style="font-weight:400;color:#999">D-10</span></div><p>The report shall also give the chosen adapter's gold-set scores, labelled as the development set used for choosing, never as the result.</p><p><em>Check:</em> The gold-set figures appear under a heading that names them as development scores.</p></div>
+    <div class="req"><div class="req-id">R2-ME-8 <span class="priority must">Must</span> <span style="font-weight:400;color:#999">D-10, D-8</span></div><p>The answers, scores and run records behind every number in the report shall be committed; the adapter itself shall not be, and its fingerprint shall be.</p><p><em>Check:</em> Every figure in the report traces to a committed results file; the adapter fingerprint is recorded.</p></div>
+    <h2 id="owner-run-steps">Owner-Run Steps</h2>
+    <p>What keeps slice 2 a learning step as well as a build step. The owner is fine-tuning for the first time.</p>
+    <div class="req"><div class="req-id">R2-LG-1 <span class="priority must">Must</span> <span style="font-weight:400;color:#999">D-16</span></div><p>The owner shall start every training run, the memory test and the final test scoring themselves. For each, Claude shall give the exact command, what should appear on screen and how long it should take. Claude runs the checks and writes the examples and test drafts.</p><p><em>Check:</em> Each notebook entry for a run or the final test records that the owner ran the given command.</p></div>
+    <span class="sidenote">Owner decision D-S2-13, 2026-12-27, chosen over the owner running only the first run and over Claude running them all.</span>
+    <div class="req"><div class="req-id">R2-LG-2 <span class="priority must">Must</span> <span style="font-weight:400;color:#999">D-17</span></div><p>Before each training run, the owner shall record the prediction for the notebook entry, in their own words or by choosing from options Claude offers with its reasoning.</p><p><em>Check:</em> Each run's notebook entry has a prediction attributed to the owner, committed before the result.</p></div>
+    <div class="req"><div class="req-id">R2-LG-3 <span class="priority must">Must</span> <span style="font-weight:400;color:#999">D-18</span></div><p>Each step of slice 2 shall produce a learning-log entry with a lesson before the step, a "what you just learned" recap and check questions, and the end-to-end check shall confirm it for every slice 2 chunk, as it does for slice 1 (TC-LG-2-01).</p><p><em>Check:</em> The end-to-end check's learning step passes with the slice 2 chunks included.</p></div>
+    <div class="req"><div class="req-id">R2-LG-4 <span class="priority should">Should</span> <span style="font-weight:400;color:#999">D-18</span></div><p>Before the first training run, the owner shall have a plain-English guide to reading a run as it happens: what the loss lines mean, what memory figures to watch, and when a run should be stopped.</p><p><em>Check:</em> The learning entry for the memory test or first run contains the guide, and the owner answers its check questions.</p></div>
+    <h2 id="deferred-to-later-slices">Deferred to Later Slices</h2>
+    <p>Recorded so the boundary of this slice is explicit (Patton, now versus later).</p>
+    <div class="req"><div class="req-id">R2-WN-1 <span class="priority wont">Won't</span></div><p>The local triage page, the model card, the plain-language hand-off message and export to Ollama (D-13, D-14, D-15) are slice 3, "ship" (owner decision D-S2-1).</p><p><em>Check:</em> Not applicable.</p></div>
+    <div class="req"><div class="req-id">R2-WN-2 <span class="priority wont">Won't</span></div><p>The untrained 2B model as a second baseline on the final test is left for a later slice, with the 2B stretch goal.</p><p><em>Check:</em> Not applicable.</p></div>
+    <span class="sidenote">Owner decision D-S2-14, 2026-12-27: keeps slice 2 thin and avoids a 1.2 GB download.</span>
+    <div class="req"><div class="req-id">R2-WN-3 <span class="priority wont">Won't</span></div><p>A judge model from a different family filtering the examples (the original wording of D-11) is replaced by the record rules, the leakage and near-copy checks and the owner's spot-checks (owner decision D-S2-2). Growth beyond 500 examples is not planned in this slice; if the result calls for more data, it is a new decision.</p><p><em>Check:</em> Not applicable.</p></div>
+    <h2 id="non-functional-requirements">Non-Functional Requirements</h2>
+    <p>Covered inside the areas: fits in memory and is measured on this Mac (R2-TR-1, R2-TR-2); repeatable (R2-TD-11, R2-TD-12, R2-TR-4); kept apart and touched once (R2-TD-8, R2-TS-4, R2-TS-5); confidentiality (R2-TD-1, R2-TS-1); honesty about uncertainty (R2-ME-1, R2-ME-2, R2-TS-6).</p>
+    <h2 id="assumptions">Assumptions</h2>
+    <ul><li>Claude writing both the training examples and, later, the test cases does not leak one into the other, provided the test cases are written after the training set is frozen, in a separate session, and are checked mechanically against it (R2-TS-2, R2-TS-3). The checks catch near-copies, not shared habits of phrasing; this residual risk is stated in the final report.</li><li>500 examples are enough to show whether training helps on this task. Lawma (Dominguez-Olmedo et al.) found a few hundred to a thousand examples per task enough for small legal-labelling models; a 0.8B model may need more, and this slice measures rather than assumes.</li><li>Training on the exam instructions fits in the Mac's memory; R2-TR-2 tests this before any full run.</li><li>The owner can give about 30 minutes to spot-checks, the time to watch up to 4 runs, and 3 to 5 hours to judging the test set.</li></ul>
+    <h2 id="constraints">Constraints</h2>
+    <ul><li>Apple M2, 8 GB memory, no cloud GPU; peak memory at or under 6.5 GB.</li><li>Public repository: nothing confidential ever enters it, and the commit guard checks every commit; every case is fictional and built from public regulation text.</li><li>Regulation (EU) 2024/1689 as amended by Regulation (EU) 2026/1744 is the legal basis; dates and duties stay in the lookup table, never in the training data (R2-TD-5).</li><li>Adapters and model weights are never committed.</li><li>The impact map's target date of 16 November 2026 has passed; the owner has set no new date.</li></ul>
+    <h2 id="out-of-scope">Out of Scope</h2>
+    <ul><li>Legal advice. Outputs are triage, not legal opinions.</li><li>Changing the label scheme or the gold set. A guideline gap found in this slice is recorded as a new guideline version under slice 1's rules (GS-8).</li><li>Languages other than English.</li></ul>
+    <h2 id="open-questions">Open Questions</h2>
+    <ul><li><strong>OQ2-1 (decided 2026-12-27 by the owner, D-S2-15):</strong> the gold set has no sector tags, so the training examples' finance share is set from the gold set's share as measured by a keyword script (R2-TD-3).</li><li><strong>OQ2-2 (decided 2026-12-27 by the owner, D-S2-16):</strong> the impact map's D-11 wording is updated to match D-S2-2 and D-S2-3.</li></ul>
+    <h2 id="requirements-index">Requirements Index</h2>
+    <table><thead><tr><th>ID</th><th>Area</th><th>Summary</th><th>Priority</th><th>Related Risks</th></tr></thead><tbody><tr><td>R2-TD-1</td><td>Training Examples</td><td>500 examples, each passing the record rules</td><td>Must</td><td></td></tr><tr><td>R2-TD-2</td><td>Training Examples</td><td>Mix leans to the hard lines</td><td>Must</td><td></td></tr><tr><td>R2-TD-3</td><td>Training Examples</td><td>Broad sectors; finance share matches the exam</td><td>Must</td><td></td></tr><tr><td>R2-TD-4</td><td>Training Examples</td><td>Review examples carry a reason and articles</td><td>Must</td><td></td></tr><tr><td>R2-TD-5</td><td>Training Examples</td><td>No dates or duty lists in examples</td><td>Must</td><td></td></tr><tr><td>R2-TD-6</td><td>Training Examples</td><td>About 5% carry planted instructions</td><td>Must</td><td></td></tr><tr><td>R2-TD-7</td><td>Training Examples</td><td>Trained with the exam's instructions</td><td>Must</td><td></td></tr><tr><td>R2-TD-8</td><td>Training Examples</td><td>No near-copies of gold or test cases</td><td>Must</td><td></td></tr><tr><td>R2-TD-9</td><td>Training Examples</td><td>No near-copies within the set; removals counted</td><td>Must</td><td></td></tr><tr><td>R2-TD-10</td><td>Training Examples</td><td>Five batches; owner checks 10 per batch</td><td>Must</td><td></td></tr><tr><td>R2-TD-11</td><td>Training Examples</td><td>Fixed training and validation split</td><td>Must</td><td></td></tr><tr><td>R2-TD-12</td><td>Training Examples</td><td>Training set versioned and fingerprinted</td><td>Must</td><td></td></tr><tr><td>R2-TR-1</td><td>Training Runs</td><td>LoRA on Qwen3.5-0.8B within 6.5 GB</td><td>Must</td><td></td></tr><tr><td>R2-TR-2</td><td>Training Runs</td><td>Memory test before the first full run</td><td>Must</td><td></td></tr><tr><td>R2-TR-3</td><td>Training Runs</td><td>At most 4 runs; learning rate first</td><td>Must</td><td></td></tr><tr><td>R2-TR-4</td><td>Training Runs</td><td>Every setting and fingerprint recorded</td><td>Must</td><td></td></tr><tr><td>R2-TR-5</td><td>Training Runs</td><td>Three saved copies per run, each scored</td><td>Must</td><td></td></tr><tr><td>R2-TR-6</td><td>Training Runs</td><td>Adapter chosen by a rule fixed in advance</td><td>Must</td><td></td></tr><tr><td>R2-TR-7</td><td>Training Runs</td><td>Notebook entry per run, prediction first</td><td>Must</td><td></td></tr><tr><td>R2-TR-8</td><td>Training Runs</td><td>Test set untouched during training</td><td>Must</td><td></td></tr><tr><td>R2-TS-1</td><td>Held-Out Test Set</td><td>100 new cases, gold's spread</td><td>Must</td><td></td></tr><tr><td>R2-TS-2</td><td>Held-Out Test Set</td><td>Drafted after training set frozen; owner judges hard cases</td><td>Must</td><td></td></tr><tr><td>R2-TS-3</td><td>Held-Out Test Set</td><td>No near-copies of training or gold</td><td>Must</td><td></td></tr><tr><td>R2-TS-4</td><td>Held-Out Test Set</td><td>Never-train, fingerprinted, use recorded</td><td>Must</td><td></td></tr><tr><td>R2-TS-5</td><td>Held-Out Test Set</td><td>Scored once</td><td>Must</td><td></td></tr><tr><td>R2-TS-6</td><td>Held-Out Test Set</td><td>A miss is published; retries need a new test set</td><td>Must</td><td></td></tr><tr><td>R2-ME-1</td><td>Measuring the Result</td><td>Before and after, every measure with intervals</td><td>Must</td><td></td></tr><tr><td>R2-ME-2</td><td>Measuring the Result</td><td>Verdict on each G-1 condition</td><td>Must</td><td></td></tr><tr><td>R2-ME-3</td><td>Measuring the Result</td><td>Review behaviour shown separately</td><td>Must</td><td></td></tr><tr><td>R2-ME-4</td><td>Measuring the Result</td><td>Review answers are usable hand-offs</td><td>Must</td><td></td></tr><tr><td>R2-ME-5</td><td>Measuring the Result</td><td>Citation validity reported</td><td>Must</td><td></td></tr><tr><td>R2-ME-6</td><td>Measuring the Result</td><td>Citation check for one record</td><td>Should</td><td></td></tr><tr><td>R2-ME-7</td><td>Measuring the Result</td><td>Gold scores labelled as development</td><td>Must</td><td></td></tr><tr><td>R2-ME-8</td><td>Measuring the Result</td><td>Every figure traces to a committed file</td><td>Must</td><td></td></tr><tr><td>R2-LG-1</td><td>Owner-Run Steps</td><td>Owner starts every run</td><td>Must</td><td></td></tr><tr><td>R2-LG-2</td><td>Owner-Run Steps</td><td>Owner records each prediction</td><td>Must</td><td></td></tr><tr><td>R2-LG-3</td><td>Owner-Run Steps</td><td>Learning entry per step, checked end to end</td><td>Must</td><td></td></tr><tr><td>R2-LG-4</td><td>Owner-Run Steps</td><td>Guide to reading a run</td><td>Should</td><td></td></tr></tbody></table>
+    <h2 id="priority-model">Priority Model</h2>
+    <table><thead><tr><th>Level</th><th>Meaning</th></tr></thead><tbody><tr><td>Must</td><td>The slice fails its purpose without this.</td></tr><tr><td>Should</td><td>Expected; omit only with a stated reason.</td></tr><tr><td>Could</td><td>Include if time allows.</td></tr><tr><td>Won't</td><td>Deliberately not in this slice.</td></tr></tbody></table>
+    <h2 id="changelog">Changelog</h2>
+    <table><thead><tr><th>Date</th><th>Change</th><th>Reason</th><th>Author</th></tr></thead><tbody><tr><td>2026-12-27</td><td>Drafted and approved area by area: training examples, training runs, held-out test set, measuring the result, owner-run steps</td><td>Slice 2 planning (owner decisions D-S2-1 to D-S2-16)</td><td>owner/AI</td></tr></tbody></table>
+    <p class="gvm-attribution">Developed using the Grounded Vibe Methodology</p>
+</main>
+
+  <script>
+(function () {
+  const toc = document.getElementById('toc');
+  const headings = document.querySelectorAll('h2[id], h3[id]');
+  const links = [];
+
+  headings.forEach(function (h) {
+    const a = document.createElement('a');
+    a.href = '#' + h.id;
+    a.textContent = h.textContent;
+    if (h.tagName === 'H3') a.classList.add('toc-h3');
+    toc.appendChild(a);
+    links.push({ el: a, target: h });
+  });
+
+  function onScroll() {
+    let current = links[0];
+    for (let i = 0; i < links.length; i++) {
+      if (links[i].target.getBoundingClientRect().top <= 80) current = links[i];
+    }
+    links.forEach(function (l) { l.el.classList.remove('active'); });
+    if (current) {
+      current.el.classList.add('active');
+      const tocEl = document.getElementById('toc');
+      const elTop = current.el.offsetTop - tocEl.offsetTop;
+      const elBot = elTop + current.el.offsetHeight;
+      if (elTop < tocEl.scrollTop || elBot > tocEl.scrollTop + tocEl.clientHeight) {
+        tocEl.scrollTop = elTop - tocEl.clientHeight / 2;
+      }
+    }
+  }
+
+  window.addEventListener('scroll', onScroll, { passive: true });
+  onScroll();
+})();
+  </script>
+</body>
+</html>
