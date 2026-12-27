@@ -49,7 +49,7 @@ The examples the model learns from. Fine-tuning teaches a behaviour, not facts: 
 **R2-TD-1 (Must) [impact-deliverable: D-11]:** **[MUST]** The first training set shall contain 500 examples. Each example shall be a plain-English description of 60 to 200 words about a fictional organisation, freshly written by Claude from public regulation text only, paired with one complete answer record that passes every record rule of the guideline version in force.
 *Check:* The record checker passes all 500; a word count passes all 500; the confidentiality scan finds no real organisation, product or person.
 
-**R2-TD-2 (Must) [impact-deliverable: D-11, D-4]:** **[MUST]** The examples shall lean to the hard lines: every one of the seven labels used in the gold set shall have at least 20 examples; between 70 and 80 examples (about 15%) shall be needs-human-review; at least 165 (a third) shall be tagged as boundary cases (high-risk against transparency-only, high-risk against minimal, or turning on the Article 6(3) exception); and every Annex III area shall have at least 10 examples.
+**R2-TD-2 (Must) [impact-deliverable: D-11, D-4]:** **[MUST]** The examples shall lean to the hard lines: every one of the seven groups used in the gold set (prohibited, high-risk through Annex III, high-risk through Annex I, transparency-only, minimal, needs-human-review, out-of-scope; GS-1) shall have at least 20 examples; between 70 and 80 examples (about 15%) shall be needs-human-review; at least 165 (a third) shall be tagged as boundary cases (high-risk against transparency-only, high-risk against minimal, or turning on the Article 6(3) exception); and every Annex III area shall have at least 10 examples.
 *Check:* Count the examples by label, by boundary tag and by Annex III area.
 > Owner decision D-S2-5, 2026-12-27, chosen over copying the gold spread and over equal counts per label.
 
@@ -70,16 +70,16 @@ The examples the model learns from. Fine-tuning teaches a behaviour, not facts: 
 **R2-TD-7 (Must) [impact-deliverable: D-11]:** **[MUST]** Each example shall be shown to the model during training with the same instructions it receives in the exam, so that what is trained is what is measured.
 *Check:* The instruction text in every training line matches the exam prompt's fingerprint.
 
-**R2-TD-8 (Must) [impact-deliverable: D-11, D-8]:** **[MUST]** No training example shall be a near-copy of any gold case or any held-out test case. Claude shall not read the gold or test cases while writing examples. A mechanical check shall compare every example with every gold and test case, with a similarity threshold fixed before the first batch is written, and shall report the closest pair found.
-*Check:* The leakage report lists no pair above the threshold and states the closest pair and its score.
+**R2-TD-8 (Must) [impact-deliverable: D-11, D-8]:** **[MUST]** No training example shall be a near-copy of any gold case. Claude shall not read the gold cases while writing examples. A mechanical check shall compare every example with every gold case, with a similarity threshold fixed before the first batch is written, and shall report the closest pair found. The comparison with the held-out test set runs once that set exists (R2-TS-3).
+*Check:* The leakage report lists no pair above the threshold and states the closest pair and its score; the threshold's commit comes before the first batch.
 > Slice 1 assumption: Claude drafting the gold cases does not leak into training, provided the training examples are checked against the gold set (GS-6) and not written from gold cases.
 
 **R2-TD-9 (Must) [impact-deliverable: D-11]:** **[MUST]** No two training examples shall be near-copies of each other, by the same check and threshold. Every example removed by any check shall be counted by reason, per batch.
 *Check:* The batch report lists the removals by reason; the near-copy check finds no pair above the threshold.
 > Wang et al., *Self-Instruct*: the share of generated cases a filter removes is itself a measurement; a rising share signals a drifting generator.
 
-**R2-TD-10 (Must) [impact-deliverable: D-11]:** **[MUST]** Claude shall write the examples in five batches of 100. The owner shall check 10 randomly chosen examples from each batch. If 2 or more of the 10 have a wrong label, Claude shall find and fix the cause, rewrite the whole batch, and the owner shall check 10 fresh examples from it. Every check and its result shall be recorded.
-*Check:* The record shows, for every batch, the 10 sampled IDs, the owner's verdicts and any rewrite.
+**R2-TD-10 (Must) [impact-deliverable: D-11]:** **[MUST]** Claude shall write the examples in five batches of 100. The owner shall check 10 randomly chosen examples from each batch. If 2 or more of the 10 have a wrong label, Claude shall find and fix the cause, rewrite the whole batch, and the owner shall check 10 fresh examples from it. If the rewritten batch also fails, Claude shall stop writing and the owner shall decide what happens next. Every check and its result shall be recorded.
+*Check:* The record shows, for every batch, the 10 sampled IDs, the owner's verdicts, any rewrite and, after a second failure, the owner's decision.
 > Owner decision D-S2-6, 2026-12-27: about 30 minutes in all, chosen over 5 per batch and over checking every hard case.
 
 **R2-TD-11 (Must) [impact-deliverable: D-11]:** **[MUST]** The training set shall be split into training and validation parts with the same label mix (about 450 and 50), by a fixed, recorded seed. The validation part is for watching training only; it is never reported as the result.
@@ -99,8 +99,8 @@ Each run trains a small add-on to the model (the LoRA adapter) on the training e
 *Check:* A recorded memory test, with its settings and peak memory, comes before the first full run.
 > The exam instructions are longer than anything in the October practice run, which peaked at 6.4 GB with 8 layers. Fitting is to be measured, not assumed.
 
-**R2-TR-3 (Must) [impact-deliverable: D-10]:** **[MUST]** Slice 2 shall make at most 4 full training runs before the final test: three that differ only in learning rate, then one follow-up whose single change is recorded with its reason.
-*Check:* The notebook holds no more than 4 full runs; the first three differ in learning rate alone.
+**R2-TR-3 (Must) [impact-deliverable: D-10]:** **[MUST]** Slice 2 shall make at most 4 full training runs before the final test: three that differ only in learning rate, then one follow-up whose single change is recorded with its reason. A run that ends with no scored copy (out of memory, a crash, or stopped by the owner) is recorded in the notebook but does not count towards the 4, and may be repeated once with the same settings; a run with at least one scored copy counts.
+*Check:* The notebook holds no more than 4 counted runs; the first three differ in learning rate alone; every uncounted run is recorded with its reason.
 > Owner decision D-S2-8, 2026-12-27, chosen over 2 and 8 runs. Lee et al., *Learning Rate Matters*: tune the learning rate before changing the method.
 
 **R2-TR-4 (Must) [impact-deliverable: D-10]:** **[MUST]** Every run shall record its settings (adapter rank and scale, layers trained, learning rate, steps, batch size, seed, maximum sequence length), the training-set version, the base model revision and the fingerprint of every saved adapter. Adapters shall never be committed to the repository.
@@ -117,8 +117,8 @@ Each run trains a small add-on to the model (the LoRA adapter) on the training e
 **R2-TR-7 (Must) [impact-deliverable: D-17]:** **[MUST]** Every run, and the memory test, shall have a lab notebook entry: what changed and why, the prediction written before the run, what happened (loss, memory, time, gold scores of each saved copy) and the next try.
 *Check:* Each notebook entry has the four parts, and the prediction is committed before the result.
 
-**R2-TR-8 (Must) [impact-deliverable: D-10]:** **[MUST]** The held-out test set shall not be read, scored or used in any way during the training runs or the choice of adapter.
-*Check:* The test set's use record shows no use before the final test (see R2-TS).
+**R2-TR-8 (Must) [impact-deliverable: D-10]:** **[MUST]** Before the final test, the held-out test set shall not be scored by any model, nor used to choose a setting, a saved copy or the adapter. Drafting, judging and the near-copy check (R2-TS-2, R2-TS-3) may happen while training runs are under way.
+*Check:* The test set's use record shows no scoring before the final test, and the chosen adapter's selection record cites gold-set scores only.
 
 ## Held-Out Test Set
 
@@ -151,7 +151,7 @@ The before-and-after score is the project's result. It is reported with every me
 **R2-ME-1 (Must) [impact-deliverable: D-10, D-8]:** **[MUST]** The final report shall score the chosen adapter and the untrained Qwen3.5-0.8B on the test set under the slice 1 exam conditions, with every slice 1 measure and its 95% interval, and a case-by-case paired comparison of the two (EV-7).
 *Check:* The report has both models, every measure with its interval, and the paired difference with its interval.
 
-**R2-ME-2 (Must) [impact-deliverable: D-10, D-4]:** **[MUST]** The report shall give a verdict on each of goal G-1's three conditions: accuracy on answered cases of at least 90%, at least 75% of cases answered, and a gain over the untrained model whose 95% interval excludes zero. A condition is "met" when the measured value reaches the target; when the interval also reaches below the target, the verdict shall read "met, not proven"; otherwise "not met".
+**R2-ME-2 (Must) [impact-deliverable: D-10, D-4]:** **[MUST]** The report shall give a verdict on each of goal G-1's three conditions: accuracy on answered cases of at least 90%, at least 75% of cases answered, and a gain in tier accuracy over the untrained model whose 95% interval excludes zero, using slice 1's paired comparison (EV-7). For the first two conditions, a condition is "met" when the measured value reaches the target; when the interval also reaches below the target, the verdict shall read "met, not proven"; otherwise "not met". For the gain, the verdict is "met" when its interval lies wholly above zero, otherwise "not met".
 *Check:* The report states one of the three verdicts for each condition, consistent with the numbers it shows.
 > Owner decision D-S2-12, 2026-12-27, chosen over requiring the whole interval to clear the target and over the measured value with no qualifier.
 
@@ -291,6 +291,7 @@ Covered inside the areas: fits in memory and is measured on this Mac (R2-TR-1, R
 | Date | Change | Reason | Author |
 |---|---|---|---|
 | 2026-12-27 | Drafted and approved area by area: training examples, training runs, held-out test set, measuring the result, owner-run steps | Slice 2 planning (owner decisions D-S2-1 to D-S2-16) | owner/AI |
+| 2026-12-27 | R2-ME-2: the gain is EV-7's paired tier-accuracy difference, with a met/not-met verdict only. R2-TR-8: the test set may be drafted, judged and near-copy checked during runs, but not scored or used to choose. R2-TR-3: a run with no scored copy does not count. R2-TD-10: a second failed check goes to the owner. R2-TD-2: the seven groups named. R2-TD-8: compares with the gold set; the test set is compared in R2-TS-3 | Requirements health report H2-1 to H2-6, fixes approved by the owner | owner/AI |
 
 ---
 

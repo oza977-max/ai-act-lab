@@ -1,0 +1,381 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI Act Lab — Requirements Health Report (Slice 2)</title>
+<style>
+/* ── Reset & Base ── */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { font-size: 16px; -webkit-font-smoothing: antialiased; }
+
+body {
+  font-family: "ET Book", Palatino, "Palatino Linotype", "Book Antiqua", Georgia, serif;
+  color: #111;
+  background: #fffff8;
+  line-height: 1.6;
+  padding: 2rem 1rem 6rem;
+  max-width: 1480px;
+  margin: 0 auto;
+}
+
+/* ── Typography ── */
+h1 {
+  font-size: 2.4rem;
+  font-weight: 400;
+  letter-spacing: -0.02em;
+  margin-bottom: 0.4rem;
+  color: #111;
+}
+
+h2 {
+  font-size: 1.5rem;
+  font-weight: 400;
+  font-style: italic;
+  margin-top: 3rem;
+  margin-bottom: 1rem;
+  color: #111;
+  border-bottom: 1px solid #ccc;
+  padding-bottom: 0.3rem;
+}
+
+h3 {
+  font-size: 1.15rem;
+  font-weight: 600;
+  margin-top: 2rem;
+  margin-bottom: 0.6rem;
+  color: #333;
+}
+
+p, li {
+  font-size: 1rem;
+  line-height: 1.7;
+  margin-bottom: 0.8rem;
+  max-width: 640px;
+}
+
+ul, ol { padding-left: 1.4rem; margin-bottom: 1.2rem; }
+li { margin-bottom: 0.4rem; }
+
+.subtitle {
+  font-size: 1.1rem;
+  font-style: italic;
+  color: #555;
+  margin-bottom: 2.5rem;
+  max-width: 640px;
+}
+
+.date {
+  font-size: 0.9rem;
+  color: #888;
+  margin-bottom: 0.2rem;
+}
+
+/* ── Floating TOC (Left Side) ── */
+nav.toc {
+  position: fixed;
+  top: 2rem;
+  left: 2rem;
+  width: 220px;
+  max-height: calc(100vh - 4rem);
+  overflow-y: auto;
+  background: #fffff8;
+  border-right: 2px solid #ddd;
+  padding: 1rem 1rem 1rem 0;
+  font-size: 0.82rem;
+  line-height: 1.6;
+  z-index: 100;
+}
+
+nav.toc .toc-title {
+  font-weight: 600;
+  font-size: 0.75rem;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: #999;
+  margin-bottom: 0.6rem;
+}
+
+nav.toc a {
+  color: #555;
+  text-decoration: none;
+  display: block;
+  padding: 0.15rem 0;
+  transition: color 0.15s;
+}
+
+nav.toc a:hover { color: #111; }
+nav.toc a.active { color: #111; font-weight: 600; }
+nav.toc .toc-h3 { padding-left: 0.8rem; font-size: 0.78rem; color: #888; }
+nav.toc .toc-h3:hover { color: #555; }
+
+/* Offset main content for left TOC */
+main {
+  margin-left: 260px;
+}
+
+/* ── Sidenotes (Right Margin) ── */
+.sidenote {
+  float: right;
+  clear: right;
+  width: 220px;
+  margin-right: -260px;
+  font-size: 0.82rem;
+  line-height: 1.5;
+  color: #666;
+  padding-left: 1rem;
+  border-left: 2px solid #e0e0e0;
+}
+
+/* ── Tables (Few's principles) ── */
+table {
+  border-collapse: collapse;
+  margin: 1.5rem 0 2rem;
+  font-size: 0.92rem;
+  line-height: 1.5;
+  width: auto;
+  min-width: 480px;
+}
+
+thead th {
+  text-align: left;
+  font-weight: 600;
+  padding: 0.5rem 1rem 0.5rem 0;
+  border-bottom: 2px solid #333;
+  color: #111;
+}
+
+tbody td {
+  padding: 0.45rem 1rem 0.45rem 0;
+  border-bottom: 1px solid #e8e8e8;
+  vertical-align: top;
+}
+
+tbody tr:last-child td { border-bottom: 2px solid #333; }
+tbody tr:nth-child(even) { background: #f9f9f4; }
+
+caption {
+  font-style: italic;
+  font-size: 0.88rem;
+  color: #666;
+  text-align: left;
+  margin-bottom: 0.4rem;
+}
+
+/* ── Requirement Blocks ── */
+.req {
+  background: #f7f7f0;
+  border-left: 3px solid #999;
+  padding: 0.8rem 1rem;
+  margin: 1rem 0 1.2rem;
+  max-width: 640px;
+}
+
+.req-id {
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: #888;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  margin-bottom: 0.2rem;
+}
+
+.req p { margin-bottom: 0.3rem; }
+
+/* ── Priority Chips (MoSCoW) ── */
+.priority {
+  display: inline-block;
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  padding: 0.1rem 0.45rem;
+  border-radius: 2px;
+  vertical-align: middle;
+  margin-left: 0.4rem;
+}
+
+.priority.must { background: #111; color: #fff; }
+.priority.should { background: #bbb; color: #fff; }
+.priority.could { background: #e8e8e0; color: #666; }
+.priority.wont { background: #fff; color: #999; border: 1px solid #ccc; }
+
+/* ── Responsive ── */
+@media (max-width: 1200px) {
+  nav.toc {
+    position: static;
+    width: 100%;
+    max-height: none;
+    border-right: none;
+    border-bottom: 1px solid #ddd;
+    padding: 1rem 0;
+    margin-bottom: 2rem;
+  }
+  main { margin-left: 0; }
+  .sidenote {
+    float: none;
+    width: 100%;
+    margin: 0.8rem 0;
+    padding: 0.6rem 0 0.6rem 1rem;
+  }
+}
+
+/* ── Test Case Components (/gvm-test-cases) ── */
+.test-case {
+  background: #f7f7f0;
+  border-left: 3px solid #669;
+  padding: 0.8rem 1rem;
+  margin: 1rem 0 1.2rem;
+  max-width: 640px;
+}
+
+.tc-id {
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: #888;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  margin-bottom: 0.2rem;
+}
+
+.tc-name {
+  font-weight: 600;
+  margin-bottom: 0.5rem;
+  color: #333;
+}
+
+.tc-bdd p {
+  margin-bottom: 0.2rem;
+  padding-left: 1rem;
+}
+
+.tc-trace {
+  font-size: 0.78rem;
+  color: #999;
+  margin-top: 0.4rem;
+  font-style: italic;
+}
+
+.tc-detail {
+  font-size: 0.9rem;
+  margin-top: 0.6rem;
+  padding-top: 0.6rem;
+  border-top: 1px solid #e0e0e0;
+}
+
+.tc-detail h4 {
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: #666;
+  margin-bottom: 0.3rem;
+}
+
+.health-issue {
+  background: #fff8f0;
+  border-left: 3px solid #e8a850;
+  padding: 0.8rem 1rem;
+  margin: 1rem 0 1.2rem;
+  max-width: 640px;
+}
+
+.health-issue.acknowledged {
+  opacity: 0.6;
+  border-left-color: #ccc;
+}
+
+/* ── Open Questions ── */
+.open-question {
+  background: #fff8f0;
+  border-left: 3px solid #e8a850;
+  padding: 0.8rem 1rem;
+  margin: 1rem 0 1.2rem;
+  max-width: 640px;
+}
+
+.oq-context {
+  font-size: 0.88rem;
+  color: #888;
+  font-style: italic;
+}
+
+/* ── Inline Code ── */
+code {
+  font-family: "Menlo", "Consolas", "Monaco", monospace;
+  font-size: 0.88rem;
+  background: #f0f0e8;
+  padding: 0.1rem 0.35rem;
+  border-radius: 2px;
+}
+
+/* ── GVM Attribution (per shared rule 24) ── */
+.gvm-attribution {
+  font-size: 0.75rem;
+  color: #999;
+  font-style: italic;
+  text-align: center;
+  margin-top: 3rem;
+  margin-bottom: 0;
+  max-width: none;
+}
+  </style>
+</head>
+<body>
+<nav class="toc" id="toc"><div class="toc-title">Contents</div></nav>
+<main>
+    <h1>AI Act Lab — Requirements Health Report (Slice 2)</h1>
+    <p class="subtitle"><em>Before writing tests, every requirement is checked for four defects: untestable wording, contradictions, design decisions in disguise, and gaps. Six issues were found. None blocks test writing, but two would make a test impossible to pass or fail cleanly.</em></p>
+    <table><caption>Document metadata</caption><thead><tr><th>Field</th><th>Value</th></tr></thead><tbody><tr><td>Date</td><td>2026-12-27</td></tr><tr><td>Scope</td><td><code>requirements/requirements-002.md</code>, 41 requirements (38 in scope, R2-WN-1 to R2-WN-3 Won't)</td></tr></tbody></table>
+    <h2 id="summary">Summary</h2>
+    <table><thead><tr><th>Check</th><th>Result</th></tr></thead><tbody><tr><td>Untestable or ambiguous requirements</td><td>1 (H2-5)</td></tr><tr><td>Inconsistencies</td><td>2 (H2-1, H2-2)</td></tr><tr><td>Weak requirements (duplicates, wrong order)</td><td>1 (H2-6)</td></tr><tr><td>Missing coverage</td><td>2 (H2-3, H2-4)</td></tr><tr><td>Training-mix arithmetic (R2-TD-2 minimums fit inside 500)</td><td>passes: the minimums add up to about 255</td></tr><tr><td>Every in-scope requirement traces to a deliverable</td><td>passes</td></tr></tbody></table>
+    <h2 id="issues">Issues</h2>
+    <h3 id="h2-1-the-third-g-1-condition-has-no-clear-measure-or-verdict-r2-me-2-inconsistency">H2-1. The third G-1 condition has no clear measure or verdict (R2-ME-2, inconsistency)</h3>
+    <p>R2-ME-2 asks for "a gain over the untrained model whose 95% interval excludes zero", but does not say a gain in what. It also applies the "met, not proven" verdict to every condition. For this one, the interval <em>is</em> the test, so "met, not proven" can never occur. Recommendation: the gain is slice 1's paired difference in tier accuracy (EV-7), and its verdict is only "met" or "not met".</p>
+    <h3 id="h2-2-not-read-in-any-way-clashes-with-drafting-and-checking-the-test-set-r2-tr-8-with-r2-ts-2-and-r2-ts-3-inconsistency">H2-2. "Not read in any way" clashes with drafting and checking the test set (R2-TR-8 with R2-TS-2 and R2-TS-3, inconsistency)</h3>
+    <p>R2-TR-8 says the test set shall not be read or used in any way during the training runs. But the test cases may be drafted and judged while the runs happen, and the near-copy check must read them. Taken literally, no test could pass. Recommendation: the test set may be drafted, judged and checked for near-copies during the runs. It shall not be scored by any model, nor used to choose a setting or an adapter, before the final test.</p>
+    <h3 id="h2-3-does-a-crashed-or-stopped-run-count-towards-the-limit-of-4-r2-tr-3-gap">H2-3. Does a crashed or stopped run count towards the limit of 4? (R2-TR-3, gap)</h3>
+    <p>A run can fail: out of memory, a crash, or stopped by the owner because the loss looks wrong (R2-LG-4 teaches when to stop). The requirement does not say whether that run uses up one of the 4. Recommendation: a run that ends with no scored copy is recorded in the notebook but does not count; it may be repeated once with the same settings. A run with at least one scored copy counts.</p>
+    <h3 id="h2-4-a-batch-that-fails-its-check-twice-r2-td-10-gap">H2-4. A batch that fails its check twice (R2-TD-10, gap)</h3>
+    <p>If a rewritten batch also has 2 or more wrong labels in 10, the requirement loops without end. Recommendation: after a second failed check, Claude stops writing and the owner decides what to do (for example, a guideline change or a narrower batch).</p>
+    <h3 id="h2-5-the-seven-labels-is-ambiguous-r2-td-2-ambiguous">H2-5. "The seven labels" is ambiguous (R2-TD-2, ambiguous)</h3>
+    <p>The guideline has six tier labels. The gold set counts seven groups because high-risk splits into Annex III and Annex I routes (GS-1). Recommendation: name the seven groups as in GS-1: prohibited, high-risk through Annex III, high-risk through Annex I, transparency-only, minimal, needs-human-review, out-of-scope.</p>
+    <h3 id="h2-6-the-test-set-half-of-the-near-copy-check-cannot-run-when-r2-td-8-is-checked-r2-td-8-wrong-order">H2-6. The test-set half of the near-copy check cannot run when R2-TD-8 is checked (R2-TD-8, wrong order)</h3>
+    <p>R2-TD-8 compares training examples with test cases, but test cases are only written after the training set is frozen (R2-TS-2). R2-TS-3 already runs that comparison once the test set exists. Recommendation: R2-TD-8 checks against the gold set only, and points to R2-TS-3 for the test set.</p>
+    <p class="gvm-attribution">Developed using the Grounded Vibe Methodology</p>
+</main>
+<script>
+(function () {
+  const toc = document.getElementById('toc');
+  const headings = document.querySelectorAll('h2[id], h3[id]');
+  const links = [];
+
+  headings.forEach(function (h) {
+    const a = document.createElement('a');
+    a.href = '#' + h.id;
+    a.textContent = h.textContent;
+    if (h.tagName === 'H3') a.classList.add('toc-h3');
+    toc.appendChild(a);
+    links.push({ el: a, target: h });
+  });
+
+  function onScroll() {
+    let current = links[0];
+    for (let i = 0; i < links.length; i++) {
+      if (links[i].target.getBoundingClientRect().top <= 80) current = links[i];
+    }
+    links.forEach(function (l) { l.el.classList.remove('active'); });
+    if (current) {
+      current.el.classList.add('active');
+      const tocEl = document.getElementById('toc');
+      const elTop = current.el.offsetTop - tocEl.offsetTop;
+      const elBot = elTop + current.el.offsetHeight;
+      if (elTop < tocEl.scrollTop || elBot > tocEl.scrollTop + tocEl.clientHeight) {
+        tocEl.scrollTop = elTop - tocEl.clientHeight / 2;
+      }
+    }
+  }
+
+  window.addEventListener('scroll', onScroll, { passive: true });
+  onScroll();
+})();
+  </script>
+</body>
+</html>

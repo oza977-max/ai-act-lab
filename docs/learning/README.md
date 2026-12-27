@@ -41,3 +41,4 @@ recap of the whole project that is updated at every milestone.
 | [026](026-choosing-the-base-model.md) | Choosing the base model when nobody passed (P4-C04) | 2026-12-27 |
 | [027](027-the-end-to-end-check.md) | The end-to-end check: does the whole thing work from scratch? (P4-C05) | 2026-12-27 |
 | [028](028-planning-slice-2.md) | Planning slice 2: what "train and measure" must do | 2026-12-27 |
+| [029](029-slice-2-test-cases.md) | Slice 2 test cases: how we will know each promise is kept | 2026-12-27 |

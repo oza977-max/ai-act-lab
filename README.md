@@ -14,7 +14,7 @@ that is right about nine times in ten on the cases it answers, hands the rest to
 human, and runs with no data leaving the laptop. This is a learning project, not
 legal advice.
 
-**Status (2026-12-27):** slice 1 complete: base model chosen (Qwen3.5-0.8B) and the whole pipeline checked end to end. Slice 2 (train and measure) is planned: its [requirements](requirements/requirements-002.md) are approved. The
+**Status (2026-12-27):** slice 1 complete: base model chosen (Qwen3.5-0.8B) and the whole pipeline checked end to end. Slice 2 (train and measure) is planned: its [requirements](requirements/requirements-002.md) and [108 test cases](test-cases/test-cases-002.md) are approved. The
 evaluation tool works and now marks answers strictly (a wrong field, a missing box
 or a second sentence makes an answer count as wrong, and any date in an answer is
 flagged), a first model runs on the laptop, and the owner has run a first practice
@@ -75,9 +75,9 @@ Pick the path that fits you:
 | Build chunks done | 21 of 21 (4 of 4 phases complete) |
 | Automated tests | 626 passing |
 | Independent review passes | 63 passes over 21 chunks; 136 serious findings caught and fixed before commit |
-| Learning entries | 29, plus 1 film |
+| Learning entries | 30, plus 1 film |
 | Training runs logged | 1 |
-| Commits | 97 |
+| Commits | 98 |
 
 **Build log.** Each chunk is reviewed by an independent reviewer until a pass finds nothing serious; the numbers show the serious findings each pass found.
 
@@ -371,6 +371,9 @@ Kept here on purpose: these are the most useful lessons.
   never existed. Its own first version could also pass a tool that silently did nothing;
   review caught that, and committed outputs are now deleted in the fresh copy so each tool
   must write them again, byte for byte.
+- **A checker that read nothing.** The coverage check for slice 2's tests first reported
+  no gaps, but it had read zero requirements: it did not recognise the new `R2-` IDs. Run
+  on a copy without the prefix, it read all 41 requirements and 108 tests and found no gaps.
 - **A guessed share.** While planning slice 2, Claude set the training examples' finance
   share from a reading of the owner's words (30% to 45%). A rough word search over the exam
   then suggested it may be more than half finance. The share will now be measured by a

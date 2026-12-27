@@ -172,9 +172,14 @@ spot-checked by you, at most 4 training runs that you start yourself, and 100 fr
 used once at the end. How the final adapter is chosen, and what counts as meeting the goal,
 were fixed before any result. A guessed finance share was replaced by a measured one.
 
+**Slice 2 tests written (27 December).** Before writing tests, a check of the 38 new
+requirements found six problems, two of them real: "a gain" did not say a gain in what, and
+a rule forbade reading the test set while it was still being written. You approved the fixes,
+then 108 tests, each with a concrete input and what the result must and must not contain.
+
 ## What comes next
 
-- **Slice 2, the build:** the test cases and build plan for slice 2, then the training
+- **Slice 2, the build:** the build plan for slice 2, then the training
   examples, the runs and the final test. The before-and-after score is the project's result.
 
 ## Where to go deeper
