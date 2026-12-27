@@ -16,7 +16,7 @@ transparency only, minimal, out of scope, or "a person should look at this".
 | 1. The marking machine | Build a fair way to mark the junior's work | Done |
 | 2. The rulebook | Write down how decisions are made | Done |
 | 3. The exam | Write 100 questions with a checked answer key | Done: built and re-checked |
-| 4. Pick a candidate | Five small models sit the exam; choose the best | Started: candidates checked, licence rules approved, runner built |
+| 4. Pick a candidate | Five small models sit the exam; choose the best | Started: candidates checked, licence rules approved, runner built, bake-off run |
 | Later: training | Teach the winner, then make it sit the exam again | Later |
 
 ---
@@ -146,10 +146,17 @@ model is excluded if it cannot finish. Three-case trials worked for all five mod
 Reviews caught that one rare character could have excluded a model and that a crashed
 run could still have been scored.
 
+**The bake-off is run (27 December).** You ran all five models on the full exam. Untrained,
+none can do the job reliably: at most 16 of 100 answers were valid records, four scored
+0 of 100 and Gemma 2 of 100, and all of Gemma's valid records repeat the prompt's example.
+Each fails in its own way (contradictory fields, loops, essays, never starting a record).
+A repeat of Gemma gave identical answers, so its score did not change between the two runs. Next: the comparison and your
+choice.
+
 ## What comes next
 
-- **Rest of Phase 4:** all five sit the exam on the laptop, then the owner chooses one,
-  with the licence verdicts beside the scores.
+- **Rest of Phase 4:** the comparison table and a recommendation, then the owner chooses
+  one, with the licence verdicts beside the scores.
 - **Then the real training:** fine-tune the winner on properly written examples and
   measure it on the same exam. The before-and-after score is the project's result.
 

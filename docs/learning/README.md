@@ -37,3 +37,4 @@ recap of the whole project that is updated at every milestone.
 | [022](022-choosing-the-candidates.md) | Choosing the candidates: checking the model builds | 2026-12-26 |
 | [023](023-the-licence-rules.md) | The licence rules: deciding before the scores | 2026-12-26 |
 | [024](024-the-exam-invigilator.md) | The exam invigilator: the bake-off runner | 2026-12-26 |
+| [025](025-the-bake-off.md) | The bake-off: five models sit the exam | 2026-12-27 |

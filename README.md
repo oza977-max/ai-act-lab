@@ -35,8 +35,9 @@ prompt moved to version 2 and every exam case was re-checked under it. A blind r
 three days later, gave the same answer on 19 (kappa 0.92, 95% interval 0.74 to 1.00, target 0.8).
 The one difference became a new rule (rulebook v3) and exam v2. Phase 3 is complete.
 Phase 4, the bake-off of five candidate models, has started: the candidates are checked,
-the licence rules approved before any score, and the exam runner built and tried on
-three cases per model. Next: the owner runs the full exam on all five. The first target date (16 November
+the licence rules approved before any score, the exam runner built, and the owner has run
+all five on the full exam. Untrained, none can do it reliably yet: at most 16 of 100 answers
+were valid records, and the best tier score was 2 of 100. Next: the comparison and the owner's choice. The first target date (16 November
 2026) was missed; the owner chose to keep going at a sustainable pace instead of
 setting a new one.
 
@@ -62,16 +63,16 @@ Pick the path that fits you:
 <!-- stats:start -->
 ## Progress at a glance
 
-*Counted from the repository by `scripts/repo_stats.py` on 2026-12-26; nothing in this block is typed by hand.*
+*Counted from the repository by `scripts/repo_stats.py` on 2026-12-27; nothing in this block is typed by hand.*
 
 | Measure | Now |
 |---|---|
-| Build chunks done | 18 of 21 (3 of 4 phases complete) |
-| Automated tests | 525 passing |
-| Independent review passes | 49 passes over 18 chunks; 102 serious findings caught and fixed before commit |
-| Learning entries | 25, plus 1 film |
+| Build chunks done | 19 of 21 (3 of 4 phases complete) |
+| Automated tests | 527 passing |
+| Independent review passes | 53 passes over 19 chunks; 111 serious findings caught and fixed before commit |
+| Learning entries | 26, plus 1 film |
 | Training runs logged | 1 |
-| Commits | 90 |
+| Commits | 91 |
 
 **Build log.** Each chunk is reviewed by an independent reviewer until a pass finds nothing serious; the numbers show the serious findings each pass found.
 
@@ -95,7 +96,7 @@ Pick the path that fits you:
 | P4-C00 | Spike: candidate builds | 4 → 1 → 0 | [handover](build/handovers/P4-C00.md) |
 | P4-C01 | Licence criteria | 7 → 4 → 1 → 0 | [handover](build/handovers/P4-C01.md) |
 | P4-C02 | Bake-off runner | 7 → 1 → 0 → 0 → 1 → 0 | [handover](build/handovers/P4-C02.md) |
-| P4-C03 | Owner runs the bake-off | not started |  |
+| P4-C03 | Owner runs the bake-off | 6 → 2 → 1 → 0 | [handover](build/handovers/P4-C03.md) |
 | P4-C04 | Comparison and choice | not started |  |
 | P4-C05 | End-to-end closure | not started |  |
 <!-- stats:end -->
@@ -217,6 +218,23 @@ three cases say nothing about accuracy, only time and memory):
 | MiniCPM5-1B | 6.3 | 1.36 GB |
 | EuroLLM-1.7B | 18.5 | 2.08 GB |
 
+**Bake-off, full exam** (100 gold cases, zero-shot, untrained, run by the owner on
+2026-12-27; [results](results/bakeoff/)):
+
+| Candidate | Tier correct (95% interval) | Readable records | Seconds per case | Peak memory |
+|---|---|---|---|---|
+| Qwen3.5-0.8B | 0 of 100 (0% to 4%) | 1 | 5.7 | 1.71 GB |
+| Llama 3.2 1B | 0 of 100 (0% to 4%) | 0 | 8.8 | 1.50 GB |
+| Gemma 3 1B | 2 of 100 (1% to 7%) | 16 | 7.0 | 1.50 GB |
+| MiniCPM5-1B | 0 of 100 (0% to 4%) | 0 | 6.0 | 1.36 GB |
+| EuroLLM-1.7B | 0 of 100 (0% to 4%) | 0 | 13.8 | 2.08 GB |
+
+None was excluded. "Readable" means a valid record that passes all the record rules. All 16
+of Gemma's repeat the prompt's worked example (12 exactly, 4 with a few words of the reason
+changed), so its 2 correct tiers come from copying. Qwen writes a full record almost every
+time, but its fields contradict each other. A repeat run
+of Gemma gave 100 of 100 identical answers.
+
 **Answer-key check** (the owner answered 20 random exam cases blind, three days
 after building the exam, and only the tier was compared; [result](data/gold/relabel/score.json)):
 
@@ -322,14 +340,20 @@ Kept here on purpose: these are the most useful lessons.
 - **One rare character could have excluded a model.** Answers can contain unusual
   Unicode line breaks; the first runner split its answers file on them and would have
   thrown the answer away and excluded the model. The independent review caught it.
+- **A headline that flattered.** Gemma's 2 of 100 looked like a lead; reading its saved
+  answers showed all 16 of its valid records repeat the prompt's example. Claude's own first
+  reading of the answers also overstated how the models failed; the independent review
+  checked each claim against the saved answers and corrected it. The report's
+  summary also said Gemma "sent the rest to human review" when the rest were unreadable;
+  that sentence is fixed.
 - **A crashed run could still have been scored.** The evaluation now refuses any run
   that did not finish, and any run made on a different exam file.
 - **Ten cases say little.** The 10-case practice exam scores 7 of 10, with a 95%
   interval of 40% to 89%. Every number in the report now carries its interval.
 - **Time estimates.** Early deadline options suggested months; the honest estimate
   is 15 to 20 hours of the owner's time over two to three weeks. The bake-off estimate
-  of 10 to 15 minutes per model was also wrong: measured, it is about 80 minutes for
-  all five, EuroLLM alone about 30.
+  of 10 to 15 minutes per model was also wrong: measured on the full exam, it was about
+  70 minutes for all five, EuroLLM alone about 23.
 
 ## Learn along
 

@@ -754,3 +754,39 @@ def test_a_run_on_another_gold_file_is_not_scored(exam_files, capsys):
     (out / "run.json").write_text(json.dumps(record))
     assert evaluate_run(exam_files, out) == 1
     assert "gold" in capsys.readouterr().err
+
+
+def test_report_does_not_call_unreadable_answers_human_review(exam_files):
+    out = exam_files["root"] / "results" / "tiny"
+
+    class Garbled(StubGenerator):
+        def generate(self, prompt):
+            super().generate(prompt)
+            return (
+                "Okay, let's analyse this system."
+                if len(self.prompts) > 1
+                else json.dumps(RECORD)
+            )
+
+    do_run(exam_files, Garbled())
+    evaluate_run(exam_files, out)
+    report = (out / "report.md").read_text()
+    assert "sent 0 to human review and 2 were unreadable or missing" in report
+
+
+def test_report_counts_review_and_missing_answers_separately(exam_files):
+    out = exam_files["root"] / "results" / "tiny"
+    review = {**RECORD, "tier": "needs-human-review", "articles": [],
+              "review_reason": "missing-fact"}  # fmt: skip
+
+    class Mixed(StubGenerator):
+        def generate(self, prompt):
+            super().generate(prompt)
+            return json.dumps(review) if len(self.prompts) == 1 else "not a record"
+
+    do_run(exam_files, Mixed())
+    lines = (out / "outputs.jsonl").read_text().splitlines()
+    (out / "outputs.jsonl").write_text("\n".join(lines[:2]) + "\n")  # GC-003 missing
+    evaluate_run(exam_files, out)
+    report = (out / "report.md").read_text()
+    assert "sent 1 to human review and 2 were unreadable or missing" in report

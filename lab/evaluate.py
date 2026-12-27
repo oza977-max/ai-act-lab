@@ -368,11 +368,13 @@ def _summary(m: Measures) -> str:
         if m.answered
         else "it answered no case itself, so its accuracy when answering is not defined"
     )
+    reviewed = m.review_when_gold_review + m.review_when_gold_not
     return (
         f"The model gave the right tier on {_fraction(m.tier_correct, m.total)} cases "
         f"(95% interval {_interval(m.tier_correct, m.total)}). "
-        f"It answered {_fraction(m.answered, m.total)} cases itself and sent the rest to "
-        f"human review; {answered}. "
+        f"It answered {_fraction(m.answered, m.total)} cases itself; of the rest, it "
+        f"sent {reviewed} to human review and {m.unreadable + m.missing} were unreadable "
+        f"or missing; {answered}. "
         f"Unreadable ({m.unreadable}) and missing ({m.missing}) answers count as wrong. "
         f"What this does not show: with {m.total} cases the intervals are wide, so a "
         "difference smaller than an interval means little; a right tier does not mean "

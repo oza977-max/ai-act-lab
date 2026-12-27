@@ -1,0 +1,34 @@
+{
+  "model": "llama-3.2-1b",
+  "repo": "mlx-community/Llama-3.2-1B-Instruct-4bit",
+  "build_revision": "08231374eeacb049a0eade7922910865b8fce912",
+  "local_build": null,
+  "weights_sha256": {
+    "model.safetensors": "35e396644bca888eec399f9c0f843ec7fa78b8f8c5e06841661be62b4edf96dd"
+  },
+  "prompt_file": "prompts/zero-shot-v3.txt",
+  "prompt_version": "v3",
+  "prompt_sha256": "68a5cc66408b69a5e1e1f1bf3cb6ea958e349174981b4cd7ce5d6f58f3c0a3cf",
+  "guideline_version": "v3",
+  "gold_file": "data/gold/gold-v2.jsonl",
+  "gold_version": "v2",
+  "gold_sha256": "ef57f7eab6831c71a0fccc8d7df9bd967cb953f29181e11908701ebcb7a51bea",
+  "settings": {
+    "temperature": 0.0,
+    "max_tokens": 400,
+    "template": {
+      "enable_thinking": false,
+      "date_string": "26 Jul 2024"
+    },
+    "stop_tokens": []
+  },
+  "mlx_lm_version": "0.32.2",
+  "run_date": "2026-12-27",
+  "memory_limit_gb": 6.5,
+  "cases_planned": 100,
+  "cases_answered": 100,
+  "status": "complete",
+  "load_seconds": 2.55,
+  "mean_seconds_per_case": 8.78,
+  "peak_memory_gb": 1.5
+}
