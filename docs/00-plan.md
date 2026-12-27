@@ -143,6 +143,19 @@ be verified when reached.
   made from the base model.
 - 2026-12-26 (D-BO-4): the owner read and accepted the Llama 3.2 and Gemma terms for this
   project; anything shared that is built on Llama must say "Built with Llama".
+- 2026-12-27 (D-BO-5): **base model: Qwen3.5-0.8B**, chosen by the owner ("Choose Qwen now")
+  after the [comparison](../results/bakeoff/comparison.md) and Claude's
+  [recommendation](../results/bakeoff/recommendation.md) were presented, and after asking
+  who makes MiniCPM5-1B and what switching would take. The two leading reasons, from the recommendation:
+  it is the only candidate shown to train on this Mac (a short memory test before the
+  October practice run peaked at 6.4 GB with 8 layers, batch size 1, gradient
+  checkpointing), and it already writes the record's shape (96 of 100 closed nine-field
+  records, though only 1 valid). No candidate scored above 2 of 100 untrained, so tier
+  accuracy did not decide it. The trade-off: MiniCPM5-1B passes every licence rule and
+  publishes its training data; Qwen fails L5 (training data not disclosed), and that
+  condition is recorded with this choice. Fallbacks named in the recommendation:
+  MiniCPM5-1B (needs a training memory test first; Claude's later estimate adds making the
+  training tool model-neutral) and the 2B stretch model (needs the exam run first).
 
 ## Sources
 

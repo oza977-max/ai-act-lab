@@ -71,6 +71,9 @@ From the handovers and the README's "what went wrong" list:
 - The blind re-check of the answer key listed cases in exam order, and every batch
   runs in the same order of answers, so the sheet hinted at the answers. The
   reviewer found it before the owner gave any answer. (P3-C07)
+- The first draft of the base-model recommendation quoted a training-memory figure
+  borrowed from another project, when the project's own memory test had measured a
+  higher one. The reviewer caught it before the owner chose. (P4-C04)
 
 None of these would have failed an ordinary test written by the same author,
 because the author's blind spots are in the tests too. That is the case for

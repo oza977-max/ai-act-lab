@@ -16,7 +16,7 @@ transparency only, minimal, out of scope, or "a person should look at this".
 | 1. The marking machine | Build a fair way to mark the junior's work | Done |
 | 2. The rulebook | Write down how decisions are made | Done |
 | 3. The exam | Write 100 questions with a checked answer key | Done: built and re-checked |
-| 4. Pick a candidate | Five small models sit the exam; choose the best | Started: candidates checked, licence rules approved, runner built, bake-off run |
+| 4. Pick a candidate | Five small models sit the exam; choose the best | Base model chosen: Qwen3.5-0.8B; end-to-end check next |
 | Later: training | Teach the winner, then make it sit the exam again | Later |
 
 ---
@@ -150,13 +150,18 @@ run could still have been scored.
 none can do the job reliably: at most 16 of 100 answers were valid records, four scored
 0 of 100 and Gemma 2 of 100, and all of Gemma's valid records repeat the prompt's example.
 Each fails in its own way (contradictory fields, loops, essays, never starting a record).
-A repeat of Gemma gave identical answers, so its score did not change between the two runs. Next: the comparison and your
-choice.
+A repeat of Gemma gave identical answers, so its score did not change between the two runs.
+
+**You chose the base model (27 December).** A comparison table, rebuilt from every saved
+answer, sat beside Claude's recommendation, written and committed before you decided. You
+asked who makes MiniCPM5-1B (OpenBMB, in China) and what switching would cost, then chose
+Qwen3.5-0.8B. It is the only candidate shown to train on this Mac, and it already writes
+the record's shape, though with wrong content. Reviews caught Claude using a borrowed memory
+figure when your own memory test had measured one.
 
 ## What comes next
 
-- **Rest of Phase 4:** the comparison table and a recommendation, then the owner chooses
-  one, with the licence verdicts beside the scores.
+- **Rest of Phase 4:** an end-to-end check that the chosen model runs through every step.
 - **Then the real training:** fine-tune the winner on properly written examples and
   measure it on the same exam. The before-and-after score is the project's result.
 

@@ -14,7 +14,7 @@ that is right about nine times in ten on the cases it answers, hands the rest to
 human, and runs with no data leaving the laptop. This is a learning project, not
 legal advice.
 
-**Status (2026-12-26):** planning complete and reviewed; build in progress. The
+**Status (2026-12-27):** planning complete and reviewed; build in progress; base model chosen (Qwen3.5-0.8B). The
 evaluation tool works and now marks answers strictly (a wrong field, a missing box
 or a second sentence makes an answer count as wrong, and any date in an answer is
 flagged), a first model runs on the laptop, and the owner has run a first practice
@@ -37,7 +37,7 @@ The one difference became a new rule (rulebook v3) and exam v2. Phase 3 is compl
 Phase 4, the bake-off of five candidate models, has started: the candidates are checked,
 the licence rules approved before any score, the exam runner built, and the owner has run
 all five on the full exam. Untrained, none can do it reliably yet: at most 16 of 100 answers
-were valid records, and the best tier score was 2 of 100. Next: the comparison and the owner's choice. The first target date (16 November
+were valid records, and the best tier score was 2 of 100. The comparison is published and the owner chose Qwen3.5-0.8B as the base model. Next: an end-to-end check of the chosen model (P4-C05). The first target date (16 November
 2026) was missed; the owner chose to keep going at a sustainable pace instead of
 setting a new one.
 
@@ -67,12 +67,12 @@ Pick the path that fits you:
 
 | Measure | Now |
 |---|---|
-| Build chunks done | 19 of 21 (3 of 4 phases complete) |
-| Automated tests | 527 passing |
-| Independent review passes | 53 passes over 19 chunks; 111 serious findings caught and fixed before commit |
-| Learning entries | 26, plus 1 film |
+| Build chunks done | 20 of 21 (3 of 4 phases complete) |
+| Automated tests | 579 passing |
+| Independent review passes | 59 passes over 20 chunks; 126 serious findings caught and fixed before commit |
+| Learning entries | 27, plus 1 film |
 | Training runs logged | 1 |
-| Commits | 91 |
+| Commits | 93 |
 
 **Build log.** Each chunk is reviewed by an independent reviewer until a pass finds nothing serious; the numbers show the serious findings each pass found.
 
@@ -97,7 +97,7 @@ Pick the path that fits you:
 | P4-C01 | Licence criteria | 7 → 4 → 1 → 0 | [handover](build/handovers/P4-C01.md) |
 | P4-C02 | Bake-off runner | 7 → 1 → 0 → 0 → 1 → 0 | [handover](build/handovers/P4-C02.md) |
 | P4-C03 | Owner runs the bake-off | 6 → 2 → 1 → 0 | [handover](build/handovers/P4-C03.md) |
-| P4-C04 | Comparison and choice | not started |  |
+| P4-C04 | Comparison and choice | 7 → 4 → 0 → 3 → 1 → 0 | [handover](build/handovers/P4-C04.md) |
 | P4-C05 | End-to-end closure | not started |  |
 <!-- stats:end -->
 
@@ -235,6 +235,15 @@ changed), so its 2 correct tiers come from copying. Qwen writes a full record al
 time, but its fields contradict each other. A repeat run
 of Gemma gave 100 of 100 identical answers.
 
+**Base model chosen: Qwen3.5-0.8B** (the owner, 2026-12-27, decision D-BO-5). Score could
+not decide it, since nobody passed. The recommendation the owner chose from leads with two
+reasons: it is the only candidate shown to train on this 8 GB Mac (a short memory test
+peaked at 6.4 GB), and it already writes the record's shape. The trade-off is its
+undisclosed training data; the fallbacks are MiniCPM5-1B, which publishes its data, and the
+2B stretch model. See
+the [comparison](results/bakeoff/comparison.md), rebuilt from every saved answer, and the
+[recommendation](results/bakeoff/recommendation.md), committed before the choice.
+
 **Answer-key check** (the owner answered 20 random exam cases blind, three days
 after building the exam, and only the tier was compared; [result](data/gold/relabel/score.json)):
 
@@ -346,6 +355,12 @@ Kept here on purpose: these are the most useful lessons.
   checked each claim against the saved answers and corrected it. The report's
   summary also said Gemma "sent the rest to human review" when the rest were unreadable;
   that sentence is fixed.
+- **A borrowed figure nearly steered the choice.** Claude's first recommendation quoted a
+  3.9 GB training-memory estimate from another project; the project's own memory test had
+  measured 6.4 GB. The review caught it before the owner saw it. The comparison tool's first
+  review found seven serious problems, among them ways stale or mismatched numbers could
+  have reached the table; it now re-scores every saved answer and refuses to publish on any
+  mismatch.
 - **A crashed run could still have been scored.** The evaluation now refuses any run
   that did not finish, and any run made on a different exam file.
 - **Ten cases say little.** The 10-case practice exam scores 7 of 10, with a 95%
