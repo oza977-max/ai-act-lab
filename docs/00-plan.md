@@ -202,6 +202,14 @@ be verified when reached.
   within 10 points.
 - 2026-12-27 (D-S2-16): **the impact map's training-set line (D-11) is updated** to match D-S2-2
   and D-S2-3.
+- 2026-12-27 (D-S2-17): **learning rates 5e-5, 1e-4 and 2e-4** for runs 1 to 3, centred on the
+  practice run's 1e-4. Chosen over a wider spread and over leaning faster.
+- 2026-12-27 (D-S2-18): **2 epochs (900 steps)** per run, copies at 300, 600 and 900. Chosen over
+  1 and 3 epochs.
+- 2026-12-27 (D-S2-19): **LoRA rank 8, scale 20**, as in the practice run. Chosen over rank 16.
+- 2026-12-27 (D-S2-20): **if the full-prompt training lines do not fit in memory**, train fewer
+  layers (8, then 4); if still too big, the owner is offered a shorter exam prompt, used for both
+  training and the exam, with the untrained model re-scored on it.
 
 ## Sources
 

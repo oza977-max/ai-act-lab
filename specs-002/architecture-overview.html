@@ -1,0 +1,381 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI Act Lab — Architecture Overview (Slice 2)</title>
+<style>
+/* ── Reset & Base ── */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { font-size: 16px; -webkit-font-smoothing: antialiased; }
+
+body {
+  font-family: "ET Book", Palatino, "Palatino Linotype", "Book Antiqua", Georgia, serif;
+  color: #111;
+  background: #fffff8;
+  line-height: 1.6;
+  padding: 2rem 1rem 6rem;
+  max-width: 1480px;
+  margin: 0 auto;
+}
+
+/* ── Typography ── */
+h1 {
+  font-size: 2.4rem;
+  font-weight: 400;
+  letter-spacing: -0.02em;
+  margin-bottom: 0.4rem;
+  color: #111;
+}
+
+h2 {
+  font-size: 1.5rem;
+  font-weight: 400;
+  font-style: italic;
+  margin-top: 3rem;
+  margin-bottom: 1rem;
+  color: #111;
+  border-bottom: 1px solid #ccc;
+  padding-bottom: 0.3rem;
+}
+
+h3 {
+  font-size: 1.15rem;
+  font-weight: 600;
+  margin-top: 2rem;
+  margin-bottom: 0.6rem;
+  color: #333;
+}
+
+p, li {
+  font-size: 1rem;
+  line-height: 1.7;
+  margin-bottom: 0.8rem;
+  max-width: 640px;
+}
+
+ul, ol { padding-left: 1.4rem; margin-bottom: 1.2rem; }
+li { margin-bottom: 0.4rem; }
+
+.subtitle {
+  font-size: 1.1rem;
+  font-style: italic;
+  color: #555;
+  margin-bottom: 2.5rem;
+  max-width: 640px;
+}
+
+.date {
+  font-size: 0.9rem;
+  color: #888;
+  margin-bottom: 0.2rem;
+}
+
+/* ── Floating TOC (Left Side) ── */
+nav.toc {
+  position: fixed;
+  top: 2rem;
+  left: 2rem;
+  width: 220px;
+  max-height: calc(100vh - 4rem);
+  overflow-y: auto;
+  background: #fffff8;
+  border-right: 2px solid #ddd;
+  padding: 1rem 1rem 1rem 0;
+  font-size: 0.82rem;
+  line-height: 1.6;
+  z-index: 100;
+}
+
+nav.toc .toc-title {
+  font-weight: 600;
+  font-size: 0.75rem;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: #999;
+  margin-bottom: 0.6rem;
+}
+
+nav.toc a {
+  color: #555;
+  text-decoration: none;
+  display: block;
+  padding: 0.15rem 0;
+  transition: color 0.15s;
+}
+
+nav.toc a:hover { color: #111; }
+nav.toc a.active { color: #111; font-weight: 600; }
+nav.toc .toc-h3 { padding-left: 0.8rem; font-size: 0.78rem; color: #888; }
+nav.toc .toc-h3:hover { color: #555; }
+
+/* Offset main content for left TOC */
+main {
+  margin-left: 260px;
+}
+
+/* ── Sidenotes (Right Margin) ── */
+.sidenote {
+  float: right;
+  clear: right;
+  width: 220px;
+  margin-right: -260px;
+  font-size: 0.82rem;
+  line-height: 1.5;
+  color: #666;
+  padding-left: 1rem;
+  border-left: 2px solid #e0e0e0;
+}
+
+/* ── Tables (Few's principles) ── */
+table {
+  border-collapse: collapse;
+  margin: 1.5rem 0 2rem;
+  font-size: 0.92rem;
+  line-height: 1.5;
+  width: auto;
+  min-width: 480px;
+}
+
+thead th {
+  text-align: left;
+  font-weight: 600;
+  padding: 0.5rem 1rem 0.5rem 0;
+  border-bottom: 2px solid #333;
+  color: #111;
+}
+
+tbody td {
+  padding: 0.45rem 1rem 0.45rem 0;
+  border-bottom: 1px solid #e8e8e8;
+  vertical-align: top;
+}
+
+tbody tr:last-child td { border-bottom: 2px solid #333; }
+tbody tr:nth-child(even) { background: #f9f9f4; }
+
+caption {
+  font-style: italic;
+  font-size: 0.88rem;
+  color: #666;
+  text-align: left;
+  margin-bottom: 0.4rem;
+}
+
+/* ── Requirement Blocks ── */
+.req {
+  background: #f7f7f0;
+  border-left: 3px solid #999;
+  padding: 0.8rem 1rem;
+  margin: 1rem 0 1.2rem;
+  max-width: 640px;
+}
+
+.req-id {
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: #888;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  margin-bottom: 0.2rem;
+}
+
+.req p { margin-bottom: 0.3rem; }
+
+/* ── Priority Chips (MoSCoW) ── */
+.priority {
+  display: inline-block;
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  padding: 0.1rem 0.45rem;
+  border-radius: 2px;
+  vertical-align: middle;
+  margin-left: 0.4rem;
+}
+
+.priority.must { background: #111; color: #fff; }
+.priority.should { background: #bbb; color: #fff; }
+.priority.could { background: #e8e8e0; color: #666; }
+.priority.wont { background: #fff; color: #999; border: 1px solid #ccc; }
+
+/* ── Responsive ── */
+@media (max-width: 1200px) {
+  nav.toc {
+    position: static;
+    width: 100%;
+    max-height: none;
+    border-right: none;
+    border-bottom: 1px solid #ddd;
+    padding: 1rem 0;
+    margin-bottom: 2rem;
+  }
+  main { margin-left: 0; }
+  .sidenote {
+    float: none;
+    width: 100%;
+    margin: 0.8rem 0;
+    padding: 0.6rem 0 0.6rem 1rem;
+  }
+}
+
+/* ── Test Case Components (/gvm-test-cases) ── */
+.test-case {
+  background: #f7f7f0;
+  border-left: 3px solid #669;
+  padding: 0.8rem 1rem;
+  margin: 1rem 0 1.2rem;
+  max-width: 640px;
+}
+
+.tc-id {
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: #888;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  margin-bottom: 0.2rem;
+}
+
+.tc-name {
+  font-weight: 600;
+  margin-bottom: 0.5rem;
+  color: #333;
+}
+
+.tc-bdd p {
+  margin-bottom: 0.2rem;
+  padding-left: 1rem;
+}
+
+.tc-trace {
+  font-size: 0.78rem;
+  color: #999;
+  margin-top: 0.4rem;
+  font-style: italic;
+}
+
+.tc-detail {
+  font-size: 0.9rem;
+  margin-top: 0.6rem;
+  padding-top: 0.6rem;
+  border-top: 1px solid #e0e0e0;
+}
+
+.tc-detail h4 {
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: #666;
+  margin-bottom: 0.3rem;
+}
+
+.health-issue {
+  background: #fff8f0;
+  border-left: 3px solid #e8a850;
+  padding: 0.8rem 1rem;
+  margin: 1rem 0 1.2rem;
+  max-width: 640px;
+}
+
+.health-issue.acknowledged {
+  opacity: 0.6;
+  border-left-color: #ccc;
+}
+
+/* ── Open Questions ── */
+.open-question {
+  background: #fff8f0;
+  border-left: 3px solid #e8a850;
+  padding: 0.8rem 1rem;
+  margin: 1rem 0 1.2rem;
+  max-width: 640px;
+}
+
+.oq-context {
+  font-size: 0.88rem;
+  color: #888;
+  font-style: italic;
+}
+
+/* ── Inline Code ── */
+code {
+  font-family: "Menlo", "Consolas", "Monaco", monospace;
+  font-size: 0.88rem;
+  background: #f0f0e8;
+  padding: 0.1rem 0.35rem;
+  border-radius: 2px;
+}
+
+/* ── GVM Attribution (per shared rule 24) ── */
+.gvm-attribution {
+  font-size: 0.75rem;
+  color: #999;
+  font-style: italic;
+  text-align: center;
+  margin-top: 3rem;
+  margin-bottom: 0;
+  max-width: none;
+}
+  </style>
+</head>
+<body>
+<nav class="toc" id="toc"><div class="toc-title">Contents</div></nav>
+<main>
+    <h1>AI Act Lab — Architecture Overview (Slice 2)</h1>
+    <p class="subtitle"><em>One page: what slice 2 adds to the lab, how the parts connect, and why it still feels like one system.</em></p>
+    <table><caption>Document metadata</caption><thead><tr><th>Field</th><th>Value</th></tr></thead><tbody><tr><td>Date</td><td>2026-12-27</td></tr><tr><td>Status</td><td>approved by the owner, 2026-12-27</td></tr><tr><td>Scope</td><td>how slice 2 fits together. Details: <code>specs-002/cross-cutting.md</code>, <code>specs-002/training-and-measurement.md</code>. Slice 1: <code>specs/architecture-overview.md</code>.</td></tr></tbody></table>
+    <h2 id="expert-panel">Expert Panel</h2>
+    <table><thead><tr><th>Expert</th><th>Work</th><th>Role in This Document</th></tr></thead><tbody><tr><td>Simon Brown</td><td><em>Software Architecture for Developers</em></td><td>Context and containers in plain words</td></tr><tr><td>Frederick Brooks</td><td><em>The Mythical Man-Month</em></td><td>Conceptual integrity check</td></tr><tr><td>George Fairbanks</td><td><em>Just Enough Software Architecture</em></td><td>Where the risk sits</td></tr></tbody></table>
+    <h2 id="system-context">System context</h2>
+    <p>One person, one laptop, no network service. The owner runs commands; Claude writes examples and test drafts in the chat and builds the tools. The model, Qwen3.5-0.8B, runs on the Mac through <code>mlx-lm</code>. Nothing leaves the machine except commits to the public repository, which the confidentiality guard checks.</p>
+    <h2 id="containers">Containers</h2>
+    <table><thead><tr><th>Part</th><th>What it does</th><th>New or reused</th></tr></thead><tbody><tr><td>Examples (<code>lab.examples</code>)</td><td>Checks, filters, spot-checks and freezes the 500 training examples</td><td>New</td></tr><tr><td>Trainer (<code>lab.train</code>)</td><td>Memory test, training runs, run records, scoring of saved copies</td><td>New</td></tr><tr><td>Runner (<code>lab.bakeoff</code>)</td><td>Answers exam cases, now optionally with an adapter or on the sealed test set</td><td>Reused, extended</td></tr><tr><td>Evaluation (<code>lab.evaluate</code>, <code>lab.stats</code>, <code>lab.records</code>, <code>lab.articles</code>)</td><td>Scores answers with intervals</td><td>Reused; sealed-file refusal and a citation command added</td></tr><tr><td>Selector (<code>lab.select</code>)</td><td>Applies the fixed rule to the table of scored copies</td><td>New</td></tr><tr><td>Test set (<code>lab.testset</code>)</td><td>Builds and seals the 100 fresh cases, keeps the use record</td><td>New, on slice 1's gold checks</td></tr><tr><td>Final report (<code>lab.final</code>)</td><td>Before and after, verdicts, evidence</td><td>New</td></tr><tr><td>End-to-end check (<code>lab.closure</code>)</td><td>Rebuilds and re-runs everything from a fresh copy</td><td>Reused, extended to slice 2</td></tr></tbody></table>
+    <p>The flow, in one line: examples → frozen training set → runs → scored copies → selection → (sealed test set) → final scoring → final report.</p>
+    <h2 id="key-decisions">Key decisions</h2>
+    <ul><li>Training lines match the exam token for token (cross-cutting ADR-011), tested before any run.</li><li>Memory is measured first, with a fallback fixed in advance (ADR-012).</li><li>Every scoring goes through slice 1's runner and evaluation (ADR-020).</li><li>The test set is sealed in code and every use is logged (ADR-018).</li><li>The adapter is chosen by a rule committed before any score (ADR-019).</li><li>Verdicts come from one function tested against its own numbers (ADR-022).</li></ul>
+    <h2 id="quality-attributes">Quality attributes</h2>
+    <table><thead><tr><th>Attribute</th><th>How it is met</th></tr></thead><tbody><tr><td>Fits in 8 GB</td><td>Batch size 1, gradient checkpointing, 8 or fewer layers, a 6.5 GB stop</td></tr><tr><td>Honest result</td><td>Sealed test set, fixed selection rule, verdicts with intervals, limits stated</td></tr><tr><td>Repeatable</td><td>Fixed seeds; scoring repeatable; training's non-bit-identity stated</td></tr><tr><td>Confidential</td><td>Same guard; every case fictional; checks print IDs, not other sets' text</td></tr><tr><td>Teachable</td><td>Owner runs every run with a prediction first; a learning entry per chunk</td></tr></tbody></table>
+    <h2 id="conceptual-integrity">Conceptual integrity</h2>
+    <p>Slice 2 adds tools beside slice 1's and extends two of them (runner, evaluation) at narrow seams, so every number in the project, bake-off, development or final, is produced by the same code under the same conditions. The answer record, the article table and the statistics are not redefined. One risk to integrity is noted: the test set reuses the gold checks with a different id prefix; a test confirms both use the same rules.</p>
+    <h2 id="changelog">Changelog</h2>
+    <table><thead><tr><th>Date</th><th>Change</th><th>Reason</th><th>Author</th></tr></thead><tbody><tr><td>2026-12-27</td><td>First version</td><td>Slice 2 specs</td><td>owner/AI</td></tr></tbody></table>
+    <p class="gvm-attribution">Developed using the Grounded Vibe Methodology</p>
+</main>
+<script>
+(function () {
+  const toc = document.getElementById('toc');
+  const headings = document.querySelectorAll('h2[id], h3[id]');
+  const links = [];
+
+  headings.forEach(function (h) {
+    const a = document.createElement('a');
+    a.href = '#' + h.id;
+    a.textContent = h.textContent;
+    if (h.tagName === 'H3') a.classList.add('toc-h3');
+    toc.appendChild(a);
+    links.push({ el: a, target: h });
+  });
+
+  function onScroll() {
+    let current = links[0];
+    for (let i = 0; i < links.length; i++) {
+      if (links[i].target.getBoundingClientRect().top <= 80) current = links[i];
+    }
+    links.forEach(function (l) { l.el.classList.remove('active'); });
+    if (current) {
+      current.el.classList.add('active');
+      const tocEl = document.getElementById('toc');
+      const elTop = current.el.offsetTop - tocEl.offsetTop;
+      const elBot = elTop + current.el.offsetHeight;
+      if (elTop < tocEl.scrollTop || elBot > tocEl.scrollTop + tocEl.clientHeight) {
+        tocEl.scrollTop = elTop - tocEl.clientHeight / 2;
+      }
+    }
+  }
+
+  window.addEventListener('scroll', onScroll, { passive: true });
+  onScroll();
+})();
+  </script>
+</body>
+</html>

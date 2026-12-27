@@ -1,0 +1,417 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI Act Lab — Training and Measurement Spec (Slice 2)</title>
+<style>
+/* ── Reset & Base ── */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { font-size: 16px; -webkit-font-smoothing: antialiased; }
+
+body {
+  font-family: "ET Book", Palatino, "Palatino Linotype", "Book Antiqua", Georgia, serif;
+  color: #111;
+  background: #fffff8;
+  line-height: 1.6;
+  padding: 2rem 1rem 6rem;
+  max-width: 1480px;
+  margin: 0 auto;
+}
+
+/* ── Typography ── */
+h1 {
+  font-size: 2.4rem;
+  font-weight: 400;
+  letter-spacing: -0.02em;
+  margin-bottom: 0.4rem;
+  color: #111;
+}
+
+h2 {
+  font-size: 1.5rem;
+  font-weight: 400;
+  font-style: italic;
+  margin-top: 3rem;
+  margin-bottom: 1rem;
+  color: #111;
+  border-bottom: 1px solid #ccc;
+  padding-bottom: 0.3rem;
+}
+
+h3 {
+  font-size: 1.15rem;
+  font-weight: 600;
+  margin-top: 2rem;
+  margin-bottom: 0.6rem;
+  color: #333;
+}
+
+p, li {
+  font-size: 1rem;
+  line-height: 1.7;
+  margin-bottom: 0.8rem;
+  max-width: 640px;
+}
+
+ul, ol { padding-left: 1.4rem; margin-bottom: 1.2rem; }
+li { margin-bottom: 0.4rem; }
+
+.subtitle {
+  font-size: 1.1rem;
+  font-style: italic;
+  color: #555;
+  margin-bottom: 2.5rem;
+  max-width: 640px;
+}
+
+.date {
+  font-size: 0.9rem;
+  color: #888;
+  margin-bottom: 0.2rem;
+}
+
+/* ── Floating TOC (Left Side) ── */
+nav.toc {
+  position: fixed;
+  top: 2rem;
+  left: 2rem;
+  width: 220px;
+  max-height: calc(100vh - 4rem);
+  overflow-y: auto;
+  background: #fffff8;
+  border-right: 2px solid #ddd;
+  padding: 1rem 1rem 1rem 0;
+  font-size: 0.82rem;
+  line-height: 1.6;
+  z-index: 100;
+}
+
+nav.toc .toc-title {
+  font-weight: 600;
+  font-size: 0.75rem;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: #999;
+  margin-bottom: 0.6rem;
+}
+
+nav.toc a {
+  color: #555;
+  text-decoration: none;
+  display: block;
+  padding: 0.15rem 0;
+  transition: color 0.15s;
+}
+
+nav.toc a:hover { color: #111; }
+nav.toc a.active { color: #111; font-weight: 600; }
+nav.toc .toc-h3 { padding-left: 0.8rem; font-size: 0.78rem; color: #888; }
+nav.toc .toc-h3:hover { color: #555; }
+
+/* Offset main content for left TOC */
+main {
+  margin-left: 260px;
+}
+
+/* ── Sidenotes (Right Margin) ── */
+.sidenote {
+  float: right;
+  clear: right;
+  width: 220px;
+  margin-right: -260px;
+  font-size: 0.82rem;
+  line-height: 1.5;
+  color: #666;
+  padding-left: 1rem;
+  border-left: 2px solid #e0e0e0;
+}
+
+/* ── Tables (Few's principles) ── */
+table {
+  border-collapse: collapse;
+  margin: 1.5rem 0 2rem;
+  font-size: 0.92rem;
+  line-height: 1.5;
+  width: auto;
+  min-width: 480px;
+}
+
+thead th {
+  text-align: left;
+  font-weight: 600;
+  padding: 0.5rem 1rem 0.5rem 0;
+  border-bottom: 2px solid #333;
+  color: #111;
+}
+
+tbody td {
+  padding: 0.45rem 1rem 0.45rem 0;
+  border-bottom: 1px solid #e8e8e8;
+  vertical-align: top;
+}
+
+tbody tr:last-child td { border-bottom: 2px solid #333; }
+tbody tr:nth-child(even) { background: #f9f9f4; }
+
+caption {
+  font-style: italic;
+  font-size: 0.88rem;
+  color: #666;
+  text-align: left;
+  margin-bottom: 0.4rem;
+}
+
+/* ── Requirement Blocks ── */
+.req {
+  background: #f7f7f0;
+  border-left: 3px solid #999;
+  padding: 0.8rem 1rem;
+  margin: 1rem 0 1.2rem;
+  max-width: 640px;
+}
+
+.req-id {
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: #888;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  margin-bottom: 0.2rem;
+}
+
+.req p { margin-bottom: 0.3rem; }
+
+/* ── Priority Chips (MoSCoW) ── */
+.priority {
+  display: inline-block;
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  padding: 0.1rem 0.45rem;
+  border-radius: 2px;
+  vertical-align: middle;
+  margin-left: 0.4rem;
+}
+
+.priority.must { background: #111; color: #fff; }
+.priority.should { background: #bbb; color: #fff; }
+.priority.could { background: #e8e8e0; color: #666; }
+.priority.wont { background: #fff; color: #999; border: 1px solid #ccc; }
+
+/* ── Responsive ── */
+@media (max-width: 1200px) {
+  nav.toc {
+    position: static;
+    width: 100%;
+    max-height: none;
+    border-right: none;
+    border-bottom: 1px solid #ddd;
+    padding: 1rem 0;
+    margin-bottom: 2rem;
+  }
+  main { margin-left: 0; }
+  .sidenote {
+    float: none;
+    width: 100%;
+    margin: 0.8rem 0;
+    padding: 0.6rem 0 0.6rem 1rem;
+  }
+}
+
+/* ── Test Case Components (/gvm-test-cases) ── */
+.test-case {
+  background: #f7f7f0;
+  border-left: 3px solid #669;
+  padding: 0.8rem 1rem;
+  margin: 1rem 0 1.2rem;
+  max-width: 640px;
+}
+
+.tc-id {
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: #888;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  margin-bottom: 0.2rem;
+}
+
+.tc-name {
+  font-weight: 600;
+  margin-bottom: 0.5rem;
+  color: #333;
+}
+
+.tc-bdd p {
+  margin-bottom: 0.2rem;
+  padding-left: 1rem;
+}
+
+.tc-trace {
+  font-size: 0.78rem;
+  color: #999;
+  margin-top: 0.4rem;
+  font-style: italic;
+}
+
+.tc-detail {
+  font-size: 0.9rem;
+  margin-top: 0.6rem;
+  padding-top: 0.6rem;
+  border-top: 1px solid #e0e0e0;
+}
+
+.tc-detail h4 {
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: #666;
+  margin-bottom: 0.3rem;
+}
+
+.health-issue {
+  background: #fff8f0;
+  border-left: 3px solid #e8a850;
+  padding: 0.8rem 1rem;
+  margin: 1rem 0 1.2rem;
+  max-width: 640px;
+}
+
+.health-issue.acknowledged {
+  opacity: 0.6;
+  border-left-color: #ccc;
+}
+
+/* ── Open Questions ── */
+.open-question {
+  background: #fff8f0;
+  border-left: 3px solid #e8a850;
+  padding: 0.8rem 1rem;
+  margin: 1rem 0 1.2rem;
+  max-width: 640px;
+}
+
+.oq-context {
+  font-size: 0.88rem;
+  color: #888;
+  font-style: italic;
+}
+
+/* ── Inline Code ── */
+code {
+  font-family: "Menlo", "Consolas", "Monaco", monospace;
+  font-size: 0.88rem;
+  background: #f0f0e8;
+  padding: 0.1rem 0.35rem;
+  border-radius: 2px;
+}
+
+/* ── GVM Attribution (per shared rule 24) ── */
+.gvm-attribution {
+  font-size: 0.75rem;
+  color: #999;
+  font-style: italic;
+  text-align: center;
+  margin-top: 3rem;
+  margin-bottom: 0;
+  max-width: none;
+}
+  </style>
+</head>
+<body>
+<nav class="toc" id="toc"><div class="toc-title">Contents</div></nav>
+<main>
+    <h1>AI Act Lab — Training and Measurement Spec (Slice 2)</h1>
+    <p class="subtitle"><em>What each new tool is responsible for, what goes in and out of it, the rules it enforces, and which tests prove it.</em></p>
+    <table><caption>Document metadata</caption><thead><tr><th>Field</th><th>Value</th></tr></thead><tbody><tr><td>Date</td><td>2026-12-27</td></tr><tr><td>Status</td><td>approved by the owner, 2026-12-27</td></tr><tr><td>Scope</td><td>every slice 2 requirement, R2-TD-1 to R2-LG-4. Conventions: <code>specs/cross-cutting.md</code> (slice 1) and <code>specs-002/cross-cutting.md</code>.</td></tr></tbody></table>
+    <h2 id="expert-panel">Expert Panel</h2>
+    <table><thead><tr><th>Expert</th><th>Work</th><th>Role in This Document</th></tr></thead><tbody><tr><td>George Fairbanks</td><td><em>Just Enough Software Architecture</em></td><td>Most design where a silent error would fake the result: leakage, sealing, the selection rule, the verdicts</td></tr><tr><td>Martin Kleppmann</td><td><em>Designing Data-Intensive Applications</em></td><td>One-way data flow; each derived fact has one owner</td></tr><tr><td>Yizhong Wang et al.</td><td><em>Self-Instruct</em></td><td>Near-copy filtering by word overlap; removal counts per batch</td></tr><tr><td>Sayash Kapoor &amp; Arvind Narayanan</td><td><em>Leakage and the Reproducibility Crisis</em></td><td>Train, choose and test on separate data; the test set sealed in code</td></tr><tr><td>Evan Miller</td><td><em>Adding Error Bars to Evals</em></td><td>Intervals and the paired comparison, reused from slice 1</td></tr><tr><td>Yonatan Geifman &amp; Ran El-Yaniv</td><td><em>Selective Classification</em></td><td>Answered-case accuracy and coverage in the selection rule</td></tr><tr><td>Zorik Gekhman et al.</td><td><em>Fine-Tuning on New Knowledge</em></td><td>Saved copies along the way; an earlier copy may be better</td></tr><tr><td>Michael Feathers</td><td><em>Working Effectively with Legacy Code</em></td><td>New behaviour added at seams in slice 1's runner and evaluation, not by copying them</td></tr></tbody></table>
+    <h2 id="architecturally-significant-requirements">Architecturally Significant Requirements</h2>
+    <table><thead><tr><th>ASR</th><th>Source</th><th>Design response</th></tr></thead><tbody><tr><td>Nothing trained on or tuned to the test set</td><td>R2-TD-8, R2-TR-8, R2-TS-3 to R2-TS-6</td><td>Near-copy check (ADR-014); sealing in the runner and evaluation, with a use record (ADR-018)</td></tr><tr><td>The adapter is chosen by a fixed rule</td><td>R2-TR-6</td><td>One function, its text committed before any score, its input the table of scored copies (ADR-019)</td></tr><tr><td>Scored exactly as the exam</td><td>R2-TR-5, R2-TS-5</td><td>Slice 1's runner gains an adapter option; nothing else changes (ADR-020)</td></tr><tr><td>Verdicts agree with their numbers</td><td>R2-ME-2</td><td>One verdict function, tested by decision table and property (ADR-021)</td></tr><tr><td>Claude never reads gold or test text while writing examples</td><td>R2-TD-3, R2-TD-8</td><td>Checks print case IDs and numbers only, never another set's text</td></tr></tbody></table>
+    <h2 id="data-flow">Data flow</h2>
+    <p>One direction; each step reads files and writes new ones; each derived fact has one owner.</p>
+    <pre><code>sectors.toml + gold ──&gt; examples sectors ──&gt; gold finance share (number only)
+Claude writes batch-NN.jsonl ──&gt; examples check ──&gt; batch report (removals by reason)
+batch + near-copy.toml + gold ──&gt; examples check (near-copy) ──&gt; leakage pairs (ids and scores only)
+batch ──&gt; examples sample ──&gt; spot-check sheet ──owner──&gt; examples spotcheck ──&gt; accept | rewrite | stop
+5 accepted batches ──&gt; examples freeze ──&gt; train-v1.jsonl + meta ──&gt; work/train-v1/{train,valid}.jsonl
+train lines + settings ──&gt; train memory-test ──&gt; notebook (peak, minutes per step)
+train lines + settings + notebook prediction ──&gt; train run ──&gt; adapters/ + run.json + loss.csv
+adapter copy ──&gt; bakeoff run --adapter ──&gt; outputs ──&gt; evaluate ──&gt; step-SSSS/metrics.json
+all scored copies ──&gt; select ──&gt; selection.md (chosen copy)
+Claude drafts test cases ──owner──&gt; testset build ──&gt; test-v1.jsonl (sealed) + leakage-test.md
+chosen copy + untrained model + test-v1 ──&gt; bakeoff run --final ──&gt; use record + outputs ──&gt; evaluate
+both final metrics + paired + selection.md ──&gt; final report ──&gt; results/final/report.md</code></pre>
+    <h2 id="adr-014-near-copy-check-by-word-trigram-overlap">ADR-014: Near-copy check by word-trigram overlap</h2>
+    <p><strong>Context.</strong> R2-TD-8, R2-TD-9, R2-TS-3. The check must catch lightly edited copies, run without Claude reading the other set, and use one threshold fixed before batch 1. <strong>Options.</strong> (1) Word-trigram Jaccard overlap; (2) character n-grams; (3) embedding similarity with a model. <strong>Decision.</strong> Option 1. Each text is lower-cased, punctuation removed and split into words; its set of consecutive word triples is compared by Jaccard overlap (shared triples over all distinct triples). Identical texts score 1; two empty texts score 1; an empty and a non-empty text score 0. Threshold 0.5, written to <code>data/train/near-copy.toml</code> and committed before batch 1. Changing 3 words of a 120-word case leaves an overlap near 0.85; independently written cases on the same topic typically score under 0.15. <strong>Consequences.</strong> Standard library only and symmetric by construction. It catches edited copies, not paraphrases written from memory; that limit is stated in the final report (requirements assumption). Reports list case IDs and scores, never the text of a gold or test case.</p>
+    <h2 id="adr-015-sector-check-by-keyword-list">ADR-015: Sector check by keyword list</h2>
+    <p><strong>Context.</strong> R2-TD-3, owner decision D-S2-15: the examples' finance share must match the gold set's, measured by a script. <strong>Decision.</strong> <code>data/train/sectors.toml</code> maps each sector to a keyword list (whole words, case-insensitive). A text belongs to every sector whose keywords it contains. The finance share is the share of texts that belong to finance. The same function runs on gold descriptions and on example descriptions; for gold it prints only the share. The eight-sector rule counts each example's <code>sector</code> field, set by Claude when writing. <strong>Consequences.</strong> Crude but identical on both sides, so the comparison is fair. The keyword list is committed before the gold share is first measured.</p>
+    <h2 id="adr-016-batches-spot-checks-and-the-stop-rule">ADR-016: Batches, spot-checks and the stop rule</h2>
+    <p><strong>Decision.</strong></p>
+    <ul><li><code>examples check --batch N</code> validates every line: the answer record (slice 1 <code>validate</code>), 60 to 200 words, no date (<code>contains_date</code> on description and record), tags from the vocabulary, a known group and sector, the delimiter rule from slice 1. Near-copies against gold and within all batches so far are removed, keeping the earlier example. It writes the batch report: written, kept, removed by reason (format, length, date, near-copy), and the closest gold pair.</li><li><code>examples sample --batch N</code> draws 10 ids with a recorded seed and writes a sheet (<code>id, description, record, verdict, note</code>).</li><li><code>examples spotcheck --batch N</code> reads the owner's verdicts (<code>right</code> or <code>wrong</code>). 0 or 1 wrong: accepted. 2 or more: rewrite needed; after the rewrite a fresh sample excludes the first 10 ids. A second failure sets the batch to <code>stopped</code>, and <code>check</code>, <code>sample</code> and <code>freeze</code> refuse that batch until the owner's decision is recorded in its spot-check file.</li></ul>
+    <h2 id="adr-017-freezing-the-training-set">ADR-017: Freezing the training set</h2>
+    <p><strong>Decision.</strong> <code>examples freeze</code> refuses unless all five batches are accepted, there are exactly 500 examples, the mix holds (R2-TD-2), the finance share is within 10 points (R2-TD-3), at least 20 carry planted instructions (R2-TD-6), and no example is a near-copy of gold or of another example. It also refuses any line whose <code>never_train</code> is true or whose id has a gold (<code>GC-</code>) or test (<code>T-</code>) prefix. It splits 450 and 50 by group with seed 2611, allocating the 50 by largest remainder so each group keeps its share; writes <code>train-v1.jsonl</code> and its meta; and builds the training lines under <code>work/</code> per cross-cutting ADR-011, refusing any line longer than the maximum sequence length. <strong>Consequences.</strong> Freezing is the only way a training set comes into being; a changed example means a new version and fingerprint (R2-TD-12).</p>
+    <h2 id="adr-018-the-test-set-is-sealed-in-code">ADR-018: The test set is sealed in code</h2>
+    <p><strong>Context.</strong> R2-TR-8, R2-TS-4, R2-TS-5. A rule people must remember is a rule that fails. <strong>Decision.</strong> The test set is built by <code>testset build</code>, which reuses slice 1's gold check and build (same sheet, same rules, <code>T-</code> ids) and writes <code>sealed: true</code> in its meta. <code>bakeoff run</code> and <code>evaluate</code> refuse a sealed file unless given <code>--final</code>. <code>--final</code> requires that <code>results/training/selection.md</code> names the chosen copy and that its adapter hash matches, and it appends an entry (date, model, adapter hash, test-set hash, reason) to <code>data/test/use-record.jsonl</code>. A second <code>--final</code> scoring of the same model is refused unless <code>--rescore-reason</code> is given and the adapter, test-set and settings fingerprints are unchanged. The near-copy check may read the test set at any time; it writes no scores and is not a use. <strong>Consequences.</strong> Scoring the test set early takes deliberate effort and leaves a record.</p>
+    <h2 id="adr-019-the-selection-rule-as-one-function">ADR-019: The selection rule as one function</h2>
+    <p><strong>Decision.</strong> <code>lab.select.choose(table) -&gt; Choice</code> takes rows of <code>(run, step, answered, answered_accuracy, tier_accuracy, adapter_sha256)</code> drawn from the scored copies' <code>metrics.json</code>. Eligible copies answer at least 75 of 100. The highest answered-case accuracy wins; ties go to the smaller step, then the smaller run number. If no copy is eligible, the highest tier accuracy wins with the same ties, and the choice is flagged. The result does not depend on row order. Its plain-English text is <code>docs/training/selection-rule.md</code>; <code>python -m lab.select</code> refuses to run if that file's first commit is later than the first commit of any scored copy, then writes <code>results/training/selection.md</code>: the table, the chosen copy and its gold scores, labelled as development scores.</p>
+    <h2 id="adr-020-scoring-a-saved-copy-reuses-the-runner">ADR-020: Scoring a saved copy reuses the runner</h2>
+    <p><strong>Decision.</strong> <code>bakeoff run</code> gains <code>--adapter &lt;folder&gt;</code> and <code>--out &lt;folder&gt;</code>, passed to the existing generator (which already accepts an adapter path), with the adapter hash written to the scored copy's <code>run.json</code>. <code>python -m lab.train score --run NNN</code> scores each saved copy of a run in turn into <code>results/training/run-NNN/step-SSSS/</code> and then runs <code>evaluate</code> on it. A run becomes <code>counted</code> when its first copy is scored. Every other exam condition is slice 1's. <strong>Consequences.</strong> One scoring path for the bake-off, the runs and the final test, so their numbers are comparable.</p>
+    <h2 id="adr-021-training-runs-counting-and-the-notebook">ADR-021: Training runs, counting and the notebook</h2>
+    <p><strong>Decision.</strong></p>
+    <ul><li><code>train memory-test</code> runs 10 steps on the 10 longest lines with the planned settings and writes the peak memory and minutes per step to the notebook.</li><li><code>train run --run NNN --learning-rate X [--repeat-of MMM]</code> refuses if: a notebook entry for the run lacks the owner's prediction; four runs are already counted; runs 1 to 3 differ from the ADR-010 settings in anything but the learning rate; the memory-relevant settings (layers, rank, batch size, maximum sequence length) match no passing memory test; or <code>--repeat-of</code> names a counted run, or a run already repeated once. Run 4 must state its single change and reason in its notebook entry.</li><li>It runs <code>mlx-lm</code> as a child process, writes <code>loss.csv</code> from the report lines, stops at a peak over 6.5 GB, hashes each saved copy, and writes <code>run.json</code> throughout.</li></ul>
+    <h2 id="adr-022-the-final-report-and-its-verdicts">ADR-022: The final report and its verdicts</h2>
+    <p><strong>Decision.</strong> <code>python -m lab.final</code> reads the two final scored folders, the paired comparison, <code>selection.md</code> and the use record, and writes <code>results/final/report.md</code>:</p>
+    <ul><li>The adapter and the untrained model, every slice 1 measure with its Wilson interval, and the paired difference in tier accuracy with its bootstrap interval (EV-7).</li><li><code>verdict(value, low, target) -&gt; "met" | "met, not proven" | "not met"</code> for answered-case accuracy (0.90) and share answered (0.75): met when value ≥ target and low ≥ target; met, not proven when value ≥ target and low &lt; target; otherwise not met. For the gain: met when the paired interval's low end is above zero, otherwise not met.</li><li>Review behaviour on review and other cases; the share of usable hand-offs (a valid review reason and at least one valid article), listing each failure by case ID; citation validity.</li><li>The chosen copy's gold scores under a heading naming them development scores.</li><li>An evidence table: every figure with the committed file it comes from, and the adapter hash.</li><li>Limits: the near-copy check catches edited copies, not paraphrases; scoring is repeatable, training is not guaranteed bit-identical.</li></ul>
+    <p><code>python -m lab.articles check &lt;record.json&gt;</code> names every cited article that is not in <code>articles.json</code>, or says all citations are valid (R2-ME-6).</p>
+    <h2 id="components">Components</h2>
+    <p>Interfaces are contracts; no bodies.</p>
+    <table><thead><tr><th>Module</th><th>Commands and functions</th><th>Requirements</th></tr></thead><tbody><tr><td><code>lab/examples.py</code></td><td><code>check</code>, <code>sample</code>, <code>spotcheck</code>, <code>sectors</code>, <code>freeze</code>; <code>trigram_jaccard(a, b) -&gt; float</code>, <code>finance_share(texts) -&gt; float</code>, <code>split(examples, seed) -&gt; (train, valid)</code>, <code>build_lines(examples, prompt) -&gt; list[dict]</code></td><td>R2-TD-1 to R2-TD-12</td></tr><tr><td><code>lab/train.py</code></td><td><code>memory-test</code>, <code>run</code>, <code>score</code>, <code>status</code>; <code>RunRecord</code> dataclass per cross-cutting contract</td><td>R2-TR-1 to R2-TR-5, R2-TR-7, R2-LG-1, R2-LG-2</td></tr><tr><td><code>lab/select.py</code></td><td><code>choose(table) -&gt; Choice</code>; <code>python -m lab.select</code></td><td>R2-TR-6</td></tr><tr><td><code>lab/testset.py</code></td><td><code>check</code>, <code>build</code>, <code>leakage</code>; <code>is_sealed(path) -&gt; bool</code>; <code>record_use(...)</code></td><td>R2-TS-1 to R2-TS-6, R2-TR-8</td></tr><tr><td><code>lab/final.py</code></td><td><code>verdict(...)</code>, <code>python -m lab.final</code></td><td>R2-ME-1 to R2-ME-5, R2-ME-7, R2-ME-8</td></tr><tr><td><code>lab/articles.py</code> (extended)</td><td><code>python -m lab.articles check</code></td><td>R2-ME-6</td></tr><tr><td><code>lab/bakeoff.py</code>, <code>lab/evaluate.py</code> (extended)</td><td><code>--adapter</code>, <code>--out</code>, <code>--final</code>, <code>--rescore-reason</code>; sealed-file refusal</td><td>R2-TR-5, R2-TS-5, R2-TR-8</td></tr><tr><td><code>lab/closure.py</code> (extended)</td><td>reads both implementation guides; checks slice 2 chunks' learning entries and wiring rows</td><td>R2-LG-3</td></tr></tbody></table>
+    <h2 id="integration-points">Integration points</h2>
+    <ul><li><code>records</code>, <code>articles</code>, <code>stats</code> and <code>evaluate</code> are reused unchanged in behaviour; <code>bakeoff</code> and <code>evaluate</code> gain options only.</li><li><code>examples</code> reads the exam prompt by its sha256 pinned in slice 1, so a prompt change is detected.</li><li><code>testset</code> calls slice 1's <code>gold</code> checks with a different id prefix and spread file, so the two can never drift.</li></ul>
+    <h2 id="error-handling-and-edge-cases">Error handling and edge cases</h2>
+    <ul><li>Every refusal names the file, the rule and what would make it pass (slice 1 convention).</li><li>A crashed or killed training child leaves <code>run.json</code> with status <code>crashed</code> or <code>stopped-memory</code> and no <code>counted</code> flag.</li><li>A copy whose scoring crashes is re-scored; scoring the gold set is not limited.</li><li>Zero eligible copies is a valid outcome (ADR-019 fallback), not an error.</li></ul>
+    <h2 id="testing-strategy">Testing strategy</h2>
+    <table><thead><tr><th>Component</th><th>Test cases</th></tr></thead><tbody><tr><td><code>examples</code></td><td>TC-R2-TD-1-01 to TC-R2-TD-12-02 (fixture batches of a few lines; the 500-count tests use a generated fixture)</td></tr><tr><td><code>train</code></td><td>TC-R2-TR-1-01 to TC-R2-TR-4-03, TC-R2-TR-7-01 to TC-R2-TR-7-03, TC-R2-LG-1-01, TC-R2-LG-1-02, TC-R2-LG-2-01 (a stub child that prints report lines; one real memory test)</td></tr><tr><td><code>bakeoff</code> and <code>evaluate</code> extensions</td><td>TC-R2-TR-5-01 to TC-R2-TR-5-04, TC-R2-TR-8-01 to TC-R2-TR-8-04</td></tr><tr><td><code>select</code></td><td>TC-R2-TR-6-01 to TC-R2-TR-6-06</td></tr><tr><td><code>testset</code></td><td>TC-R2-TS-1-01 to TC-R2-TS-6-02</td></tr><tr><td><code>final</code>, <code>articles</code></td><td>TC-R2-ME-1-01 to TC-R2-ME-8-02</td></tr><tr><td><code>closure</code></td><td>TC-R2-LG-3-01, TC-R2-LG-3-02</td></tr><tr><td>owner guide</td><td>TC-R2-LG-4-01, TC-R2-LG-4-02</td></tr></tbody></table>
+    <h2 id="changelog">Changelog</h2>
+    <table><thead><tr><th>Date</th><th>Change</th><th>Reason</th><th>Author</th></tr></thead><tbody><tr><td>2026-12-27</td><td>First version</td><td>Slice 2 requirements and test cases approved</td><td>owner/AI</td></tr></tbody></table>
+    <p class="gvm-attribution">Developed using the Grounded Vibe Methodology</p>
+</main>
+<script>
+(function () {
+  const toc = document.getElementById('toc');
+  const headings = document.querySelectorAll('h2[id], h3[id]');
+  const links = [];
+
+  headings.forEach(function (h) {
+    const a = document.createElement('a');
+    a.href = '#' + h.id;
+    a.textContent = h.textContent;
+    if (h.tagName === 'H3') a.classList.add('toc-h3');
+    toc.appendChild(a);
+    links.push({ el: a, target: h });
+  });
+
+  function onScroll() {
+    let current = links[0];
+    for (let i = 0; i < links.length; i++) {
+      if (links[i].target.getBoundingClientRect().top <= 80) current = links[i];
+    }
+    links.forEach(function (l) { l.el.classList.remove('active'); });
+    if (current) {
+      current.el.classList.add('active');
+      const tocEl = document.getElementById('toc');
+      const elTop = current.el.offsetTop - tocEl.offsetTop;
+      const elBot = elTop + current.el.offsetHeight;
+      if (elTop < tocEl.scrollTop || elBot > tocEl.scrollTop + tocEl.clientHeight) {
+        tocEl.scrollTop = elTop - tocEl.clientHeight / 2;
+      }
+    }
+  }
+
+  window.addEventListener('scroll', onScroll, { passive: true });
+  onScroll();
+})();
+  </script>
+</body>
+</html>

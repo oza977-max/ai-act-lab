@@ -177,9 +177,15 @@ requirements found six problems, two of them real: "a gain" did not say a gain i
 a rule forbade reading the test set while it was still being written. You approved the fixes,
 then 108 tests, each with a concrete input and what the result must and must not contain.
 
+**Slice 2 build plan (27 December).** Counting the exam instructions showed every training
+example will be about 5,000 tokens, far longer than the practice run's, so memory is the big
+risk and the first chunk measures it. You chose the training settings (learning rates 5e-5,
+1e-4 and 2e-4; 2 epochs; rank 8) and what happens if memory runs out. The plan has four phases,
+P5 to P8, and reuses slice 1's scoring code for every number.
+
 ## What comes next
 
-- **Slice 2, the build:** the build plan for slice 2, then the training
+- **Slice 2, the build:** a design review of the plan, then the training
   examples, the runs and the final test. The before-and-after score is the project's result.
 
 ## Where to go deeper

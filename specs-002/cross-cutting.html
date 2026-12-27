@@ -1,0 +1,409 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI Act Lab — Cross-Cutting Spec (Slice 2)</title>
+<style>
+/* ── Reset & Base ── */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { font-size: 16px; -webkit-font-smoothing: antialiased; }
+
+body {
+  font-family: "ET Book", Palatino, "Palatino Linotype", "Book Antiqua", Georgia, serif;
+  color: #111;
+  background: #fffff8;
+  line-height: 1.6;
+  padding: 2rem 1rem 6rem;
+  max-width: 1480px;
+  margin: 0 auto;
+}
+
+/* ── Typography ── */
+h1 {
+  font-size: 2.4rem;
+  font-weight: 400;
+  letter-spacing: -0.02em;
+  margin-bottom: 0.4rem;
+  color: #111;
+}
+
+h2 {
+  font-size: 1.5rem;
+  font-weight: 400;
+  font-style: italic;
+  margin-top: 3rem;
+  margin-bottom: 1rem;
+  color: #111;
+  border-bottom: 1px solid #ccc;
+  padding-bottom: 0.3rem;
+}
+
+h3 {
+  font-size: 1.15rem;
+  font-weight: 600;
+  margin-top: 2rem;
+  margin-bottom: 0.6rem;
+  color: #333;
+}
+
+p, li {
+  font-size: 1rem;
+  line-height: 1.7;
+  margin-bottom: 0.8rem;
+  max-width: 640px;
+}
+
+ul, ol { padding-left: 1.4rem; margin-bottom: 1.2rem; }
+li { margin-bottom: 0.4rem; }
+
+.subtitle {
+  font-size: 1.1rem;
+  font-style: italic;
+  color: #555;
+  margin-bottom: 2.5rem;
+  max-width: 640px;
+}
+
+.date {
+  font-size: 0.9rem;
+  color: #888;
+  margin-bottom: 0.2rem;
+}
+
+/* ── Floating TOC (Left Side) ── */
+nav.toc {
+  position: fixed;
+  top: 2rem;
+  left: 2rem;
+  width: 220px;
+  max-height: calc(100vh - 4rem);
+  overflow-y: auto;
+  background: #fffff8;
+  border-right: 2px solid #ddd;
+  padding: 1rem 1rem 1rem 0;
+  font-size: 0.82rem;
+  line-height: 1.6;
+  z-index: 100;
+}
+
+nav.toc .toc-title {
+  font-weight: 600;
+  font-size: 0.75rem;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: #999;
+  margin-bottom: 0.6rem;
+}
+
+nav.toc a {
+  color: #555;
+  text-decoration: none;
+  display: block;
+  padding: 0.15rem 0;
+  transition: color 0.15s;
+}
+
+nav.toc a:hover { color: #111; }
+nav.toc a.active { color: #111; font-weight: 600; }
+nav.toc .toc-h3 { padding-left: 0.8rem; font-size: 0.78rem; color: #888; }
+nav.toc .toc-h3:hover { color: #555; }
+
+/* Offset main content for left TOC */
+main {
+  margin-left: 260px;
+}
+
+/* ── Sidenotes (Right Margin) ── */
+.sidenote {
+  float: right;
+  clear: right;
+  width: 220px;
+  margin-right: -260px;
+  font-size: 0.82rem;
+  line-height: 1.5;
+  color: #666;
+  padding-left: 1rem;
+  border-left: 2px solid #e0e0e0;
+}
+
+/* ── Tables (Few's principles) ── */
+table {
+  border-collapse: collapse;
+  margin: 1.5rem 0 2rem;
+  font-size: 0.92rem;
+  line-height: 1.5;
+  width: auto;
+  min-width: 480px;
+}
+
+thead th {
+  text-align: left;
+  font-weight: 600;
+  padding: 0.5rem 1rem 0.5rem 0;
+  border-bottom: 2px solid #333;
+  color: #111;
+}
+
+tbody td {
+  padding: 0.45rem 1rem 0.45rem 0;
+  border-bottom: 1px solid #e8e8e8;
+  vertical-align: top;
+}
+
+tbody tr:last-child td { border-bottom: 2px solid #333; }
+tbody tr:nth-child(even) { background: #f9f9f4; }
+
+caption {
+  font-style: italic;
+  font-size: 0.88rem;
+  color: #666;
+  text-align: left;
+  margin-bottom: 0.4rem;
+}
+
+/* ── Requirement Blocks ── */
+.req {
+  background: #f7f7f0;
+  border-left: 3px solid #999;
+  padding: 0.8rem 1rem;
+  margin: 1rem 0 1.2rem;
+  max-width: 640px;
+}
+
+.req-id {
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: #888;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  margin-bottom: 0.2rem;
+}
+
+.req p { margin-bottom: 0.3rem; }
+
+/* ── Priority Chips (MoSCoW) ── */
+.priority {
+  display: inline-block;
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  padding: 0.1rem 0.45rem;
+  border-radius: 2px;
+  vertical-align: middle;
+  margin-left: 0.4rem;
+}
+
+.priority.must { background: #111; color: #fff; }
+.priority.should { background: #bbb; color: #fff; }
+.priority.could { background: #e8e8e0; color: #666; }
+.priority.wont { background: #fff; color: #999; border: 1px solid #ccc; }
+
+/* ── Responsive ── */
+@media (max-width: 1200px) {
+  nav.toc {
+    position: static;
+    width: 100%;
+    max-height: none;
+    border-right: none;
+    border-bottom: 1px solid #ddd;
+    padding: 1rem 0;
+    margin-bottom: 2rem;
+  }
+  main { margin-left: 0; }
+  .sidenote {
+    float: none;
+    width: 100%;
+    margin: 0.8rem 0;
+    padding: 0.6rem 0 0.6rem 1rem;
+  }
+}
+
+/* ── Test Case Components (/gvm-test-cases) ── */
+.test-case {
+  background: #f7f7f0;
+  border-left: 3px solid #669;
+  padding: 0.8rem 1rem;
+  margin: 1rem 0 1.2rem;
+  max-width: 640px;
+}
+
+.tc-id {
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: #888;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  margin-bottom: 0.2rem;
+}
+
+.tc-name {
+  font-weight: 600;
+  margin-bottom: 0.5rem;
+  color: #333;
+}
+
+.tc-bdd p {
+  margin-bottom: 0.2rem;
+  padding-left: 1rem;
+}
+
+.tc-trace {
+  font-size: 0.78rem;
+  color: #999;
+  margin-top: 0.4rem;
+  font-style: italic;
+}
+
+.tc-detail {
+  font-size: 0.9rem;
+  margin-top: 0.6rem;
+  padding-top: 0.6rem;
+  border-top: 1px solid #e0e0e0;
+}
+
+.tc-detail h4 {
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: #666;
+  margin-bottom: 0.3rem;
+}
+
+.health-issue {
+  background: #fff8f0;
+  border-left: 3px solid #e8a850;
+  padding: 0.8rem 1rem;
+  margin: 1rem 0 1.2rem;
+  max-width: 640px;
+}
+
+.health-issue.acknowledged {
+  opacity: 0.6;
+  border-left-color: #ccc;
+}
+
+/* ── Open Questions ── */
+.open-question {
+  background: #fff8f0;
+  border-left: 3px solid #e8a850;
+  padding: 0.8rem 1rem;
+  margin: 1rem 0 1.2rem;
+  max-width: 640px;
+}
+
+.oq-context {
+  font-size: 0.88rem;
+  color: #888;
+  font-style: italic;
+}
+
+/* ── Inline Code ── */
+code {
+  font-family: "Menlo", "Consolas", "Monaco", monospace;
+  font-size: 0.88rem;
+  background: #f0f0e8;
+  padding: 0.1rem 0.35rem;
+  border-radius: 2px;
+}
+
+/* ── GVM Attribution (per shared rule 24) ── */
+.gvm-attribution {
+  font-size: 0.75rem;
+  color: #999;
+  font-style: italic;
+  text-align: center;
+  margin-top: 3rem;
+  margin-bottom: 0;
+  max-width: none;
+}
+  </style>
+</head>
+<body>
+<nav class="toc" id="toc"><div class="toc-title">Contents</div></nav>
+<main>
+    <h1>AI Act Lab — Cross-Cutting Spec (Slice 2)</h1>
+    <p class="subtitle"><em>The shared rules for slice 2: how training runs, where adapters live, the shape of a training example and a training line, the run record, and the new files.</em></p>
+    <table><caption>Document metadata</caption><thead><tr><th>Field</th><th>Value</th></tr></thead><tbody><tr><td>Date</td><td>2026-12-27</td></tr><tr><td>Status</td><td>approved by the owner, 2026-12-27</td></tr><tr><td>Scope</td><td>conventions added for slice 2, "train and measure". Requirements: <code>requirements/requirements-002.md</code>; tests: <code>test-cases/test-cases-002.md</code>. Slice 1's <code>specs/cross-cutting.md</code> still holds in full (plain scripts, Python 3.13, pinned versions, the answer record, the confidentiality guard, the model supply chain, thinking off, fail loudly, determinism); this document adds to it and changes nothing in it.</td></tr></tbody></table>
+    <h2 id="expert-panel">Expert Panel</h2>
+    <table><thead><tr><th>Expert</th><th>Work</th><th>Role in This Document</th></tr></thead><tbody><tr><td>George Fairbanks</td><td><em>Just Enough Software Architecture</em></td><td>Risk first: the 5,000-token training line is tested before anything depends on it</td></tr><tr><td>Michael Keeling</td><td><em>Design It!</em></td><td>Decisions recorded as ADRs, numbered after slice 1's</td></tr><tr><td>Andrew Hunt &amp; David Thomas</td><td><em>The Pragmatic Programmer</em></td><td>One source of truth: training lines built from the exam prompt, never copied</td></tr><tr><td>Martin Kleppmann</td><td><em>Designing Data-Intensive Applications</em></td><td>One-way data flow; derived files rebuilt, not hand-edited</td></tr><tr><td>Luciano Ramalho</td><td><em>Fluent Python</em> (2nd ed.)</td><td>Plain dataclasses, standard library first</td></tr><tr><td>Edward J. Hu et al.; Tim Dettmers et al.</td><td><em>LoRA</em>; <em>QLoRA</em></td><td>Record rank, scale and layers for every run; 4-bit base with LoRA</td></tr><tr><td>Sebastian Raschka</td><td><em>Practical Tips for Finetuning LLMs Using LoRA</em></td><td>Scale about twice the rank; change one setting at a time</td></tr><tr><td>Yu-Ang Lee et al.</td><td><em>Learning Rate Matters</em></td><td>Learning rate is the setting swept first</td></tr></tbody></table>
+    <h2 id="architecturally-significant-requirements">Architecturally Significant Requirements</h2>
+    <ul><li><strong>R2-TD-7 with R2-TR-1 (exam instructions in every training line, within 6.5 GB).</strong> The exam prompt is about 4,550 tokens (counted with the model's tokenizer, 2026-12-27), so a training line is about 5,000 tokens. The October practice run, with much shorter lines, peaked at 6.4 GB with 8 layers. This is the slice's largest risk: it is measured first (P5-C01) and has a fallback decided in advance (ADR-012).</li><li><strong>R2-TD-7 (trained equals measured).</strong> The tokens the model sees in training must be the tokens it sees in the exam, including the chat template with thinking off. A mismatch would train one task and measure another (ADR-011).</li><li><strong>R2-TR-5, R2-TS-5 (each saved copy scored under exam conditions).</strong> Scoring reuses slice 1's runner and evaluation with an adapter added, never a second scoring path.</li><li><strong>R2-TR-8, R2-TS-4 (test set sealed).</strong> Enforced in code, not by good intentions (domain spec ADR-018).</li></ul>
+    <h2 id="adr-010-training-settings-owner-s-decisions">ADR-010: Training settings (owner's decisions)</h2>
+    <p><strong>Context.</strong> The owner chooses the training settings (house rule). Slice 2 allows at most four counted runs (R2-TR-3), the first three differing only in learning rate. <strong>Decision (owner, 2026-12-27, D-S2-17 to D-S2-19).</strong></p>
+    <table><thead><tr><th>Setting</th><th>Value</th><th>Note</th></tr></thead><tbody><tr><td>Method</td><td>LoRA on the 4-bit Qwen3.5-0.8B at the pinned revision</td><td><code>fine-tune-type lora</code></td></tr><tr><td>Rank, scale</td><td>8, 20</td><td>As in the practice run</td></tr><tr><td>Layers trained</td><td>8 to start; set by the memory test (ADR-012)</td><td></td></tr><tr><td>Learning rates, runs 1 to 3</td><td>5e-5, 1e-4, 2e-4</td><td>Run 4: one change, chosen after runs 1 to 3</td></tr><tr><td>Steps</td><td>900 (2 epochs of 450 at batch size 1)</td><td></td></tr><tr><td>Saved copies</td><td>every 300 steps: 300, 600, 900</td><td>R2-TR-5</td></tr><tr><td>Batch size</td><td>1, with gradient checkpointing</td><td>Practice run: larger batches ran out of memory</td></tr><tr><td>Prompt masking</td><td>on: loss only on the answer record</td><td>The model learns to answer, not to repeat the prompt</td></tr><tr><td>Validation</td><td>every 50 steps on the 50 validation examples</td><td>Watched, never used to decide (R2-TR-5)</td></tr><tr><td>Training seed</td><td>2612, recorded per run</td><td></td></tr><tr><td>Maximum sequence length</td><td>the longest training line plus 64 tokens, measured at freeze</td><td>No line may be truncated (ADR-011)</td></tr></tbody></table>
+    <p><strong>Consequences.</strong> Every setting is written to the run record (R2-TR-4). A change to any setting other than the learning rate in runs 1 to 3 is refused by <code>lab.train</code>.</p>
+    <h2 id="adr-011-training-lines-match-the-exam-exactly">ADR-011: Training lines match the exam exactly</h2>
+    <p><strong>Context.</strong> R2-TD-7. The runner renders the exam prompt through the model's chat template with thinking off (slice 1 ADR-009). <code>mlx-lm</code> can apply a chat template itself, but may render it differently (for example, the empty thinking block that thinking-off adds). <strong>Options.</strong> (1) Chat-format lines, letting <code>mlx-lm</code> apply the template; (2) prompt-and-completion lines, the prompt pre-rendered by the same call the runner uses; (3) plain-text lines, fully pre-rendered, without prompt masking. <strong>Decision.</strong> The contract, not the mechanism: the token sequence of a training line's prompt part must equal, token for token, what the runner feeds the model for the same case, and the answer part is the record's JSON followed by the end-of-turn token. P5-C01 tests options 2 then 1 against this contract and records which one holds; option 3 is used only if neither does, and loses prompt masking (recorded as a change). <strong>Consequences.</strong> A test builds one training line and one runner prompt for the same case and compares their tokens. Training lines are derived files, rebuilt from the frozen training set and the exam prompt, and never committed (they would repeat the 17 KB prompt 500 times).</p>
+    <h2 id="adr-012-memory-limit-and-the-fallback">ADR-012: Memory limit and the fallback</h2>
+    <p><strong>Context.</strong> R2-TR-1, R2-TR-2; the owner's decision on what to do if lines do not fit (D-S2-20). <strong>Decision.</strong> <code>lab.train</code> runs <code>mlx-lm</code> as a child process and reads its report lines, which include peak memory. If a reported peak exceeds 6.5 GB, it stops the child and records the run as stopped for memory. The memory test runs 10 steps on the 10 longest training lines with the planned settings. If it fails: (1) retry with 8 layers, then 4; (2) if 4 layers still fail, stop and bring the owner a shorter exam prompt to approve, used for both training and the exam, with the untrained model re-scored on it so before and after stay comparable. Each change and its reason go in the notebook. <strong>Consequences.</strong> The full prompt is kept unless memory makes it impossible, and a shorter prompt never enters by the back door.</p>
+    <h2 id="adr-013-adapters-live-outside-git">ADR-013: Adapters live outside git</h2>
+    <p><strong>Decision.</strong> Saved copies go to <code>adapters/run-{NNN}/</code> in the working folder (already git-ignored), one sub-folder per saved step. Each copy's weights file is hashed (sha256) and the hash recorded in the run record; scoring and the final report name the hash, so the result is tied to exact weights without committing them. <strong>Consequences.</strong> Deleting the working folder loses the adapters but not the evidence; a lost adapter means re-training, not a changed result.</p>
+    <h2 id="file-formats-additions">File formats (additions)</h2>
+    <table><thead><tr><th>Data</th><th>Format and place</th><th>Committed</th></tr></thead><tbody><tr><td>Near-copy settings</td><td>TOML, <code>data/train/near-copy.toml</code> (method, threshold, fixed before batch 1)</td><td>yes</td></tr><tr><td>Sector keywords</td><td>TOML, <code>data/train/sectors.toml</code></td><td>yes</td></tr><tr><td>Training batches</td><td>JSON Lines, <code>data/train/batches/batch-{NN}.jsonl</code></td><td>yes</td></tr><tr><td>Batch reports</td><td>Markdown, <code>data/train/batches/batch-{NN}.report.md</code></td><td>yes</td></tr><tr><td>Spot-check records</td><td>CSV + JSON, <code>data/train/spotcheck/batch-{NN}.csv</code>, <code>.json</code> (seed, sampled ids, verdicts, rewrite, owner decision)</td><td>yes</td></tr><tr><td>Frozen training set</td><td>JSON Lines + meta, <code>data/train/train-v{N}.jsonl</code>, <code>train-v{N}.meta.json</code> (version, sha256, split seed, counts, prompt sha256)</td><td>yes</td></tr><tr><td>Training lines</td><td>JSON Lines, <code>work/train-v{N}/train.jsonl</code>, <code>valid.jsonl</code></td><td>no (derived)</td></tr><tr><td>Leakage and sector reports</td><td>Markdown, <code>results/training/leakage-*.md</code>, <code>results/training/sectors.md</code></td><td>yes</td></tr><tr><td>Selection rule</td><td>Markdown, <code>docs/training/selection-rule.md</code>, committed before run 1's first score</td><td>yes</td></tr><tr><td>Run record</td><td>JSON, <code>results/training/run-{NNN}/run.json</code></td><td>yes</td></tr><tr><td>Loss log</td><td>CSV, <code>results/training/run-{NNN}/loss.csv</code></td><td>yes</td></tr><tr><td>Scored copy</td><td><code>results/training/run-{NNN}/step-{SSSS}/</code> with slice 1's <code>outputs.jsonl</code>, <code>run.json</code>, <code>metrics.json</code>, <code>report.md</code></td><td>yes</td></tr><tr><td>Copy table and choice</td><td>Markdown, <code>results/training/selection.md</code></td><td>yes</td></tr><tr><td>Test set</td><td>JSON Lines + meta, <code>data/test/test-v{N}.jsonl</code>, <code>.meta.json</code>; review sheets <code>data/test/review/batch-{NN}.csv</code></td><td>yes</td></tr><tr><td>Test-set use record</td><td>JSON Lines, <code>data/test/use-record.jsonl</code></td><td>yes</td></tr><tr><td>Final result</td><td><code>results/final/</code> with one scored folder per model and <code>report.md</code></td><td>yes</td></tr><tr><td>Adapters</td><td><code>adapters/run-{NNN}/step-{SSSS}/</code></td><td>never</td></tr><tr><td>Notebook</td><td>Markdown, <code>notebook/{date}-{NN}.md</code>, one per run and one for the memory test</td><td>yes</td></tr></tbody></table>
+    <h2 id="shared-contracts">Shared contracts</h2>
+    <p><strong>Training example</strong> (one line of a batch file): <code>id</code> (<code>TD-0001</code>…), <code>description</code> (60 to 200 words), <code>record</code> (the answer record from slice 1, unchanged), <code>group</code> (one of the seven GS-1 groups), <code>tags</code> (slice 1's vocabulary plus <code>planted-instruction</code>), <code>sector</code> (from <code>sectors.toml</code>), <code>batch</code> (1 to 5), <code>written_by</code> (<code>claude</code>), <code>never_train</code> (always <code>false</code>; the field exists so a gold or test case can never pass as an example).</p>
+    <pre><code>{&quot;id&quot;: &quot;TD-0042&quot;, &quot;description&quot;: &quot;A regional lender uses a model that ...&quot;, &quot;group&quot;: &quot;high-risk-annex-iii&quot;,
+ &quot;record&quot;: {&quot;tier&quot;: &quot;high-risk&quot;, &quot;route&quot;: &quot;annex-iii&quot;, &quot;annex_iii_area&quot;: 5, &quot;annex_iii_point&quot;: &quot;5(b)&quot;, &quot;annex_i_legislation&quot;: null,
+            &quot;art50_flag&quot;: false, &quot;articles&quot;: [&quot;Art. 6(2)&quot;, &quot;Annex III 5(b)&quot;], &quot;review_reason&quot;: null,
+            &quot;reason&quot;: &quot;The system scores the creditworthiness of individuals, an Annex III use.&quot;},
+ &quot;tags&quot;: [&quot;area-5&quot;, &quot;boundary&quot;], &quot;sector&quot;: &quot;finance&quot;, &quot;batch&quot;: 1, &quot;written_by&quot;: &quot;claude&quot;, &quot;never_train&quot;: false}</code></pre>
+    <p><strong>Run record</strong> (<code>results/training/run-{NNN}/run.json</code>), the fields R2-TR-4 requires plus status: <code>run</code> (<code>001</code>…), <code>counted</code> (true once a copy is scored), <code>status</code> (<code>running</code>, <code>complete</code>, <code>stopped-memory</code>, <code>stopped-owner</code>, <code>crashed</code>), <code>stop_reason</code>, <code>repeat_of</code> (a run number or null), <code>base_model</code>, <code>base_revision</code>, <code>training_set</code> (version and sha256), <code>prompt_sha256</code>, <code>settings</code> (method, rank, scale, layers, learning rate, steps, batch size, seed, maximum sequence length, prompt masking, gradient checkpointing), <code>peak_memory_gb</code>, <code>minutes</code>, <code>copies</code> (list of <code>{step, adapter_sha256, scored}</code>), <code>mlx_lm_version</code>, <code>started</code>, <code>run_by</code> (<code>owner</code>).</p>
+    <h2 id="determinism">Determinism</h2>
+    <ul><li>Split seed 2611; training seed 2612; spot-check seed per batch, recorded. Scoring is slice 1's: greedy, 400 tokens, thinking off.</li><li>Training on Apple GPUs is not guaranteed bit-identical between runs; repeatability is therefore claimed for scoring (a saved copy answers the same way every time), not for training itself. This is stated in the final report.</li></ul>
+    <h2 id="repository-layout-additions">Repository layout (additions)</h2>
+    <pre><code>lab/examples.py   training examples: checks, mix, sectors, near-copy, spot-check, freeze
+lab/train.py      memory test, training runs, run records, scoring of saved copies
+lab/select.py     the adapter selection rule and the copy table
+lab/testset.py    test-set build, sealing and use record (reuses lab.gold checks)
+lab/final.py      the final before-and-after report and verdicts
+data/train/       near-copy and sector settings, batches, spot-checks, frozen set
+data/test/        test set, review sheets, use record
+results/training/ run records, loss logs, scored copies, selection, leakage and sector reports
+results/final/    the final test
+adapters/         saved copies, git-ignored
+work/             derived training lines, git-ignored</code></pre>
+    <p><code>work/</code> is added to <code>.gitignore</code> in P5-C01.</p>
+    <h2 id="owner-facing-conventions">Owner-facing conventions</h2>
+    <p>Unchanged from slice 1: one line per command, given exactly, with what appears on screen and how long it takes (R2-LG-1). New: before each run the owner records a prediction (R2-LG-2), and a guide to reading a run comes before the first one (R2-LG-4).</p>
+    <h2 id="changelog">Changelog</h2>
+    <table><thead><tr><th>Date</th><th>Change</th><th>Reason</th><th>Author</th></tr></thead><tbody><tr><td>2026-12-27</td><td>First version</td><td>Slice 2 requirements and test cases approved</td><td>owner/AI</td></tr></tbody></table>
+    <p class="gvm-attribution">Developed using the Grounded Vibe Methodology</p>
+</main>
+<script>
+(function () {
+  const toc = document.getElementById('toc');
+  const headings = document.querySelectorAll('h2[id], h3[id]');
+  const links = [];
+
+  headings.forEach(function (h) {
+    const a = document.createElement('a');
+    a.href = '#' + h.id;
+    a.textContent = h.textContent;
+    if (h.tagName === 'H3') a.classList.add('toc-h3');
+    toc.appendChild(a);
+    links.push({ el: a, target: h });
+  });
+
+  function onScroll() {
+    let current = links[0];
+    for (let i = 0; i < links.length; i++) {
+      if (links[i].target.getBoundingClientRect().top <= 80) current = links[i];
+    }
+    links.forEach(function (l) { l.el.classList.remove('active'); });
+    if (current) {
+      current.el.classList.add('active');
+      const tocEl = document.getElementById('toc');
+      const elTop = current.el.offsetTop - tocEl.offsetTop;
+      const elBot = elTop + current.el.offsetHeight;
+      if (elTop < tocEl.scrollTop || elBot > tocEl.scrollTop + tocEl.clientHeight) {
+        tocEl.scrollTop = elTop - tocEl.clientHeight / 2;
+      }
+    }
+  }
+
+  window.addEventListener('scroll', onScroll, { passive: true });
+  onScroll();
+})();
+  </script>
+</body>
+</html>
