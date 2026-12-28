@@ -209,32 +209,38 @@ A sealed file is refused unless `--final` is given.
 
 ## ADR-029: A rented large model as a baseline (owner's decision)
 
-**Context.** Owner decision D-S2-26. Five small models scored 0 to 2 of 100 untrained. Nobody can say whether training was needed until a large model has sat the same exam.
+**Context.** Owner decisions D-S2-26 and D-S2-27. Five small models scored 0 to 2 of 100 untrained. Nobody can say whether training was needed until a large model has sat the same exam. The comparison is a small language model (SLM) against a large one (LLM).
 
-**Decision.** `python -m lab.rented run --model gemini-3.8-flash` sends each gold case to the provider, one request a case, with the bake-off's prompt v3 and gold v2. The slice 1 scorer marks the answers. Results go to `results/rented/{model}/`.
-- **One try.** An answered case is never asked again. Only a request that brought back no answer is repeated, such as a busy or dropped connection. A run stopped by a daily limit goes on later from the next case. A finished run cannot be replaced.
+**Decision.** `python -m lab.rented run --model claude-sonnet-5-6` gives each gold case to Claude Sonnet 5.6 through the Claude Code app on the owner's computer, signed in with the owner's subscription. No access key is used. The prompt is the bake-off's v3 and the cases are gold v2. The slice 1 scorer marks the answers. Results go to `results/rented/{model}/`.
+- **A fresh start for every case.** Each case is a new conversation, started in an empty folder, with every tool, memory, project file and setting switched off. The model cannot open the answers or see an earlier case.
+- **One try.** An answered case is never asked again. Only a request that brought back no answer is repeated, such as a busy or dropped connection. A run stopped by a usage limit goes on later from the next case. A finished run cannot be replaced.
 - **A cut-off or unreadable answer counts as wrong,** as in the bake-off. If the provider refuses a case, the run stops; the owner may then have it counted as unanswered, which also counts as wrong.
-- **The key** is typed at a hidden prompt by the owner, sent only in a request header to the provider's own address, and never written or shown.
-- `python -m lab.rented try` sends one made-up case, not an exam case, to test the key and the speed. The prompt and settings are not changed after an exam case has been answered.
+- **Account details** are never saved. The app's messages are shown on screen and only a short code is written. An e-mail address inside an answer is blanked before saving.
+- `python -m lab.rented try` sends one made-up case, not an exam case, to test the sign-in and the speed. The prompt and settings are not changed after an exam case has been answered.
+
+**Why the model changed before any score.** The first choice was Google's Gemini 3.8 Flash, with Claude left out because Claude drafted the exam. The owner chose not to create an access key and accepted Claude instead (D-S2-27). No exam case had been sent to any large model. The bars below did not change.
+
+**The conflict this brings.** Claude drafted the cases and answers, and decided 54 of the 100 answers; the owner decided 46. A new conversation removes any memory of that work, but not a shared way of judging, so the score may flatter Sonnet. The summary therefore says so and also gives the result for the owner's 46 and Claude's 54 separately. A gap between them is a warning and not a measure of the bias, because the two groups differ in difficulty. This split does not change the verdict.
 
 **What differs from the bake-off, and is stated with the result.**
-- The model thinks before it answers and this cannot be switched off. It runs at its default level, medium. The small models ran with thinking off.
-- The model ignores the temperature setting, so a repeat may give different answers. The small models ran at temperature 0.
-- Its limit is 16,384 tokens, thinking included, against 400 for the small models, so that thinking does not cut the answer off.
-- The provider hosts the model and can change it. There is no fingerprint to record, only the name and the date.
+- The model thinks before it answers. It is asked for its default level, medium. The small models ran with thinking off.
+- The app has no temperature setting, so a repeat may give different answers. The small models ran at temperature 0.
+- The app sets its own limit on length, far above the 400 tokens of the small models.
+- The app adds its own short text to each request, about 430 tokens on the date of the choice: its own instructions, and details of the account and computer. The small models saw the exam prompt only.
+- The provider hosts the model and can change it. There is no fingerprint to record, only the name, the app's version and the date.
 
 **The rule, fixed before any score.** Goal G-1's two bars are used: at least 90% right on the cases it answers, and at least 75% of cases answered.
 - **Met:** both bars are reached. Renting this model was enough on this exam.
 - **Close:** a bar is missed, but the 95% interval of every missed figure still reaches its bar. The exam cannot settle it.
 - **Not met:** anything else. This model with this prompt was not enough. It does not show that a stronger model would fail.
 
-**What the result cannot show.** It is one task, on public law, with 100 made-up cases whose labels were drafted by another large model and partly judged by the owner. It is not evidence about a bank's own data or tasks. The gold set is the development exam, so this is a baseline and not the slice's result.
+**What the result cannot show.** It is one task, on public law, with 100 made-up cases. It is not evidence about a bank's own data or tasks. The gold set is the development exam, so this is a baseline and not the slice's result.
 
-**Could the model have seen the exam?** The cases entered this public repository from 2026-11-07. The provider's page gives the model's latest update as September 2026 and states no knowledge cutoff. So it is unlikely but cannot be proven.
+**Could the model have seen the exam?** The provider gives October 2026 as the end of the model's training data. The cases entered this public repository from 2026-11-07, so it should not have.
 
-**Free tier.** The provider may use what is sent to improve its products, and people may read it. That is acceptable only because every case is fictional and already public. The record therefore also gives the cost at the paid price.
+**Cost.** The run uses the owner's subscription. The record gives what the app reports the same tokens would cost at list price.
 
-**Later.** By the owner's decision, the same model sits the sealed test set once, after the trained model's final scoring (P8-C09), because sending the cases earlier would unseal them. On the free tier the provider may use those cases, so whether to pay for that run is asked before it.
+**Later.** By the owner's decision, the same model sits the sealed test set once, after the trained model's final scoring (P8-C09), because sending the cases earlier would unseal them. There the owner judges every case before seeing Claude's draft (ADR-028), which is the stronger answer to the conflict above.
 
 ## ADR-022: The final report and its verdicts
 
@@ -326,6 +332,7 @@ Interfaces are contracts; no bodies.
 | Date | Change | Reason | Author |
 |---|---|---|---|
 | 2026-12-27 | First version | Slice 2 requirements and test cases approved | owner/AI |
+| 2026-12-28 | ADR-029: Claude Sonnet 5.6 through the owner's subscription replaces Gemini 3.8 Flash; the owner's and Claude's answers are also reported apart; the bars are unchanged | Owner decision D-S2-27, before any score | owner/AI |
 | 2026-12-28 | ADR-029: a rented large model as a baseline, with its rule fixed before any score | Owner decision D-S2-26, R2-ME-9 | owner/AI |
 | 2026-12-28 | ADR-016: `check` never edits a batch; surplus lines counted; reasons in order | P6-C01 build and review | owner/AI |
 | 2026-12-28 | ADR-027 (runs 1 to 3 as one queue) and ADR-028 (judging page, draft hidden until the owner answers) | Owner decisions D-S2-24 and D-S2-25 | owner/AI |

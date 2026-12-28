@@ -964,13 +964,13 @@ And the output MUST NOT contain: pass
 Input: 100 answers from the rented model
 Given the prompt v3 and gold v2 fingerprints of the bake-off
 When the run is scored
-Then the output MUST contain: tier accuracy, share answered and answered-case accuracy with 95% intervals; provider, model and date; the differing conditions
+Then the output MUST contain: tier accuracy, share answered and answered-case accuracy with 95% intervals; provider, model and date; the differing conditions; the owner's and Claude's cases apart, with the reason
 And the output MUST NOT contain: a score on a different prompt or case file
 [Requirement: R2-ME-9] [Priority: MUST]
 [Trace: G-1 → A-2 → I-4 → D-10 → R2-ME-9 → TC-R2-ME-9-01]
 
 **TC-R2-ME-9-02: A paused run goes on without asking a case twice** [EXAMPLE]
-Input: the daily limit is reached after 40 cases
+Input: the usage limit is reached after 40 cases
 Given a saved run with 40 answers
 When the same command is run again
 Then the output MUST contain: 60 more requests; 100 answers
@@ -978,12 +978,12 @@ And the output MUST NOT contain: a second request for an answered case
 [Requirement: R2-ME-9] [Priority: MUST]
 [Trace: G-1 → A-2 → I-4 → D-10 → R2-ME-9 → TC-R2-ME-9-02]
 
-**TC-R2-ME-9-03: The access key is never saved** [EXAMPLE]
-Input: a run with a made-up key, and an error message that repeats it
-Given the key typed by the owner
+**TC-R2-ME-9-03: No account detail is saved and no key is used** [EXAMPLE]
+Input: an answer, and an error message, that hold the account's e-mail address; an access key set on the computer
+Given the owner's sign-in
 When the run ends, well or badly
-Then the output MUST contain: no key in any file or on screen
-And the output MUST NOT contain: the key
+Then the output MUST contain: the address blanked in the saved answer; only a short code for the error
+And the output MUST NOT contain: the address; the key
 [Requirement: R2-ME-9] [Priority: MUST]
 [Trace: G-1 → A-2 → I-4 → D-10 → R2-ME-9 → TC-R2-ME-9-03]
 
@@ -1119,6 +1119,7 @@ All 39 in-scope requirements have at least one test; every Must requirement has 
 | Date | Change | Reason | Author |
 |---|---|---|---|
 | 2026-12-27 | First version | Slice 2 requirements approved | owner/AI |
+| 2026-12-28 | TC-R2-ME-9-01 to 03 follow the switch to Claude Sonnet 5.6 (cases reported apart, account details in place of the key) | Owner decision D-S2-27 | owner/AI |
 | 2026-12-28 | TC-R2-ME-9-01 to 04 added (rented large model) | R2-ME-9, owner decision D-S2-26 | owner/AI |
 | 2026-12-28 | TC-R2-TR-8-03 now checks the leakage report, not the use record, because the near-copy check is not a use | Design review 002, T19 (B-18) | owner/AI |
 | 2026-12-28 | The planted-instruction tag is named `hidden-instruction`, slice 1's tag for the same idea (TC-R2-TD-6-01, TC-R2-TD-6-02) | Design review 002, T13 | owner/AI |

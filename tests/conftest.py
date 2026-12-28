@@ -19,11 +19,10 @@ def eval10(tmp_path):
 
 @pytest.fixture
 def provider(monkeypatch):
-    """The rented model's provider, played by a web server on this Mac (P5-C03)."""
+    """The Claude Code app that carries each case to the rented model (P5-C03)."""
     from lab import rented
-    from tests.rented_server import Provider
+    from tests.rented_app import App
 
-    server = Provider()
-    monkeypatch.setattr(rented, "ENDPOINT", server.url)
-    yield server
-    server.close()
+    app = App()
+    monkeypatch.setattr(rented.subprocess, "run", app.run)
+    return app

@@ -112,7 +112,7 @@ Tests: TC-R2-TD-7-01, TC-R2-TD-7-02, TC-R2-TR-5-04, TC-R2-LG-4-01, TC-R2-LG-4-02
 
 **P5-C02 Reuse the frozen layers' work (added 2026-12-28).** The frozen layers read the instructions once instead of at every step (cross-cutting ADR-026). Built test-first against the full-pass reference, then measured on the tracer. Tests: `tests/test_p5c02_reuse.py`.
 
-**P5-C03 Rented large-model baseline (added 2026-12-28).** `python -m lab.rented try` and `run` (ADR-029): the exam sent case by case to a hosted model, resumable, scored by `lab.evaluate`, with a summary against the rule. The owner types the key and starts the run. Tests: TC-R2-ME-9-01 to TC-R2-ME-9-04.
+**P5-C03 Rented large-model baseline (added 2026-12-28).** `python -m lab.rented try` and `run` (ADR-029): the exam sent case by case to a hosted model, each in a new conversation, resumable, scored by `lab.evaluate`, with a summary against the rule. No access key: the owner signs in once. Tests: TC-R2-ME-9-01 to TC-R2-ME-9-04.
 
 ### Phase 6 — Training examples
 
@@ -224,6 +224,7 @@ A focused re-check of these specs against design review 002's themes. Then `/gvm
 | Date | Change | Reason | Author |
 |---|---|---|---|
 | 2026-12-27 | First version. Starts at P5 to avoid collision with slice 1's build phases P1 to P4 | Slice 2 specs | owner/AI |
+| 2026-12-28 | P5-C03: Claude Sonnet 5.6 through the owner's sign-in, no access key | Owner decision D-S2-27 | owner/AI |
 | 2026-12-28 | P5-C03 added (rented large-model baseline) | Owner decision D-S2-26 | owner/AI |
 | 2026-12-28 | P5-C02 added (reuse of frozen work); `train queue` in P7-C01; `testset judge` in P8-C01 | Owner decisions D-S2-23 to D-S2-25: finish sooner with the same evidence | owner/AI |
 | 2026-12-28 | Re-check fixes: gradient test and both memory figures in the spike (N1, N4); rehearsal mode (N2) | Design review 002 re-check | owner/AI |

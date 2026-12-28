@@ -242,6 +242,13 @@ be verified when reached.
   writing examples: here nothing is trained, and only fictional, already public cases are sent.
   It runs at its default thinking level (proposed by Claude). The owner also decided that both models
   sit the sealed test: the rented one once, after the trained model has been scored.
+- 2026-12-28 (D-S2-27): **the rented large model is Claude Sonnet 5.6, not Gemini.** The owner did not
+  want to create an access key, and Sonnet runs on the sign-in of the owner's Claude subscription.
+  This reverses the part of D-S2-26 that left Claude out. Claude drafted the exam and decided 54 of
+  its 100 answers, so the score may flatter Sonnet. The owner accepts this for a small-against-large
+  comparison. Each case gets a new conversation with no memory, tools or files; the result is also
+  given for the owner's 46 answers alone; and in the final test the owner judges every case before
+  seeing a draft. Decided before any exam case was sent. The pass mark is unchanged.
 
 ## Sources
 
