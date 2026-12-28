@@ -234,7 +234,7 @@ A sealed file is refused unless `--final` is given.
 
 **Free tier.** The provider may use what is sent to improve its products, and people may read it. That is acceptable only because every case is fictional and already public. The record therefore also gives the cost at the paid price.
 
-**Later.** The same model sits the sealed test set once, after the trained model's final scoring (P8-C09), because sending the cases earlier would unseal them.
+**Later.** By the owner's decision, the same model sits the sealed test set once, after the trained model's final scoring (P8-C09), because sending the cases earlier would unseal them. On the free tier the provider may use those cases, so whether to pay for that run is asked before it.
 
 ## ADR-022: The final report and its verdicts
 

@@ -240,8 +240,8 @@ be verified when reached.
   a paid top model only if the free one does badly, and then both scores are reported. Claude is
   excluded because it drafted the exam. This differs from D-S2-2, which declined a paid service for
   writing examples: here nothing is trained, and only fictional, already public cases are sent.
-  Settings proposed by Claude with the model choice: the model's default thinking level, and the same
-  model takes the sealed test once, after the trained model has been scored.
+  It runs at its default thinking level (proposed by Claude). The owner also decided that both models
+  sit the sealed test: the rented one once, after the trained model has been scored.
 
 ## Sources
 

@@ -429,15 +429,17 @@ def _conditions(run: dict) -> str:
             run["adapter_sha256"][:12] if run["adapter_sha256"] else "none (untrained)"
         )
 
-    def shown(value, text):
-        return text if value is not None else "(not recorded)"
+    def setting(value, show):
+        if value is None:
+            return "(not recorded)"
+        return value if isinstance(value, str) else show(value)
 
     return (
         f"Exam conditions: prompt {prompt or '(not recorded)'}"
         f"{f' ({sha[:12]})' if sha else ''} | gold {run.get('gold_version') or '(not recorded)'} | "
-        f"temperature {shown(temperature, f'{temperature:g}' if temperature is not None else '')} | "
+        f"temperature {setting(temperature, lambda t: f'{t:g}')} | "
         f"maximum {settings.get('max_tokens', '(not recorded)')} tokens | "
-        f"thinking {shown(thinking, 'on' if thinking else 'off')} | adapter {adapter}"
+        f"thinking {setting(thinking, lambda t: 'on' if t else 'off')} | adapter {adapter}"
     )
 
 

@@ -48,3 +48,4 @@ recap of the whole project that is updated at every milestone.
 | [033](033-reading-a-training-run.md) | Reading a training run: loss lines, the memory figures, when to stop (P5-C01) | 2026-12-28 |
 | [034](034-doing-the-same-work-once.md) | Doing the same work once: a faster training step, checked to be the same calculation (P5-C02) | 2026-12-28 |
 | [035](035-checking-examples-before-they-teach.md) | Checking examples before they teach: near-copies, dates and the exam's secrecy (P6-C01) | 2026-12-28 |
+| [036](036-renting-before-training.md) | Renting before training: a rented large model as the baseline, with its rule fixed first (P5-C03) | 2026-12-28 |

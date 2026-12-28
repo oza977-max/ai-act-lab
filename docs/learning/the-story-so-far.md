@@ -218,6 +218,11 @@ of an exam case or of another example. The copy limit was fixed first, so it cou
 A script also counted finance words in the exam: 66 of its 100 cases have one, so the examples
 must come within 10 points of that.
 
+**A rented large model (28 December).** Why train a small model if you could rent a big one? You
+asked for that to be tested. Google's Gemini 3.8 Flash will sit the same exam, on its free version.
+The pass mark was saved first: right on 90% of the cases it answers, and answering at least 75% of
+all 100. You also decided it will sit the final test, after your own model has.
+
 ## What comes next
 
 - **Next:** the spot-check and freeze tools, then 500 examples in five batches. You

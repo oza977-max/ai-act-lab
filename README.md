@@ -14,7 +14,7 @@ that is right about nine times in ten on the cases it answers, hands the rest to
 human, and runs with no data leaving the laptop. This is a learning project, not
 legal advice.
 
-**Status (2026-12-28):** slice 1 complete: base model chosen (Qwen3.5-0.8B) and the whole pipeline checked end to end. Slice 2 (train and measure) is planned: its [requirements](requirements/requirements-002.md), [108 test cases](test-cases/test-cases-002.md) and [build plan](specs-002/implementation-guide.md) are approved, and its [design review](design-review/design-review-002.html) found and fixed a plan that would not have fitted in memory. The build has started: a first [spike](notebook/2026-12-28-01.md) proved the new training step works (its learning signal matches an independent calculation to 4 parts in a million) and measured it: 6 trained layers fit at 5.3 GB, about 5.8 seconds a step; 8 do not. The
+**Status (2026-12-28):** slice 1 complete: base model chosen (Qwen3.5-0.8B) and the whole pipeline checked end to end. Slice 2 (train and measure) is planned: its [requirements](requirements/requirements-002.md), [112 test cases](test-cases/test-cases-002.md) and [build plan](specs-002/implementation-guide.md) are approved, and its [design review](design-review/design-review-002.html) found and fixed a plan that would not have fitted in memory. The build has started: a first [spike](notebook/2026-12-28-01.md) proved the new training step works (its learning signal matches an independent calculation to 4 parts in a million) and measured it: 6 trained layers fit at 5.3 GB, about 5.8 seconds a step; 8 do not. The
 training tools are now built and tested: a [memory test and a practice "tracer" run](build/handovers/P5-C01.md)
 that trains, saves copies and scores a copy with the real exam, with a guard that stops
 training above 6.5 GB. The owner then ran the memory test (6 layers fit: peak 4.78 GB) and a
@@ -25,7 +25,9 @@ pipe works, not that the model learned. The training step was then made
 the same calculation, checked in high precision; in training the results differ only by rounding. A
 [checker for the training examples](docs/learning/035-checking-examples-before-they-teach.md) is
 built too: it removes bad answers, dates and near-copies, with the copy limit fixed before the
-first example was written. The
+first example was written. To find out whether training is needed at all, a
+[rented large model](docs/learning/036-renting-before-training.md) will sit the same exam; its tool is
+built and its pass mark was fixed first. The
 evaluation tool works and now marks answers strictly (a wrong field, a missing box
 or a second sentence makes an answer count as wrong, and any date in an answer is
 flagged), a first model runs on the laptop, and the owner has run a first practice
