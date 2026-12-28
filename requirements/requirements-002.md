@@ -173,6 +173,10 @@ The before-and-after score is the project's result. It is reported with every me
 **R2-ME-8 (Must) [impact-deliverable: D-10, D-8]:** **[MUST]** The answers, scores and run records behind every number in the report shall be committed; the adapter itself shall not be, and its fingerprint shall be.
 *Check:* Every figure in the report traces to a committed results file; the adapter fingerprint is recorded.
 
+**R2-ME-9 (Must) [impact-deliverable: D-10]:** **[MUST]** A rented large model, not made by the company whose model drafted the exam, shall sit the gold-set exam with the same prompt, cases and scoring code as the bake-off. The result shall be judged by a rule written before the first score, and shall state every condition that differs from the bake-off.
+*Check:* The run record names the provider, the model, the date and the prompt and gold fingerprints; the raw answers are committed; the rule's commit is earlier than the first score; the differences are listed; no access key appears in any file.
+> Owner decision D-S2-26, 2026-12-28. It is a baseline, not the slice's result: goal G-1 is still judged on the sealed test set.
+
 ## Owner-Run Steps
 
 What keeps slice 2 a learning step as well as a build step. The owner is fine-tuning for the first time.
@@ -272,6 +276,7 @@ Covered inside the areas: fits in memory and is measured on this Mac (R2-TR-1, R
 | R2-ME-6 | Measuring the Result | Citation check for one record | Should |  |
 | R2-ME-7 | Measuring the Result | Gold scores labelled as development | Must |  |
 | R2-ME-8 | Measuring the Result | Every figure traces to a committed file | Must |  |
+| R2-ME-9 | Measuring the Result | A rented large model as a baseline | Must |  |
 | R2-LG-1 | Owner-Run Steps | Owner starts every run | Must |  |
 | R2-LG-2 | Owner-Run Steps | Owner records each prediction | Must |  |
 | R2-LG-3 | Owner-Run Steps | Learning entry per step, checked end to end | Must |  |
@@ -291,6 +296,7 @@ Covered inside the areas: fits in memory and is measured on this Mac (R2-TR-1, R
 | Date | Change | Reason | Author |
 |---|---|---|---|
 | 2026-12-27 | Drafted and approved area by area: training examples, training runs, held-out test set, measuring the result, owner-run steps | Slice 2 planning (owner decisions D-S2-1 to D-S2-16) | owner/AI |
+| 2026-12-28 | R2-ME-9 added: a rented large model sits the gold-set exam as a baseline | Owner decision D-S2-26 | owner/AI |
 | 2026-12-28 | R2-LG-1 note: the owner may start runs 1 to 3 with one command | Owner decision D-S2-24 | owner/AI |
 | 2026-12-27 | R2-ME-2: the gain is EV-7's paired tier-accuracy difference, with a met/not-met verdict only. R2-TR-8: the test set may be drafted, judged and near-copy checked during runs, but not scored or used to choose. R2-TR-3: a run with no scored copy does not count. R2-TD-10: a second failed check goes to the owner. R2-TD-2: the seven groups named. R2-TD-8: compares with the gold set; the test set is compared in R2-TS-3 | Requirements health report H2-1 to H2-6, fixes approved by the owner | owner/AI |
 

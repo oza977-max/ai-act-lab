@@ -235,6 +235,13 @@ be verified when reached.
   first run that fails. Run 4 is still chosen after reading the first three.
 - 2026-12-28 (D-S2-25): **the owner judges test cases on a page, one at a time.** Claude's suggested
   answer stays hidden until the owner has answered, so it cannot sway the first judgement.
+- 2026-12-28 (D-S2-26): **a rented large model sits the same exam.** Asked for by the owner, so the
+  project can say whether training was needed at all. Google's Gemini 3.8 Flash, on its free tier;
+  a paid top model only if the free one does badly, and then both scores are reported. Claude is
+  excluded because it drafted the exam. This differs from D-S2-2, which declined a paid service for
+  writing examples: here nothing is trained, and only fictional, already public cases are sent.
+  Settings proposed by Claude with the model choice: the model's default thinking level, and the same
+  model takes the sealed test once, after the trained model has been scored.
 
 ## Sources
 

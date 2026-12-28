@@ -25,10 +25,10 @@ Six issues were found and fixed in the requirements before tests were written (H
 
 | | |
 |---|---|
-| Test cases | 108 |
-| Requirements in scope | 38 |
-| Priority: Must / Should | 86 / 22 |
-| Example-based tests | 108 (every test) |
+| Test cases | 112 |
+| Requirements in scope | 39 |
+| Priority: Must / Should | 90 / 22 |
+| Example-based tests | 112 (every test) |
 | Also property tests | 8 |
 | Also security tests | 1 |
 | Techniques | Boundary values, equivalence classes, decision tables (adapter choice, verdicts), state order (commit history), property-based invariants |
@@ -960,6 +960,42 @@ And the output MUST NOT contain: pass
 [Requirement: R2-ME-8] [Priority: MUST]
 [Trace: G-1 → A-2 → I-4 → D-10 → R2-ME-8 → TC-R2-ME-8-02]
 
+**TC-R2-ME-9-01: The rented model is scored like the small ones** [EXAMPLE]
+Input: 100 answers from the rented model
+Given the prompt v3 and gold v2 fingerprints of the bake-off
+When the run is scored
+Then the output MUST contain: tier accuracy, share answered and answered-case accuracy with 95% intervals; provider, model and date; the differing conditions
+And the output MUST NOT contain: a score on a different prompt or case file
+[Requirement: R2-ME-9] [Priority: MUST]
+[Trace: G-1 → A-2 → I-4 → D-10 → R2-ME-9 → TC-R2-ME-9-01]
+
+**TC-R2-ME-9-02: A paused run goes on without asking a case twice** [EXAMPLE]
+Input: the daily limit is reached after 40 cases
+Given a saved run with 40 answers
+When the same command is run again
+Then the output MUST contain: 60 more requests; 100 answers
+And the output MUST NOT contain: a second request for an answered case
+[Requirement: R2-ME-9] [Priority: MUST]
+[Trace: G-1 → A-2 → I-4 → D-10 → R2-ME-9 → TC-R2-ME-9-02]
+
+**TC-R2-ME-9-03: The access key is never saved** [EXAMPLE]
+Input: a run with a made-up key, and an error message that repeats it
+Given the key typed by the owner
+When the run ends, well or badly
+Then the output MUST contain: no key in any file or on screen
+And the output MUST NOT contain: the key
+[Requirement: R2-ME-9] [Priority: MUST]
+[Trace: G-1 → A-2 → I-4 → D-10 → R2-ME-9 → TC-R2-ME-9-03]
+
+**TC-R2-ME-9-04: The verdict follows the rule fixed beforehand** [EXAMPLE]
+Input: 92% right on answered cases, 60% answered
+Given the bars of 90% and 75%
+When the summary is written
+Then the output MUST contain: not met, with both figures beside their bars
+And the output MUST NOT contain: renting was enough
+[Requirement: R2-ME-9] [Priority: MUST]
+[Trace: G-1 → A-2 → I-4 → D-10 → R2-ME-9 → TC-R2-ME-9-04]
+
 ## Owner-Run Steps
 
 What keeps slice 2 hands-on for the owner.
@@ -1065,6 +1101,7 @@ And the output MUST NOT contain: any other memory limit
 | R2-ME-6 | Should | TC-R2-ME-6-01, TC-R2-ME-6-02 | covered |
 | R2-ME-7 | Must | TC-R2-ME-7-01 | covered |
 | R2-ME-8 | Must | TC-R2-ME-8-01, TC-R2-ME-8-02 | covered |
+| R2-ME-9 | Must | TC-R2-ME-9-01, TC-R2-ME-9-02, TC-R2-ME-9-03, TC-R2-ME-9-04 | covered |
 | R2-LG-1 | Must | TC-R2-LG-1-01, TC-R2-LG-1-02 | covered |
 | R2-LG-2 | Must | TC-R2-LG-2-01 | covered |
 | R2-LG-3 | Must | TC-R2-LG-3-01, TC-R2-LG-3-02 | covered |
@@ -1075,13 +1112,14 @@ And the output MUST NOT contain: any other memory limit
 
 ## Test Summary
 
-All 38 in-scope requirements have at least one test; every Must requirement has an example-based test with both a must-contain and a must-not-contain assertion. Every test traces up the impact map to a goal. The riskiest rules, the one that picks the adapter (R2-TR-6) and the one that gives the verdicts (R2-ME-2), are tested as decision tables with their boundaries, and each has a property test that must hold for any table or any number.
+All 39 in-scope requirements have at least one test; every Must requirement has an example-based test with both a must-contain and a must-not-contain assertion. Every test traces up the impact map to a goal. The riskiest rules, the one that picks the adapter (R2-TR-6) and the one that gives the verdicts (R2-ME-2), are tested as decision tables with their boundaries, and each has a property test that must hold for any table or any number.
 
 ## Changelog
 
 | Date | Change | Reason | Author |
 |---|---|---|---|
 | 2026-12-27 | First version | Slice 2 requirements approved | owner/AI |
+| 2026-12-28 | TC-R2-ME-9-01 to 04 added (rented large model) | R2-ME-9, owner decision D-S2-26 | owner/AI |
 | 2026-12-28 | TC-R2-TR-8-03 now checks the leakage report, not the use record, because the near-copy check is not a use | Design review 002, T19 (B-18) | owner/AI |
 | 2026-12-28 | The planted-instruction tag is named `hidden-instruction`, slice 1's tag for the same idea (TC-R2-TD-6-01, TC-R2-TD-6-02) | Design review 002, T13 | owner/AI |
 

@@ -207,6 +207,35 @@ A sealed file is refused unless `--final` is given.
 
 **Consequences.** Agreement between the owner's first answers and Claude's drafts is a blind measure, reported as such. The gold set was not judged this way, and the final report says so.
 
+## ADR-029: A rented large model as a baseline (owner's decision)
+
+**Context.** Owner decision D-S2-26. Five small models scored 0 to 2 of 100 untrained. Nobody can say whether training was needed until a large model has sat the same exam.
+
+**Decision.** `python -m lab.rented run --model gemini-3.8-flash` sends each gold case to the provider, one request a case, with the bake-off's prompt v3 and gold v2. The slice 1 scorer marks the answers. Results go to `results/rented/{model}/`.
+- **One try.** An answered case is never asked again. Only a request that brought back no answer is repeated, such as a busy or dropped connection. A run stopped by a daily limit goes on later from the next case. A finished run cannot be replaced.
+- **A cut-off or unreadable answer counts as wrong,** as in the bake-off. If the provider refuses a case, the run stops; the owner may then have it counted as unanswered, which also counts as wrong.
+- **The key** is typed at a hidden prompt by the owner, sent only in a request header to the provider's own address, and never written or shown.
+- `python -m lab.rented try` sends one made-up case, not an exam case, to test the key and the speed. The prompt and settings are not changed after an exam case has been answered.
+
+**What differs from the bake-off, and is stated with the result.**
+- The model thinks before it answers and this cannot be switched off. It runs at its default level, medium. The small models ran with thinking off.
+- The model ignores the temperature setting, so a repeat may give different answers. The small models ran at temperature 0.
+- Its limit is 16,384 tokens, thinking included, against 400 for the small models, so that thinking does not cut the answer off.
+- The provider hosts the model and can change it. There is no fingerprint to record, only the name and the date.
+
+**The rule, fixed before any score.** Goal G-1's two bars are used: at least 90% right on the cases it answers, and at least 75% of cases answered.
+- **Met:** both bars are reached. Renting this model was enough on this exam.
+- **Close:** a bar is missed, but the 95% interval of every missed figure still reaches its bar. The exam cannot settle it.
+- **Not met:** anything else. This model with this prompt was not enough. It does not show that a stronger model would fail.
+
+**What the result cannot show.** It is one task, on public law, with 100 made-up cases whose labels were drafted by another large model and partly judged by the owner. It is not evidence about a bank's own data or tasks. The gold set is the development exam, so this is a baseline and not the slice's result.
+
+**Could the model have seen the exam?** The cases entered this public repository from 2026-11-07. The provider's page gives the model's latest update as September 2026 and states no knowledge cutoff. So it is unlikely but cannot be proven.
+
+**Free tier.** The provider may use what is sent to improve its products, and people may read it. That is acceptable only because every case is fictional and already public. The record therefore also gives the cost at the paid price.
+
+**Later.** The same model sits the sealed test set once, after the trained model's final scoring (P8-C09), because sending the cases earlier would unseal them.
+
 ## ADR-022: The final report and its verdicts
 
 **Decision.** `python -m lab.final` reads the two final scored folders, `selection.json` and the use record, and computes the paired comparison itself with `lab.stats` (writing `paired.json` unrounded). It writes `results/final/report.md`, which contains:
@@ -297,6 +326,7 @@ Interfaces are contracts; no bodies.
 | Date | Change | Reason | Author |
 |---|---|---|---|
 | 2026-12-27 | First version | Slice 2 requirements and test cases approved | owner/AI |
+| 2026-12-28 | ADR-029: a rented large model as a baseline, with its rule fixed before any score | Owner decision D-S2-26, R2-ME-9 | owner/AI |
 | 2026-12-28 | ADR-016: `check` never edits a batch; surplus lines counted; reasons in order | P6-C01 build and review | owner/AI |
 | 2026-12-28 | ADR-027 (runs 1 to 3 as one queue) and ADR-028 (judging page, draft hidden until the owner answers) | Owner decisions D-S2-24 and D-S2-25 | owner/AI |
 | 2026-12-28 | Re-check fixes: a killed final scoring counts as failed, with one retry (N3); the re-score command named (N3); rehearsal mode with its own paths (N2) | Design review 002 re-check | owner/AI |

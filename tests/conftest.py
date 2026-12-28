@@ -15,3 +15,15 @@ def eval10(tmp_path):
     dest = tmp_path / "eval-10"
     shutil.copytree(FIXTURE, dest)
     return dest / "gold.jsonl", dest / "run"
+
+
+@pytest.fixture
+def provider(monkeypatch):
+    """The rented model's provider, played by a web server on this Mac (P5-C03)."""
+    from lab import rented
+    from tests.rented_server import Provider
+
+    server = Provider()
+    monkeypatch.setattr(rented, "ENDPOINT", server.url)
+    yield server
+    server.close()

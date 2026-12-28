@@ -147,6 +147,7 @@
 | Selection rule | Markdown, `docs/training/selection-rule.md`, committed before run 1's first score | yes |
 | Run record | JSON, `results/training/run-{NNN}/run.json` | yes |
 | Loss log | CSV, `results/training/run-{NNN}/loss.csv` | yes |
+| Rented model's run | `results/rented/{model}/`: slice 1's `outputs.jsonl`, `run.json`, `metrics.json`, `report.md`, and `summary.md` | yes |
 | Scored copy | `results/training/run-{NNN}/step-{SSSS}/` with slice 1's `outputs.jsonl`, `run.json`, `metrics.json`, `report.md` | yes |
 | Copy table and choice | JSON, `results/training/selection.json` (the source of truth), and Markdown `selection.md` written from it | yes |
 | Test set | JSON Lines + meta, `data/test/test-v{N}.jsonl`, `.meta.json`; review sheets `data/test/review/batch-{NN}.csv` | yes |
@@ -223,6 +224,7 @@ Unchanged from slice 1: one line per command, given exactly, with what appears o
 | Date | Change | Reason | Author |
 |---|---|---|---|
 | 2026-12-27 | First version | Slice 2 requirements and test cases approved | owner/AI |
+| 2026-12-28 | Storage row for the rented model's run | ADR-029 | owner/AI |
 | 2026-12-28 | ADR-026: the frozen layers read the instructions once; ADR-023 wording to match | Owner decision D-S2-23; measured in P5-C02 | owner/AI |
 | 2026-12-28 | Layers 6, then 4, then 1 (owner D-S2-22); buffer cache cap; memory follows the learning part | P5-C01 spike, `notebook/2026-12-28-01.md` | owner/AI |
 | 2026-12-28 | Re-check fixes: checkpointing with the carried cache (N1), the child writes the adapter config and sets up LoRA itself (N5), the watchdog measure named (N4), stale ADR references (N6) | Design review 002 re-check | owner/AI |

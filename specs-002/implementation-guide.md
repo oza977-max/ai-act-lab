@@ -22,6 +22,7 @@
 |---|---|---|---|
 | P5-C01 Spike and tracer: our training step, memory guard, train, save, score | slice 1 | all | none |
 | P5-C02 Reuse the frozen layers' work | P5-C01 | P6-C09, P7-C03 | none |
+| P5-C03 Rented large-model baseline | slice 1 | P8-C09 | all of P6 and P7 |
 | P6-C01 Example checks and near-copy filter | P5-C01 | P6-C02, P6-C03, P8-C01 | none |
 | P6-C02 Spot-check flow | P6-C01 | P6-C04 | P6-C03 |
 | P6-C03 Mix, sector and freeze tooling | P6-C01 | P6-C04 | P6-C02 |
@@ -55,6 +56,7 @@ Track B (test):   P6-C01, P7-C02 ─> P8-C01 ── after freeze ─> P8-C02..C0
 |---|---|---|---|
 | `python -m lab.train memory-test` / `tracer` | `lab.examples.build_lines`, `lab.trainchild` (child process), `lab.prompt.render_chat`, run-record writer | P5-C01 | P5-C01 (TC-R2-TD-7-01, the spike's memory and token checks) |
 | `lab.trainchild` | `lab.prompt.render_chat`, our own step loop, `FrozenLayers` (inside the module) | P5-C01, P5-C02 | P5-C01 (the spike) |
+| `python -m lab.rented try` / `run` | `lab.bakeoff.load_exam`, `lab.evaluate` | P5-C03 | P5-C03 (TC-R2-ME-9-01) |
 | `python -m lab.bakeoff run --adapter --out --gold`, `python -m lab.evaluate --trial` | `lab.prompt.render_chat`, existing generator with adapter path, `lab.seal.is_sealed` (stub until P8-C01) | P5-C01 | P5-C01 (TC-R2-TR-5-04) |
 | `python -m lab.examples check` / `sample` / `spotcheck` / `sectors` / `freeze` | `lab.records`, `lab.similarity`, `lab.examples` | P6-C01, P6-C02, P6-C03 | P6-C04 (the first batch must be checkable) |
 | `python -m lab.train run` / `score` | `lab.examples.build_lines`, `lab.trainchild`, `lab.bakeoff` | P7-C01 | P6-C09 (the memory test on real lines); P7-C03 (the owner's run 1) |
@@ -109,6 +111,8 @@ Tests: TC-R2-TD-7-01, TC-R2-TD-7-02, TC-R2-TR-5-04, TC-R2-LG-4-01, TC-R2-LG-4-02
 *If memory fails even at 1 layer, stop and bring the owner the shorter-prompt option (ADR-023).*
 
 **P5-C02 Reuse the frozen layers' work (added 2026-12-28).** The frozen layers read the instructions once instead of at every step (cross-cutting ADR-026). Built test-first against the full-pass reference, then measured on the tracer. Tests: `tests/test_p5c02_reuse.py`.
+
+**P5-C03 Rented large-model baseline (added 2026-12-28).** `python -m lab.rented try` and `run` (ADR-029): the exam sent case by case to a hosted model, resumable, scored by `lab.evaluate`, with a summary against the rule. The owner types the key and starts the run. Tests: TC-R2-ME-9-01 to TC-R2-ME-9-04.
 
 ### Phase 6 — Training examples
 
@@ -220,6 +224,7 @@ A focused re-check of these specs against design review 002's themes. Then `/gvm
 | Date | Change | Reason | Author |
 |---|---|---|---|
 | 2026-12-27 | First version. Starts at P5 to avoid collision with slice 1's build phases P1 to P4 | Slice 2 specs | owner/AI |
+| 2026-12-28 | P5-C03 added (rented large-model baseline) | Owner decision D-S2-26 | owner/AI |
 | 2026-12-28 | P5-C02 added (reuse of frozen work); `train queue` in P7-C01; `testset judge` in P8-C01 | Owner decisions D-S2-23 to D-S2-25: finish sooner with the same evidence | owner/AI |
 | 2026-12-28 | Re-check fixes: gradient test and both memory figures in the spike (N1, N4); rehearsal mode (N2) | Design review 002 re-check | owner/AI |
 | 2026-12-28 | P5-C01 starts with a spike of our training step and memory guard. Tracer command and trial scoring added. Run-record tests moved to P7-C01. New P6-C09 memory test on the real lines gates run 1. Dependencies of P8-C01 and P8-C08 declared. P8-C08 adds a dress rehearsal. P8-C09 adds the final-test notebook entry. Wiring rows corrected (`lab.similarity`, `lab.seal`, `lab.trainchild`, `lab.prompt.render_chat`). Time estimate replaced by the spike's measurement and a 10-hour ceiling | Design review 002, themes T1, T6, T14 to T16 | owner/AI |
