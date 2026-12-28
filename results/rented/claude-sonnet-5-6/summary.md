@@ -35,6 +35,13 @@ A gap between the two rows is a warning, not a measure of the bias: the groups d
 - The app adds its own short text to each request: its instructions, and details of the account and computer. The small models saw the exam prompt only.
 - Anthropic hosts it and can change it. There is no fingerprint to record, only the name, the app's version and the date.
 
+## One edit to the saved answers
+
+Two words in the reason given for GC-056 are replaced with "[two words withheld]" in `outputs.jsonl`.
+This repository's confidentiality check blocks them wherever they appear; here they were harmless, in
+an answer about a made-up case. No other text was changed, and the reason is not marked, so no score
+changed. The edit was made after scoring, with the owner's agreement.
+
 ## Cost and time
 
 It ran on the owner's Claude subscription. The app puts the same tokens at $3.03 at list price, with its discount for repeated text.
