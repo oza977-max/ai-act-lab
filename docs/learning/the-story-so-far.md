@@ -219,10 +219,15 @@ A script also counted finance words in the exam: 66 of its 100 cases have one, s
 must come within 10 points of that.
 
 **A rented large model (28 December).** Why train a small model if you could rent a big one? You
-asked for that to be tested. Claude Sonnet 5.6 will sit the same exam, on your Claude subscription. Claude also
-wrote the exam, so the score on the 46 answers you decided will be shown apart.
-The pass mark was saved first: right on 90% of the cases it answers, and answering at least 75% of
-all 100. You also decided it will sit the final test, after your own model has.
+asked for that to be tested, with Claude Sonnet 5.6 on your Claude subscription. The pass mark was
+saved first: right on 90% of the cases it answers, and answering at least 75% of all 100.
+You guessed it would be right on 80%. It was right on **88 of the 90 it answered** (98%), so it
+passed. Your untrained small model got 0 of 100 on the same exam.
+
+Claude also wrote the exam, so be careful with that score. On the 46 answers you decided, Sonnet
+answered 36 and got 35 right. The lesson: on this exam, accuracy alone is no reason to train. Privacy
+could be: a small model runs on your laptop and nothing leaves it. Sonnet will also sit the
+final test, after your own model has.
 
 ## What comes next
 

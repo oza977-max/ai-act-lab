@@ -66,6 +66,27 @@ An access key is like a bank card for a service: whoever has it can use your acc
 brings a separate bill. A sign-in uses the plan you already pay for and leaves no key to lose. The
 tool also ignores any key set on the computer, and it saves no account details.
 
+## What happened
+
+The owner guessed 80% right when it answers. The run was made once, on 28 December 2026.
+
+| | Result | Pass mark |
+|---|---|---|
+| Cases answered | 90 of 100 | 75% |
+| Right when it answered | 88 of 90 (98%; 95% interval 92% to 99%) | 90% |
+
+**It passed both bars.** Its three misses were two cases sent the wrong way on "needs human review"
+(one each way) and one high-risk case called prohibited. Against the 46 answers the owner decided it
+answered 36 and got 35 right; against Claude's 54, it answered all and got 53 right. The gap is
+small, but both groups were drafted by Claude, so this split cannot rule the bias out.
+
+**What it means.** On this exam you could rent instead of train, if the data may leave your computer.
+So "large models can't do it" is not our reason to train. The question for the trained small model is
+now: how close can it get while everything stays on the laptop?
+
+**What it does not mean.** It is not proof that Sonnet can triage a bank's real systems. These are
+100 short, made-up cases, and the prompt contains the rulebook the answers were based on.
+
 ## What usually goes wrong
 
 - **Forgetting the baseline.** Months of training, then someone asks if a rented model does it already.
@@ -76,7 +97,7 @@ tool also ignores any key set on the computer, and it saves no account details.
 
 1. Why test a rented model before training your own?
 2. The rented model gives a nonsense answer to case 12. Do we ask it again?
-3. It scores 70%. Can we say large models can't do this task?
+3. It got 88 of 90 right. What does that say about our reason for training a small model?
 4. Why does a new conversation for every case not remove all the bias?
 
 ---

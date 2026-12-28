@@ -1,0 +1,108 @@
+{
+  "interval_method": "Wilson score interval, 95%",
+  "measures": {
+    "annex_iii_area_accuracy": {
+      "high": 0.9815233646723066,
+      "k": 28,
+      "low": 0.7867618227892791,
+      "n": 30,
+      "value": 0.9333333333333333
+    },
+    "answered_case_accuracy": {
+      "high": 0.9938846862051364,
+      "k": 88,
+      "low": 0.9225532261919241,
+      "n": 90,
+      "value": 0.9777777777777777
+    },
+    "art50_flag_accuracy": {
+      "high": 0.9999999999999998,
+      "k": 100,
+      "low": 0.963005192523998,
+      "n": 100,
+      "value": 1.0
+    },
+    "art50_flag_yes_accuracy": {
+      "high": 1.0,
+      "k": 26,
+      "low": 0.8712669561953783,
+      "n": 26,
+      "value": 1.0
+    },
+    "citation_overlap": {
+      "high": 0.958486094510377,
+      "k": 91,
+      "low": 0.848580306634685,
+      "n": 99,
+      "value": 0.9191919191919192
+    },
+    "citation_validity": {
+      "case_ids": [],
+      "high": 0.9999999999999998,
+      "k": 163,
+      "low": 0.9769745674939582,
+      "n": 163,
+      "value": 1.0
+    },
+    "dates_found": {
+      "case_ids": [],
+      "high": 0.03699480747600191,
+      "k": 0,
+      "low": 0.0,
+      "n": 100,
+      "value": 0.0
+    },
+    "format_failures": {
+      "case_ids": [],
+      "high": 0.03699480747600191,
+      "k": 0,
+      "low": 0.0,
+      "n": 100,
+      "value": 0.0
+    },
+    "missing_answers": {
+      "case_ids": [],
+      "high": 0.03699480747600191,
+      "k": 0,
+      "low": 0.0,
+      "n": 100,
+      "value": 0.0
+    },
+    "review_when_gold_not": {
+      "high": 0.06028554447679776,
+      "k": 1,
+      "low": 0.001964033535512348,
+      "n": 90,
+      "value": 0.011111111111111112
+    },
+    "review_when_gold_review": {
+      "high": 0.9821242504842789,
+      "k": 9,
+      "low": 0.5958436145024278,
+      "n": 10,
+      "value": 0.9
+    },
+    "share_answered": {
+      "high": 0.9447714583868638,
+      "k": 90,
+      "low": 0.8256326956323347,
+      "n": 100,
+      "value": 0.9
+    },
+    "tier_accuracy": {
+      "high": 0.9897456617765852,
+      "k": 97,
+      "low": 0.915479219195973,
+      "n": 100,
+      "value": 0.97
+    }
+  },
+  "run": {
+    "build_revision": "not given by the provider",
+    "gold_version": "v2",
+    "guideline_version": "v3",
+    "model": "claude-sonnet-5-6",
+    "prompt_version": "v3",
+    "run_date": "2026-12-28"
+  }
+}

@@ -26,9 +26,12 @@ the same calculation, checked in high precision; in training the results differ 
 [checker for the training examples](docs/learning/035-checking-examples-before-they-teach.md) is
 built too: it removes bad answers, dates and near-copies, with the copy limit fixed before the
 first example was written. To find out whether training is needed at all, a
-[rented large model](docs/learning/036-renting-before-training.md), Claude Sonnet 5.6, will sit the
-same exam: a small model against a large one. Its tool is built and its pass mark was fixed first.
-Claude also drafted this exam, so the score on the 46 answers the owner decided is shown apart. (The 22 failing
+[rented large model](docs/learning/036-renting-before-training.md), Claude Sonnet 5.6, sat the same
+exam: a small model against a large one, with the pass mark fixed first. It
+[met both bars](results/rented/claude-sonnet-5-6/summary.md): 88 right of the 90 cases it answered.
+So on this exam accuracy alone does not justify training. What a small model could still offer is
+running on your own computer, with no data leaving it. Claude also drafted this exam, so read the
+result with care: on the 46 answers the owner decided, Sonnet got 35 right of the 36 it answered. (The 22 failing
 tests below were written first for the spot-check tool, which is not finished.) The
 evaluation tool works and now marks answers strictly (a wrong field, a missing box
 or a second sentence makes an answer count as wrong, and any date in an answer is
@@ -269,6 +272,20 @@ three cases say nothing about accuracy, only time and memory):
 | Gemma 3 1B | 6.1 | 1.50 GB |
 | MiniCPM5-1B | 6.3 | 1.36 GB |
 | EuroLLM-1.7B | 18.5 | 2.08 GB |
+
+**Small against large, same exam** (100 gold cases, nobody trained; Sonnet run once on 2026-12-28;
+[full summary](results/rented/claude-sonnet-5-6/summary.md)):
+
+| | Qwen3.5-0.8B (small, on the laptop) | Claude Sonnet 5.6 (large, rented) |
+|---|---|---|
+| Tier correct | 0 of 100 | 97 of 100 (95% interval 92% to 99%) |
+| Valid records | 1 of 100 | 100 of 100 |
+| Cases answered (bar 75%) | 1 of 100 | 90 of 100 (83% to 94%) |
+| Right when it answered (bar 90%) | 0 of 1 | 88 of 90 (92% to 99%) |
+
+The conditions were not identical: Sonnet thinks before it answers and has more room to write. Claude
+drafted the exam and Sonnet is a Claude model, so the two may share a way of judging. The final test,
+where the owner judges every case before seeing Claude's draft, is the stronger check.
 
 **Bake-off, full exam** (100 gold cases, zero-shot, untrained, run by the owner on
 2026-12-27; [results](results/bakeoff/)):
