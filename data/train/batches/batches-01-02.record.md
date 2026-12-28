@@ -1,6 +1,8 @@
 # Batches 01 and 02: how they were written and checked
 
-**Status:** written by Claude, checked by a second Claude agent that did not see the answers,
+**Status: do not train on these yet.** A check by meaning found 74 examples that retell exam cases; see `exam-overlap-check.md`.
+
+**Written by:** Claude, checked by a second Claude agent that did not see the answers,
 and **not yet checked by a person**. Batch 1's ten-example sheet for the owner is ready at
 `data/train/spotcheck/batch-01.csv`, with no verdicts filled in. Batch 2 has no sample yet:
 it can be sampled only after batch 1 is accepted.
