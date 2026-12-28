@@ -71,9 +71,10 @@ is why the memory test uses the lines with the longest learning part.
 
 ### Seconds per step
 
-About 6 seconds a step for a training step; a step that also runs validation takes
-longer. Multiply by the steps to estimate a run: 900 steps at 6 seconds is about 1.5
-hours, plus validation.
+About 2.5 seconds for a training step on the practice lines (about 5.4 before the
+[speed-up](034-doing-the-same-work-once.md)); a step that also runs validation takes
+longer. Multiply by the steps to estimate a run: 900 steps at 2.5 seconds is about 38
+minutes, plus about 5 minutes of validation. Longer real examples would add to that.
 
 ## When to stop a run
 

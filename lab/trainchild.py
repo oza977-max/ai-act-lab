@@ -4,8 +4,9 @@
 
     python -m lab.trainchild --config <run-folder>/child-config.json
 
-Each step it reads the fixed exam instructions (the prefix) in inference mode, without
-learning, and keeps the model's cache; then it runs the case, the end of the prompt and
+Before the first step, the frozen lower layers read the fixed exam instructions (the
+prefix) once, and that work is kept (P5-C02). Each step the trained layers read them again,
+in inference mode and without learning, because the adapter has changed; then it runs the case, the end of the prompt and
 the answer with learning, continuing from that cache, and takes the loss on the answer
 tokens only, computing the output layer only there. The P5-C01 spike proved this gives
 the same gradients as a full pass that holds the instructions fixed (float32 relative
@@ -37,6 +38,8 @@ from lab.bakeoff import CONFIG_FILE, ROOT, _scrub
 from lab.prompt import fill, render_chat, runner_token_ids
 
 END_OF_TURN = "<|im_end|>"
+LAYER_NAMES = "language_model.model.layers."
+ABOVE_THE_LAYERS = ("language_model.model.norm.", "language_model.lm_head.")
 
 
 class LineError(Exception):
@@ -160,58 +163,151 @@ def head(model, hidden):
     return lm.lm_head(hidden)
 
 
-def prefix_cache(model, prefix: list[int]):
-    """Read the instructions in inference mode, without learning; keep the cache."""
+def first_trained_layer(model) -> int:
+    """The lowest layer holding a trainable weight, read from the model itself.
+
+    Everything below it is frozen, so its work can be reused. A trainable weight the
+    reuse does not know about (the word embeddings, say) is refused, never ignored.
+    """
+    from mlx.utils import tree_flatten
+
+    lowest = len(model.language_model.model.layers)
+    for name, _ in tree_flatten(model.trainable_parameters()):
+        if name.startswith(LAYER_NAMES):
+            lowest = min(lowest, int(name[len(LAYER_NAMES) :].split(".")[0]))
+        elif not name.startswith(ABOVE_THE_LAYERS):
+            raise ValueError(f"{name} is trainable and sits below the layers")
+    return lowest
+
+
+def run_layers(layers, hidden, cache):
+    """mlx-lm's own layer loop (Qwen3_5TextModel.__call__), over some of the layers."""
+    from mlx_lm.models.base import create_attention_mask, create_ssm_mask
+
+    for layer, c in zip(layers, cache, strict=True):
+        make_mask = create_ssm_mask if layer.is_linear else create_attention_mask
+        hidden = layer(hidden, mask=make_mask(hidden, c), cache=c)
+    return hidden
+
+
+def copy_cache(cache):
+    """Fresh cache objects with the same contents, cut off from learning.
+
+    A model writes into the cache it is given, so stored work is only ever lent as a copy.
+    """
     import mlx.core as mx
+    from mlx_lm.models.cache import ArraysCache, KVCache
 
-    cache = model.make_cache()
-    model.eval()
-    model.language_model.model(mx.array([prefix]), cache=cache)
+    copies = []
     for c in cache:
-        if getattr(c, "keys", None) is not None:
-            c.keys, c.values = mx.stop_gradient(c.keys), mx.stop_gradient(c.values)
-        elif hasattr(c, "cache"):
-            c.cache = [None if x is None else mx.stop_gradient(x) for x in c.cache]
-    mx.eval([c.state for c in cache])
-    return cache
+        if isinstance(c, KVCache):
+            new = KVCache()
+            keys, values = c.keys_and_values()
+            new.keys, new.values = mx.stop_gradient(keys), mx.stop_gradient(values)
+            new.offset = c.offset
+        elif isinstance(c, ArraysCache):
+            new = ArraysCache(len(c.cache))
+            new.cache = [None if x is None else mx.stop_gradient(x) for x in c.cache]
+        else:
+            raise TypeError(f"cannot copy a {type(c).__name__}")
+        copies.append(new)
+    return copies
 
 
-def answer_loss(model, line: Line, prefix_len: int, cache):
-    """Mean cross-entropy over the answer tokens, continuing from the prefix cache."""
+class FrozenLayers:
+    """The frozen lower layers' work on the instructions, done once and reused (P5-C02).
+
+    Nothing that depends on the adapter is stored here: the trained layers read the
+    instructions again whenever the adapter has changed (`instructions`).
+    """
+
+    def __init__(self, model, prefix: list[int]):
+        import mlx.core as mx
+
+        self.model = model
+        self.prefix_len = len(prefix)
+        self.reused = first_trained_layer(model)  # how many layers are frozen
+        text = model.language_model.model
+        self.lower, self.upper = text.layers[: self.reused], text.layers[self.reused :]
+        model.eval()
+        self._cache = model.make_cache()[: self.reused]
+        hidden = text.embed_tokens(mx.array([prefix]))
+        self._prefix_hidden = mx.stop_gradient(
+            run_layers(self.lower, hidden, self._cache)
+        )
+        mx.eval(self._prefix_hidden, [c.state for c in self._cache])
+
+    def instructions(self):
+        """The trained layers' cache after the instructions, with the adapter as it is now."""
+        import mlx.core as mx
+
+        self.model.eval()
+        cache = self.model.make_cache()[self.reused :]
+        run_layers(self.upper, self._prefix_hidden, cache)
+        cache = copy_cache(cache)
+        mx.eval([c.state for c in cache])
+        return cache
+
+    def case_and_answer(self, line: Line):
+        """The frozen layers' output for the rest of the line, continuing the instructions."""
+        import mlx.core as mx
+
+        self.model.eval()
+        inputs = mx.array([line.ids[self.prefix_len : -1]])
+        hidden = self.model.language_model.model.embed_tokens(inputs)
+        hidden = run_layers(self.lower, hidden, copy_cache(self._cache))
+        hidden = mx.stop_gradient(hidden)
+        mx.eval(hidden)
+        return hidden
+
+    def loss(self, line: Line, hidden, cache):
+        """The answer loss, from the first trained layer up."""
+        hidden = run_layers(self.upper, hidden, cache)
+        hidden = self.model.language_model.model.norm(hidden)
+        return loss_on_answer(self.model, line, self.prefix_len, hidden)
+
+
+def loss_on_answer(model, line: Line, prefix_len: int, hidden):
+    """Mean cross-entropy over the answer tokens; the output layer runs only there."""
     import mlx.core as mx
     from mlx import nn
 
-    inputs = mx.array([line.ids[prefix_len:-1]])
-    hidden = model.language_model.model(inputs, cache=cache)
-    first = (
-        line.answer_start - 1 - prefix_len
-    )  # the position predicting the first answer token
+    first = line.answer_start - 1 - prefix_len  # predicts the first answer token
     logits = head(model, hidden[:, first:, :]).astype(mx.float32)
     targets = mx.array([line.ids[line.answer_start :]])
     return nn.losses.cross_entropy(logits, targets).mean()
 
 
-def step_grads(model, line: Line, prefix: list[int]):
+def answer_loss(model, line: Line, prefix_len: int, cache):
+    """The answer loss through mlx-lm's whole model: the reference the tests compare with."""
+    import mlx.core as mx
+
+    inputs = mx.array([line.ids[prefix_len:-1]])
+    hidden = model.language_model.model(inputs, cache=cache)
+    return loss_on_answer(model, line, prefix_len, hidden)
+
+
+def step_grads(model, line: Line, frozen: FrozenLayers):
     """(loss, gradients) of the two-part step for one line."""
     from mlx import nn
 
-    cache = prefix_cache(model, prefix)
+    cache = frozen.instructions()
+    hidden = frozen.case_and_answer(line)
     model.train()
-
-    def loss_fn(m):
-        return answer_loss(m, line, len(prefix), cache)
-
-    return nn.value_and_grad(model, loss_fn)(model)
+    return nn.value_and_grad(model, lambda _: frozen.loss(line, hidden, cache))(model)
 
 
-def validation_loss(model, lines: list[Line], prefix: list[int]) -> float:
-    """Mean answer loss over every validation line (val_batches -1), the same two parts."""
+def validation_loss(model, lines: list[Line], frozen: FrozenLayers) -> float:
+    """Mean answer loss over every validation line (val_batches -1), the same two parts.
+
+    The adapter does not change during validation, so the instructions are read once.
+    """
     import mlx.core as mx
 
+    cache = frozen.instructions()
     total = 0.0
     for line in lines:
-        cache = prefix_cache(model, prefix)
-        loss = answer_loss(model, line, len(prefix), cache)
+        loss = frozen.loss(line, frozen.case_and_answer(line), copy_cache(cache))
         mx.eval(loss)
         total += float(loss)
     model.train()
@@ -287,6 +383,7 @@ def train(config: dict) -> None:
         + "\n",
         encoding="utf-8",
     )
+    frozen = FrozenLayers(model, prefix)
     every = train_lines + valid_lines
     emit(
         event="loaded",
@@ -296,6 +393,7 @@ def train(config: dict) -> None:
         longest_line_tokens=max(len(l.ids) for l in every),
         longest_learning_tokens=max(l.learning_tokens(len(prefix)) for l in every),
         trainable_parameters=trainable,
+        reused_layers=frozen.reused,
     )
     optimizer = optim.Adam(learning_rate=config["learning_rate"])
     order = step_order(train_lines, len(prefix), config["order"], config["seed"])
@@ -303,7 +401,7 @@ def train(config: dict) -> None:
         line = next(order)
         mx.reset_peak_memory()
         started = time.perf_counter()
-        loss, grads = step_grads(model, line, prefix)
+        loss, grads = step_grads(model, line, frozen)
         optimizer.update(model, grads)
         mx.eval(model.parameters(), optimizer.state, loss)
         del grads
@@ -316,7 +414,7 @@ def train(config: dict) -> None:
             valid_lines and config["val_every"] and step % config["val_every"] == 0
         )
         if validate_now:
-            report["val_loss"] = round(validation_loss(model, valid_lines, prefix), 5)
+            report["val_loss"] = round(validation_loss(model, valid_lines, frozen), 5)
         report["peak_memory_gb"] = round(mx.get_peak_memory() / 1e9, 3)
         report["seconds"] = round(time.perf_counter() - started, 2)
         emit(**report)

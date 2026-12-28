@@ -21,6 +21,7 @@
 | Chunk | Depends on | Enables | Parallel with |
 |---|---|---|---|
 | P5-C01 Spike and tracer: our training step, memory guard, train, save, score | slice 1 | all | none |
+| P5-C02 Reuse the frozen layers' work | P5-C01 | P6-C09, P7-C03 | none |
 | P6-C01 Example checks and near-copy filter | P5-C01 | P6-C02, P6-C03, P8-C01 | none |
 | P6-C02 Spot-check flow | P6-C01 | P6-C04 | P6-C03 |
 | P6-C03 Mix, sector and freeze tooling | P6-C01 | P6-C04 | P6-C02 |
@@ -53,7 +54,7 @@ Track B (test):   P6-C01, P7-C02 ─> P8-C01 ── after freeze ─> P8-C02..C0
 | Entry point | Consumed modules | Wiring chunk | Demanded by |
 |---|---|---|---|
 | `python -m lab.train memory-test` / `tracer` | `lab.examples.build_lines`, `lab.trainchild` (child process), `lab.prompt.render_chat`, run-record writer | P5-C01 | P5-C01 (TC-R2-TD-7-01, the spike's memory and token checks) |
-| `lab.trainchild` | `lab.prompt.render_chat`, mlx-lm training loop with our loss and callback | P5-C01 | P5-C01 (the spike) |
+| `lab.trainchild` | `lab.prompt.render_chat`, our own step loop, `FrozenLayers` (inside the module) | P5-C01, P5-C02 | P5-C01 (the spike) |
 | `python -m lab.bakeoff run --adapter --out --gold`, `python -m lab.evaluate --trial` | `lab.prompt.render_chat`, existing generator with adapter path, `lab.seal.is_sealed` (stub until P8-C01) | P5-C01 | P5-C01 (TC-R2-TR-5-04) |
 | `python -m lab.examples check` / `sample` / `spotcheck` / `sectors` / `freeze` | `lab.records`, `lab.similarity`, `lab.examples` | P6-C01, P6-C02, P6-C03 | P6-C04 (the first batch must be checkable) |
 | `python -m lab.train run` / `score` | `lab.examples.build_lines`, `lab.trainchild`, `lab.bakeoff` | P7-C01 | P6-C09 (the memory test on real lines); P7-C03 (the owner's run 1) |
@@ -107,6 +108,8 @@ Tests: TC-R2-TD-7-01, TC-R2-TD-7-02, TC-R2-TR-5-04, TC-R2-LG-4-01, TC-R2-LG-4-02
 
 *If memory fails even at 1 layer, stop and bring the owner the shorter-prompt option (ADR-023).*
 
+**P5-C02 Reuse the frozen layers' work (added 2026-12-28).** The frozen layers read the instructions once instead of at every step (cross-cutting ADR-026). Built test-first against the full-pass reference, then measured on the tracer. Tests: `tests/test_p5c02_reuse.py`.
+
 ### Phase 6 — Training examples
 
 **P6-C01 Example checks and near-copy filter (about 3 hours).** Commit `data/train/near-copy.toml` (threshold 0.5) and `data/train/sectors.toml` first. Then build:
@@ -137,13 +140,13 @@ P6-C08 ends with `examples freeze` and the leakage and sector reports.
 - the notebook-header check;
 - line rebuilding with hashes, the base-model check, and `loss.csv`.
 
-Also `train score` over each saved copy, with fingerprint checks.
+Also `train score` over each saved copy, with fingerprint checks, and `train queue` for runs 1 to 3 (ADR-027): it refuses unless all three predictions are committed, scores each run before the next, and stops at the first run that does not complete.
 
 Tests: TC-R2-TR-1-01 to TC-R2-TR-1-03, TC-R2-TR-3-01 to TC-R2-TR-3-06, TC-R2-TR-4-01 to TC-R2-TR-4-03, TC-R2-TR-5-01 to TC-R2-TR-5-03, TC-R2-TR-7-01 to TC-R2-TR-7-03, TC-R2-LG-1-01, TC-R2-LG-1-02, TC-R2-LG-2-01.
 
 **P7-C02 Selection rule (about 2 hours).** Commit `docs/training/selection-rule.md`, then build `lab.select` per ADR-019, with the stamp check and `selection.json`. This must be committed before P7-C03's first score. Tests: TC-R2-TR-6-01 to TC-R2-TR-6-06.
 
-**P7-C03 to P7-C05 Runs 1 to 3 (owner; machine time measured in P5-C01).** Learning rates 5e-5, 1e-4, 2e-4. For each run:
+**P7-C03 to P7-C05 Runs 1 to 3 (owner; machine time measured in P5-C01).** Learning rates 5e-5, 1e-4, 2e-4. The owner may start them one by one, or all three with `train queue` after writing all three predictions (ADR-027). For each run:
 1. the owner writes a prediction under the fixed notebook header;
 2. the owner runs the given command and watches it;
 3. Claude scores the three copies and writes the notebook entry.
@@ -158,6 +161,7 @@ Tests: TC-R2-TR-1-01 to TC-R2-TR-1-03, TC-R2-TR-3-01 to TC-R2-TR-3-06, TC-R2-TR-
 - `lab.seal`, inside the shared case loader;
 - the parameterised `gold` checks;
 - `testset check` (near-copies refused per batch), `build` and `leakage`;
+- `testset judge`, the one-case-at-a-time page (ADR-028);
 - `--final` with the use record (`started`, `finished`, `failed`), the one-untrained-and-one-adapter rule, and the re-score path.
 
 Tests: TC-R2-TR-8-01 to TC-R2-TR-8-04, TC-R2-TS-1-01 to TC-R2-TS-1-03, TC-R2-TS-2-01, TC-R2-TS-3-01, TC-R2-TS-3-02, TC-R2-TS-4-01, TC-R2-TS-4-03, TC-R2-TS-5-01 to TC-R2-TS-5-03, TC-R2-TS-6-02, plus the seal unit tests.
@@ -216,6 +220,7 @@ A focused re-check of these specs against design review 002's themes. Then `/gvm
 | Date | Change | Reason | Author |
 |---|---|---|---|
 | 2026-12-27 | First version. Starts at P5 to avoid collision with slice 1's build phases P1 to P4 | Slice 2 specs | owner/AI |
+| 2026-12-28 | P5-C02 added (reuse of frozen work); `train queue` in P7-C01; `testset judge` in P8-C01 | Owner decisions D-S2-23 to D-S2-25: finish sooner with the same evidence | owner/AI |
 | 2026-12-28 | Re-check fixes: gradient test and both memory figures in the spike (N1, N4); rehearsal mode (N2) | Design review 002 re-check | owner/AI |
 | 2026-12-28 | P5-C01 starts with a spike of our training step and memory guard. Tracer command and trial scoring added. Run-record tests moved to P7-C01. New P6-C09 memory test on the real lines gates run 1. Dependencies of P8-C01 and P8-C08 declared. P8-C08 adds a dress rehearsal. P8-C09 adds the final-test notebook entry. Wiring rows corrected (`lab.similarity`, `lab.seal`, `lab.trainchild`, `lab.prompt.render_chat`). Time estimate replaced by the spike's measurement and a 10-hour ceiling | Design review 002, themes T1, T6, T14 to T16 | owner/AI |
 

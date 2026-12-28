@@ -199,13 +199,25 @@ training above 6.5 GB. The first real practice run caught a blind spot in that g
 looked once a second and missed a short memory peak); it now looks four times a second
 and also listens to mlx's own figure. Practice scores are marked "trial, not evidence".
 
+**Your first two runs (28 December).** You predicted the memory test would come close to the
+limit, about 6 GB. It passed at 4.78 GB. Your 20-step practice run then trained, saved and
+scored a copy. The copy had learned the answer's *format* but gave the same answer to every
+case: format first, judgement later.
+
+**The same evidence, sooner (28 December).** You wanted to finish faster without weakening the
+proof, so the plan kept its 500 examples, 4 runs and 100 test cases, and three things changed.
+The layers that are not trained now read the exam instructions once instead of at every step:
+a practice step fell from about 5.4 to 2.5 seconds, and tests show it does the same calculation, give or take rounding.
+You will be able to start runs 1 to 3 with one command, after writing all three predictions.
+And you will judge the test cases on a simple page that hides Claude's answer until you have
+given yours.
+
 ## What comes next
 
-- **Your turn:** write your memory-test prediction, run the memory test (about 2
-  minutes), then the 20-step tracer (about 3 minutes). Entry
-  [033](033-reading-a-training-run.md) shows how to read what you see.
-- **Then:** the training examples, the four real runs and the final test. The
-  before-and-after score is the project's result.
+- **Next:** the tools that check training examples, then 500 examples in five batches. You
+  spot-check 10 in each batch.
+- **Then:** a memory test on the real examples, your three predictions, the four real runs and
+  the final test. The before-and-after score is the project's result.
 
 ## Where to go deeper
 

@@ -20,7 +20,9 @@ that trains, saves copies and scores a copy with the real exam, with a guard tha
 training above 6.5 GB. The owner then ran the memory test (6 layers fit: peak 4.78 GB) and a
 20-step practice run. Its copy learned the answer format but gave the same answer to
 every trial case, so its score is marked "trial, not evidence": a practice run proves the
-pipe works, not that the model learned. The
+pipe works, not that the model learned. The training step was then made
+[about twice as fast](docs/learning/034-doing-the-same-work-once.md) (2.5 seconds, from 5.4):
+the same calculation, checked in high precision; in training the results differ only by rounding. The
 evaluation tool works and now marks answers strictly (a wrong field, a missing box
 or a second sentence makes an answer count as wrong, and any date in an answer is
 flagged), a first model runs on the laptop, and the owner has run a first practice
@@ -78,12 +80,12 @@ Pick the path that fits you:
 
 | Measure | Now |
 |---|---|
-| Build chunks done | 22 of 48 (5 of 8 phases complete) |
-| Automated tests | 690 passing |
-| Independent review passes | 66 passes over 22 chunks; 141 serious findings caught and fixed before commit |
-| Learning entries | 34, plus 1 film |
-| Training runs logged | 3 |
-| Commits | 108 |
+| Build chunks done | 23 of 49 (5 of 8 phases complete) |
+| Automated tests | 698 passing |
+| Independent review passes | 69 passes over 23 chunks; 142 serious findings caught and fixed before commit |
+| Learning entries | 35, plus 1 film |
+| Training runs logged | 4 |
+| Commits | 110 |
 
 **Build log.** Each chunk is reviewed by an independent reviewer until a pass finds nothing serious; the numbers show the serious findings each pass found.
 
@@ -111,6 +113,7 @@ Pick the path that fits you:
 | P4-C04 | Comparison and choice | 7 → 4 → 0 → 3 → 1 → 0 | [handover](build/handovers/P4-C04.md) |
 | P4-C05 | End-to-end closure | 7 → 2 → 1 → 0 | [handover](build/handovers/P4-C05.md) |
 | P5-C01 | Spike and tracer: our training step, memory guard, train, save, score | 4 → 1 → 0 | [handover](build/handovers/P5-C01.md) |
+| P5-C02 | Reuse the frozen layers' work | 0 → 1 → 0 | [handover](build/handovers/P5-C02.md) |
 | P6-C01 | Example checks and near-copy filter | not started |  |
 | P6-C02 | Spot-check flow | not started |  |
 | P6-C03 | Mix, sector and freeze tooling | not started |  |
@@ -231,6 +234,7 @@ measurement):
 | Training memory | Batch size 4 ran out of memory; batch 1 with gradient checkpointing and 8 layers peaked at 6.4 GB |
 | Memory test 01 (owner-run): 10 steps, 6 layers, practice lines | passed: peak 4.78 GB against the 6.5 GB limit, about 5.4 s a step ([notebook](notebook/2026-12-28-02.md)) |
 | Practice run (owner-run): 20 steps | 2.1 minutes, peak 4.97 GB; its copy gave readable records on 5 of 5 trial cases but the same answer to all 5, so its 3 of 5 "correct" is luck, not evidence |
+| Same 20 steps after the speed-up (run by Claude) | 0.97 minutes, about 2.5 s a step, peak 4.78 GB; losses within 0.02 of the owner's run ([notebook](notebook/2026-12-28-03.md)) |
 | Training time | 12 minutes for 300 steps; trainable share 0.24%; adapter 7.2 MB |
 | Validation loss | 1.003 at the start, 0.149 at the end, still falling |
 | Held-out label accuracy | 5 of 20 untrained (it said "high-risk" every time); 16 of 20 after training |
@@ -429,6 +433,10 @@ Kept here on purpose: these are the most useful lessons.
   have taken about 12.5 hours. Caught on paper, before any example was written. The fix is a
   training step that reads the exam instructions without learning from them, proved by a
   small experiment before anything depends on it.
+- **Nearly the same is not the same.** A faster training step gave a learning signal 3 to 4%
+  away from the old one. That could have been rounding or a mistake. Comparing again
+  with more precise numbers, the gap fell to about 3 parts in a million: rounding. Tests
+  now hold the gap under 1 part in 1,000, on short lines.
 - **A crashed run could still have been scored.** The evaluation now refuses any run
   that did not finish, and any run made on a different exam file.
 - **Ten cases say little.** The 10-case practice exam scores 7 of 10, with a 95%

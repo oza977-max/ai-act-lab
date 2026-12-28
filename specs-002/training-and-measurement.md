@@ -137,7 +137,7 @@ A sealed file is refused unless `--final` is given.
 
 **Decision.**
 - `lab.select.choose(table) -> Choice` takes the rows defined by the cross-cutting selection contract (each field's source in `metrics.json` and `run.json` is named there).
-- Eligible copies answer at least 75 of 100. The highest answered-case accuracy wins; ties go to the smaller step, then the smaller run number.
+- Eligible copies answer at least 75 of 100. The highest answered-case accuracy wins; ties go to the smaller step, then the earlier run. A repeat takes the place of the run it repeats (101 is ordered as 001), and a selection test covers it.
 - If no copy is eligible, the highest tier accuracy wins with the same ties, and `fallback` is true. A null answered-case accuracy sorts last.
 - The result does not depend on row order.
 
@@ -180,6 +180,32 @@ A sealed file is refused unless `--final` is given.
 
   Counted runs are derived from the scored folders. A run that never reached a scored copy is not counted, and may be repeated once.
 - **Running.** It rebuilds the lines under `work/` and records their hashes (cross-cutting ADR-024). It runs `lab/trainchild.py` under `caffeinate`, writes `loss.csv` from the child's JSON lines (`step, train_loss, val_loss, peak_memory_gb, seconds`), and applies the memory guard. It builds a step folder and records its fingerprint at each save, and writes `run.json` throughout. The loaded base model is checked against the pinned revision, and a mismatch is refused.
+
+## ADR-027: Runs 1 to 3 as one queue (owner's decision)
+
+**Context.** Owner decision D-S2-24. Runs 1 to 3 differ only in learning rate, which was fixed in advance, so nothing learned from one may change the next.
+
+**Decision.** `python -m lab.train queue` runs 001 (5e-5), 002 (1e-4) and 003 (2e-4) in turn: train, then score its three saved copies, then start the next. The rates are fixed in the code, not typed. It calls the same code as `train run` and `train score`, so every ADR-021 refusal and the memory guard still apply.
+- Before starting anything, it checks all three runs: each notebook entry is committed and carries the owner's own prediction, and `docs/training/selection-rule.md` and `lab/select.py` are committed and unchanged, by the same check `train score` uses (ADR-019). One failure refuses the whole queue.
+- It stops at the first training or scoring that does not complete (memory, crash or the owner stopping it) and says which runs did not start. It never retries or changes a setting by itself.
+- Started again, it skips a run that finished training and is fully scored, scores one that finished training but is not fully scored, and starts those not yet begun. A run that ended with no saved copy is repeated once with `train run --repeat-of`, under its own number plus 100 (101 repeats 001), so 004 always means run 4. The queue then counts the repeat in its place.
+- If a run stopped early but had saved a copy, the queue scores nothing and refuses to continue until the owner decides. Scoring any copy makes the run count for good (R2-TR-3); leaving it unscored keeps the one repeat open. Once the run is scored (it counts and is skipped) or repeated under its number plus 100, the queue carries on.
+- Run 4 is never queued: its one change is chosen after reading runs 1 to 3.
+
+**Consequences.** The owner writes three predictions and starts the runs with one command (R2-LG-1, R2-LG-2). All three predictions come before any result, so none can be shaped by an earlier run.
+
+## ADR-028: The judging page (owner's decision)
+
+**Context.** Owner decision D-S2-25. For the gold set, the owner judged in a spreadsheet that showed Claude's draft answer beside the case. That is slow, and seeing an answer first can pull the judge towards it.
+
+**Decision.** `python -m lab.testset judge --batch N` opens a local page showing one case at a time, with the guideline rules and answer buttons.
+- Claude's draft answer is not sent to the page until the owner's first answer is saved. The page then shows both, and the owner keeps or changes their answer. The first answer is written once: the server refuses to change it, even after a reload.
+- The review sheet stays the record. The page writes `data/test/review/batch-NN.csv`, with the first answer and the final answer in separate columns. `testset check` reads the final answer. A judged case records `decided_by: owner`.
+- It shows the cases the owner must judge (R2-TS-2: boundary, Article 6(3), needs-human-review, or flagged as uncertain). Test drafts gain a required `uncertain` field, true or false, and the reused hard-case check counts a true value as hard. The page does not say why a case is there. The owner may ask for the clear cases too with `--all`; otherwise Claude's draft stands and is recorded as `decided_by: claude`.
+- Answers are saved case by case, so the owner can stop and resume.
+- The server listens on this Mac only (`127.0.0.1`) and loads nothing from the internet.
+
+**Consequences.** Agreement between the owner's first answers and Claude's drafts is a blind measure, reported as such. The gold set was not judged this way, and the final report says so.
 
 ## ADR-022: The final report and its verdicts
 
@@ -271,6 +297,7 @@ Interfaces are contracts; no bodies.
 | Date | Change | Reason | Author |
 |---|---|---|---|
 | 2026-12-27 | First version | Slice 2 requirements and test cases approved | owner/AI |
+| 2026-12-28 | ADR-027 (runs 1 to 3 as one queue) and ADR-028 (judging page, draft hidden until the owner answers) | Owner decisions D-S2-24 and D-S2-25 | owner/AI |
 | 2026-12-28 | Re-check fixes: a killed final scoring counts as failed, with one retry (N3); the re-score command named (N3); rehearsal mode with its own paths (N2) | Design review 002 re-check | owner/AI |
 | 2026-12-28 | Seal by content in the shared loader; use record written only by the runner, before and after; one untrained and one adapter scoring per test set; re-score re-evaluates saved outputs; leakage refused per batch; training set locked once test drafting starts; selection guarded by stamped hashes and `selection.json`; runner options `--gold`, `--trial`; adapter fingerprint in compare keys; run counting derived and loopholes closed; `--change` for run 4; memory tests on fixture and frozen lines; tracer command; answer-level invalid-citation share; unrounded `paired.json`; per-case results from evaluate; review records need an article; top-up and spot-check corrections; sector ids listed; new ADR-025 for the end-to-end check; leaf modules `similarity` and `seal`; `status` dropped; ASR reference fixed | Design review 002, themes T3, T4, T6, T8, T9, T11 to T15, T17, T19 | owner/AI |
 

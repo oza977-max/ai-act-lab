@@ -225,6 +225,16 @@ be verified when reached.
   Chosen over going straight to 4 (more margin, less capacity) and over searching for more
   savings to keep 8 (uncertain, would delay the build). The memory test on the real lines
   confirms 6 or drops to 4 before run 1.
+- 2026-12-28 (D-S2-23): **finish sooner with the same evidence.** The owner kept the full plan (500
+  examples, 4 runs, 100 test cases) over a smaller one, and approved three changes. First, the
+  layers that are not trained read the fixed exam instructions once, not at every step. A practice
+  step fell from about 5.4 to about 2.5 seconds, doing the same
+  calculation (results differ only by rounding).
+- 2026-12-28 (D-S2-24): **runs 1 to 3 can start with one command.** The owner writes all three
+  predictions first. Each run is trained and scored before the next, and the queue stops at the
+  first run that fails. Run 4 is still chosen after reading the first three.
+- 2026-12-28 (D-S2-25): **the owner judges test cases on a page, one at a time.** Claude's suggested
+  answer stays hidden until the owner has answered, so it cannot sway the first judgement.
 
 ## Sources
 

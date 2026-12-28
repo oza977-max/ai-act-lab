@@ -16,6 +16,7 @@ from test_p1c02_smoke_acceptance import model_cached
 
 from lab.prompt import fill
 from lab.trainchild import (
+    FrozenLayers,
     Line,
     add_lora,
     answer_loss,
@@ -94,7 +95,7 @@ def test_two_part_step_gradients_equal_the_full_pass_in_float32():
             module.lora_b = mx.random.normal(module.lora_b.shape) * 0.01
     model.set_dtype(mx.float32)
 
-    _, ours = step_grads(model, line, prefix)
+    _, ours = step_grads(model, line, FrozenLayers(model, prefix))
     _, reference = full_pass_grads(model, line, len(prefix))
     a, b = flat(ours), flat(reference)
     mx.eval(a, b)
@@ -191,7 +192,7 @@ def test_the_loss_is_cross_entropy_on_the_answer_tokens_only():
     by_hand = total / (len(ids) - start)
 
     assert abs(float(answer_loss(model, line, 0, None)) - by_hand) < 1e-4
-    loss, _ = step_grads(model, line, prefix)
+    loss, _ = step_grads(model, line, FrozenLayers(model, prefix))
     assert abs(float(loss) - by_hand) < 1e-3, "the two-part step reports the same loss"
 
 

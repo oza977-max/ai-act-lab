@@ -179,7 +179,7 @@ What keeps slice 2 a learning step as well as a build step. The owner is fine-tu
 
 **R2-LG-1 (Must) [impact-deliverable: D-16]:** **[MUST]** The owner shall start every training run, the memory test and the final test scoring themselves. For each, Claude shall give the exact command, what should appear on screen and how long it should take. Claude runs the checks and writes the examples and test drafts.
 *Check:* Each notebook entry for a run or the final test records that the owner ran the given command.
-> Owner decision D-S2-13, 2026-12-27, chosen over the owner running only the first run and over Claude running them all.
+> Owner decision D-S2-13, 2026-12-27, chosen over the owner running only the first run and over Claude running them all. Runs 1 to 3 may be started with one command, once all three predictions are committed (D-S2-24).
 
 **R2-LG-2 (Must) [impact-deliverable: D-17]:** **[MUST]** Before each training run, the owner shall record the prediction for the notebook entry, in their own words or by choosing from options Claude offers with its reasoning.
 *Check:* Each run's notebook entry has a prediction attributed to the owner, committed before the result.
@@ -291,6 +291,7 @@ Covered inside the areas: fits in memory and is measured on this Mac (R2-TR-1, R
 | Date | Change | Reason | Author |
 |---|---|---|---|
 | 2026-12-27 | Drafted and approved area by area: training examples, training runs, held-out test set, measuring the result, owner-run steps | Slice 2 planning (owner decisions D-S2-1 to D-S2-16) | owner/AI |
+| 2026-12-28 | R2-LG-1 note: the owner may start runs 1 to 3 with one command | Owner decision D-S2-24 | owner/AI |
 | 2026-12-27 | R2-ME-2: the gain is EV-7's paired tier-accuracy difference, with a met/not-met verdict only. R2-TR-8: the test set may be drafted, judged and near-copy checked during runs, but not scored or used to choose. R2-TR-3: a run with no scored copy does not count. R2-TD-10: a second failed check goes to the owner. R2-TD-2: the seven groups named. R2-TD-8: compares with the gold set; the test set is compared in R2-TS-3 | Requirements health report H2-1 to H2-6, fixes approved by the owner | owner/AI |
 
 ---

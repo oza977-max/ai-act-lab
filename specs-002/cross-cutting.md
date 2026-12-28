@@ -74,9 +74,9 @@
 **Context.** Design review 002, T1 and T2. Three facts, checked in the installed mlx-lm source: in training mode the recurrent layers fall back to a token-by-token loop that keeps a 16×128×128 state per token for back-propagation; gradient checkpointing does not cover the output layer, whose logits for 5,000 tokens over a 248,320-word vocabulary are about 2.5 GB; and the printed progress lines carry no peak memory. The practice run already peaked at 6.4 GB on lines of at most 427 tokens, and ran at about 100 tokens a second, so a 900-step run of 5,000-token lines would take about 12.5 hours.
 **Options.** (1) A training step of our own that reads the fixed exam instructions without learning from them; (2) train with short instructions and measure with the long ones, which breaks R2-TD-7; (3) shorten the exam prompt for both, about tenfold.
 **Decision (owner, 2026-12-28, D-S2-21): option 1.**
-- `lab.train` runs a child module of our own, `lab/trainchild.py`. It loads the local pinned snapshot after slice 1's weight checks (offline, no remote code), freezes the base model, applies the LoRA layers itself (mlx-lm's own setup, `lora.train_model`, is not used), writes `adapter_config.json` to the run folder before the first step, and calls mlx-lm's training loop with our loss function and our callback (N5).
+- `lab.train` runs a child module of our own, `lab/trainchild.py`. It loads the local pinned snapshot after slice 1's weight checks (offline, no remote code), freezes the base model, applies the LoRA layers itself (mlx-lm's own setup, `lora.train_model`, is not used), writes `adapter_config.json` to the run folder before the first step, and runs our own step loop (forward note FN-003; mlx-lm's compiled loop cannot carry a fresh cache each step).
 - Every training line starts with the same fixed prefix: the rendered exam instructions up to the case slot. Their token ids are checked equal to the runner's (ADR-024).
-- Each step, the child first runs that prefix through the model, adapter in place, without gradients and in inference mode (the fast kernel), keeping the recurrent states and attention cache. The prefix is run again every step because the adapter changes.
+- Each step, the child first runs that prefix through the model, adapter in place, without gradients and in inference mode (the fast kernel), keeping the recurrent states and attention cache. The trained layers read the prefix again every step because the adapter changes; the frozen layers below them read it once (ADR-026).
 - It then runs the rest of the line (case, end of prompt, answer) with gradients, continuing from that cache. It computes the output layer only at answer positions, and takes the loss on the answer tokens.
 - Validation uses the same two-part step.
 - **Gradient checkpointing and the carried cache (N1).** Checkpointing recomputes a layer during the backward pass; a layer that writes into the carried cache would be recomputed from the wrong state, giving silently wrong gradients. So the second part runs without checkpointing by default (it is only about 300 to 700 tokens). Checkpointing is used only if each layer works on its own copy of the cache, and only after the gradient test below passes with it on.
@@ -113,6 +113,23 @@
 **Consequences.**
 - A test loads a written line through the same loading code the child uses, and compares its token ids with those the runner passes to generation, position by position. It also checks the three boundaries: prefix, case end and answer start.
 - Training lines are derived files under `work/`, never committed. `train run` rebuilds them itself from the hash-checked frozen set and the exam prompt, and records their sha256 values in the run record. It never trains on a `work/` file it did not just build (T10).
+
+## ADR-026: The frozen layers' work is done once (owner's decision)
+
+**Context.** Owner decision D-S2-23. With 6 layers trained, the 18 layers below them never change, so their work on the 4,542 instruction tokens is the same at every step. Reading the instructions took 3.3 of the 5.6 seconds of a step.
+
+**Decision.** Before the first step, the training child runs the frozen layers over the instructions once and keeps their output and their cache. Each step:
+- the trained layers read the instructions again from that stored output, because the adapter has changed;
+- the frozen layers read the case and answer, continuing from a copy of their stored cache, in inference mode;
+- the trained layers read the case and answer with learning, as before.
+- In validation the adapter does not change, so the trained layers read the instructions once per pass.
+
+**Safeguards.**
+- The split is read from the model's own trainable weights, not from a setting. A trainable weight below the layers is refused.
+- Stored work is only ever lent as a copy, because the model writes into the cache it is given.
+- In 32-bit numbers, gradients equal the full pass for different lines in turn, after the adapter changes, and with 6, 4 or 1 trained layers; validation equals the full pass (`tests/test_p5c02_reuse.py`). With the full instructions and 1 trained layer, the gap was 3 parts in a million (`notebook/2026-12-28-03.md`).
+
+**Consequences.** Measured on the fixture lines, on the 20-step tracer: about 2.5 seconds a step, down from about 5.4; peak memory 4.78 GB against 4.97 GB, too close to call a saving. A validation pass over 50 lines took 15.9 seconds. In 16-bit numbers the two versions round differently, so losses differ in the second or third decimal place and saved copies are not bit-identical to those of the earlier step. All counted runs use this one version.
 
 ## File formats (additions)
 
@@ -206,6 +223,7 @@ Unchanged from slice 1: one line per command, given exactly, with what appears o
 | Date | Change | Reason | Author |
 |---|---|---|---|
 | 2026-12-27 | First version | Slice 2 requirements and test cases approved | owner/AI |
+| 2026-12-28 | ADR-026: the frozen layers read the instructions once; ADR-023 wording to match | Owner decision D-S2-23; measured in P5-C02 | owner/AI |
 | 2026-12-28 | Layers 6, then 4, then 1 (owner D-S2-22); buffer cache cap; memory follows the learning part | P5-C01 spike, `notebook/2026-12-28-01.md` | owner/AI |
 | 2026-12-28 | Re-check fixes: checkpointing with the carried cache (N1), the child writes the adapter config and sets up LoRA itself (N5), the watchdog measure named (N4), stale ADR references (N6) | Design review 002 re-check | owner/AI |
 | 2026-12-28 | ADR-023 (our own training step, memory guard, revised fallback; owner D-S2-21) supersedes ADR-012; ADR-024 (line format and token contract) supersedes ADR-011; ADR-010 validation and fixed length ceiling; ADR-013 step folders and fingerprint; new formats and contracts (memory tests, selection, notebook header, use record, fingerprints); leaf modules; guard additions | Design review 002, themes T1, T2, T5 to T10, T15, T17, T18 | owner/AI |
