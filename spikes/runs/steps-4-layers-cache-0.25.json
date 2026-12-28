@@ -1,0 +1,75 @@
+{
+  "date": "2026-12-28",
+  "limit_gb": 6.5,
+  "layers": 4,
+  "cache_limit_gb": "0.25",
+  "phases": [
+    {
+      "phase": "steps",
+      "exit_code": 0,
+      "stopped": null,
+      "watchdog_peak_footprint_gb": 4.272,
+      "events": [
+        {
+          "event": "start",
+          "line_tokens": 4727,
+          "prefix_tokens": 4365,
+          "layers": 4,
+          "trainable_parameters": 901888
+        },
+        {
+          "step": 1,
+          "train_loss": 0.8443,
+          "seconds": 5.35,
+          "prefix_seconds": 3.04,
+          "after_prefix": {
+            "active_gb": 0.504,
+            "cache_gb": 0.261,
+            "peak_gb": 2.338
+          },
+          "learning_part_peak_gb": 3.863,
+          "cache_gb": 0.25
+        },
+        {
+          "step": 2,
+          "train_loss": 0.2836,
+          "seconds": 5.18,
+          "prefix_seconds": 2.99,
+          "after_prefix": {
+            "active_gb": 0.511,
+            "cache_gb": 0.261,
+            "peak_gb": 2.345
+          },
+          "learning_part_peak_gb": 3.865,
+          "cache_gb": 0.251
+        },
+        {
+          "step": 3,
+          "train_loss": 0.0851,
+          "seconds": 5.12,
+          "prefix_seconds": 3.0,
+          "after_prefix": {
+            "active_gb": 1.518,
+            "cache_gb": 0.261,
+            "peak_gb": 2.345
+          },
+          "learning_part_peak_gb": 3.865,
+          "cache_gb": 0.25
+        },
+        {
+          "check": "steps",
+          "losses": [
+            0.8442822098731995,
+            0.28362956643104553,
+            0.08510708063840866
+          ],
+          "loss_falls": true,
+          "passed": true
+        }
+      ],
+      "stderr_tail": "",
+      "passed": true
+    }
+  ],
+  "verdict": "pass"
+}

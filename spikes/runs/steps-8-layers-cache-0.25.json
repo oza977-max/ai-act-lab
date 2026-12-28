@@ -1,0 +1,26 @@
+{
+  "date": "2026-12-28",
+  "limit_gb": 6.5,
+  "layers": 8,
+  "cache_limit_gb": "0.25",
+  "phases": [
+    {
+      "phase": "steps",
+      "exit_code": -9,
+      "stopped": "stopped-memory: physical footprint 6.56 GB > 6.5 GB",
+      "watchdog_peak_footprint_gb": 6.555,
+      "events": [
+        {
+          "event": "start",
+          "line_tokens": 4727,
+          "prefix_tokens": 4365,
+          "layers": 8,
+          "trainable_parameters": 1803776
+        }
+      ],
+      "stderr_tail": "",
+      "passed": false
+    }
+  ],
+  "verdict": "fail"
+}

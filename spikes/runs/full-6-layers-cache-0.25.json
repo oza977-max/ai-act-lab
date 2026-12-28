@@ -1,0 +1,211 @@
+{
+  "date": "2026-12-28",
+  "limit_gb": 6.5,
+  "layers": 6,
+  "cache_limit_gb": "0.25",
+  "phases": [
+    {
+      "phase": "contract",
+      "exit_code": 0,
+      "stopped": null,
+      "watchdog_peak_footprint_gb": 0.931,
+      "events": [
+        {
+          "check": "token-contract",
+          "line_tokens": 4727,
+          "prefix_tokens": 4365,
+          "case_and_prompt_end_tokens": 258,
+          "answer_tokens": 104,
+          "runner_tokens": 4623,
+          "first_tokens_equal_runner": true,
+          "around_prefix_end": "<<<CASE\nThe fictional Har",
+          "last_runner_tokens": "\n<|im_start|>assistant\n<think>\n\n</think>\n\n",
+          "passed": true
+        }
+      ],
+      "stderr_tail": "",
+      "passed": true
+    },
+    {
+      "phase": "gradient",
+      "exit_code": 0,
+      "stopped": null,
+      "watchdog_peak_footprint_gb": 2.171,
+      "events": [
+        {
+          "check": "gradient-test",
+          "line_tokens": 63,
+          "prefix_tokens": 19,
+          "trainable_parameters": 901888,
+          "float32": {
+            "loss_two_part": 4.824799537658691,
+            "loss_two_part_prefix_in_training_mode": 4.8247971534729,
+            "loss_full_reference": 4.824797630310059,
+            "loss_full_naive": 4.824797630310059,
+            "two_part_vs_reference": {
+              "cosine": 1.0,
+              "relative_error": 3.998708052677102e-06,
+              "worst_tensor_relative_max_error": 2e-05,
+              "worst_tensor": "language_model.model.layers.22.linear_attn.in_proj_a.lora_b",
+              "tensors": 62
+            },
+            "two_part_prefix_training_mode_vs_reference": {
+              "cosine": 1.0,
+              "relative_error": 4.128891760046827e-06,
+              "worst_tensor_relative_max_error": 1.3e-05,
+              "worst_tensor": "language_model.model.layers.20.linear_attn.in_proj_a.lora_a",
+              "tensors": 62
+            },
+            "two_part_vs_naive_full_pass": {
+              "cosine": 0.9921135902404785,
+              "relative_error": 0.12535764276981354,
+              "worst_tensor_relative_max_error": 0.6796,
+              "worst_tensor": "language_model.model.layers.21.linear_attn.in_proj_b.lora_b",
+              "tensors": 62
+            }
+          },
+          "bfloat16_for_information": {
+            "loss_two_part": 4.8036651611328125,
+            "loss_two_part_prefix_in_training_mode": 4.803966522216797,
+            "loss_full_reference": 4.817593574523926,
+            "loss_full_naive": 4.817593574523926,
+            "two_part_vs_reference": {
+              "cosine": 0.9989306330680847,
+              "relative_error": 0.04633377864956856,
+              "worst_tensor_relative_max_error": 0.137878,
+              "worst_tensor": "language_model.model.layers.22.linear_attn.in_proj_a.lora_a",
+              "tensors": 62
+            },
+            "two_part_prefix_training_mode_vs_reference": {
+              "cosine": 0.998828113079071,
+              "relative_error": 0.048525985330343246,
+              "worst_tensor_relative_max_error": 0.226985,
+              "worst_tensor": "language_model.model.layers.20.linear_attn.in_proj_a.lora_a",
+              "tensors": 62
+            },
+            "two_part_vs_naive_full_pass": {
+              "cosine": 0.9913363456726074,
+              "relative_error": 0.13135205209255219,
+              "worst_tensor_relative_max_error": 0.66202,
+              "worst_tensor": "language_model.model.layers.21.linear_attn.in_proj_b.lora_b",
+              "tensors": 62
+            }
+          },
+          "rule": "float32: cosine > 0.9999 and relative error < 0.001, both prefix modes",
+          "passed": true
+        }
+      ],
+      "stderr_tail": "",
+      "passed": true
+    },
+    {
+      "phase": "steps",
+      "exit_code": 0,
+      "stopped": null,
+      "watchdog_peak_footprint_gb": 5.563,
+      "events": [
+        {
+          "event": "start",
+          "line_tokens": 4727,
+          "prefix_tokens": 4365,
+          "layers": 6,
+          "trainable_parameters": 1336320
+        },
+        {
+          "step": 1,
+          "train_loss": 0.8443,
+          "seconds": 5.59,
+          "prefix_seconds": 3.06,
+          "after_prefix": {
+            "active_gb": 0.667,
+            "cache_gb": 0.261,
+            "peak_gb": 2.339
+          },
+          "learning_part_peak_gb": 4.744,
+          "cache_gb": 0.25
+        },
+        {
+          "step": 2,
+          "train_loss": 0.351,
+          "seconds": 5.44,
+          "prefix_seconds": 3.04,
+          "after_prefix": {
+            "active_gb": 0.946,
+            "cache_gb": 0.261,
+            "peak_gb": 2.35
+          },
+          "learning_part_peak_gb": 4.794,
+          "cache_gb": 0.25
+        },
+        {
+          "step": 3,
+          "train_loss": 0.0997,
+          "seconds": 5.5,
+          "prefix_seconds": 3.04,
+          "after_prefix": {
+            "active_gb": 1.523,
+            "cache_gb": 0.297,
+            "peak_gb": 2.35
+          },
+          "learning_part_peak_gb": 4.794,
+          "cache_gb": 0.25
+        },
+        {
+          "step": 4,
+          "train_loss": 0.0185,
+          "seconds": 5.48,
+          "prefix_seconds": 3.05,
+          "after_prefix": {
+            "active_gb": 0.516,
+            "cache_gb": 0.261,
+            "peak_gb": 2.35
+          },
+          "learning_part_peak_gb": 4.792,
+          "cache_gb": 0.25
+        },
+        {
+          "step": 5,
+          "train_loss": 0.013,
+          "seconds": 5.52,
+          "prefix_seconds": 3.05,
+          "after_prefix": {
+            "active_gb": 1.523,
+            "cache_gb": 0.261,
+            "peak_gb": 2.35
+          },
+          "learning_part_peak_gb": 4.794,
+          "cache_gb": 0.25
+        },
+        {
+          "step": 6,
+          "train_loss": 0.0806,
+          "seconds": 5.53,
+          "prefix_seconds": 3.04,
+          "after_prefix": {
+            "active_gb": 0.516,
+            "cache_gb": 0.262,
+            "peak_gb": 2.35
+          },
+          "learning_part_peak_gb": 4.794,
+          "cache_gb": 0.25
+        },
+        {
+          "check": "steps",
+          "losses": [
+            0.8442822098731995,
+            0.3510230779647827,
+            0.09974227100610733,
+            0.01847805455327034,
+            0.012954942882061005,
+            0.0805775448679924
+          ],
+          "loss_falls": true,
+          "passed": true
+        }
+      ],
+      "stderr_tail": "",
+      "passed": true
+    }
+  ],
+  "verdict": "pass"
+}

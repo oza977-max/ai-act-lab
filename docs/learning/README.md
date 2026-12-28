@@ -44,3 +44,4 @@ recap of the whole project that is updated at every milestone.
 | [029](029-slice-2-test-cases.md) | Slice 2 test cases: how we will know each promise is kept | 2026-12-27 |
 | [030](030-slice-2-build-plan.md) | The slice 2 build plan: how training and measuring will be built | 2026-12-27 |
 | [031](031-slice-2-design-review.md) | The slice 2 design review: the plan that would not have fitted | 2026-12-28 |
+| [032](032-the-training-step-spike.md) | The spike: proving the training step before building on it | 2026-12-28 |
