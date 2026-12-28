@@ -1,0 +1,68 @@
+# Sector keywords (specs-002 ADR-015). Whole words, any letter case. A text belongs to every
+# sector whose keywords it contains; the same list is run on the exam and on the examples.
+# Written from the sector names in R2-TD-3, without looking at any exam case, and committed
+# before the exam's finance share was first measured.
+
+# Banking, credit, insurance, payments and investment (R2-TD-3).
+finance = [
+  "bank", "banks", "banking", "banker", "bankers",
+  "credit", "creditworthiness", "creditworthy", "lender", "lenders", "lending",
+  "loan", "loans", "mortgage", "mortgages", "overdraft", "overdrafts", "borrower", "borrowers",
+  "insurance", "insurer", "insurers", "insured", "underwriting", "underwriter", "underwriters",
+  "reinsurance", "policyholder", "policyholders", "actuary", "actuaries", "actuarial",
+  "payment", "payments", "anti-money laundering", "money laundering",
+  "investment", "investments", "investor", "investors", "brokerage", "stockbroker",
+  "asset manager", "asset managers", "wealth manager", "wealth managers", "pension fund", "pension funds",
+  "financial", "finance", "fintech",
+]
+health = [
+  "hospital", "hospitals", "clinic", "clinics", "clinical", "clinician", "clinicians",
+  "doctor", "doctors", "nurse", "nurses", "patient", "patients", "medical", "medicine", "medicines",
+  "diagnosis", "diagnostic", "radiology", "radiologist", "radiologists", "surgery", "surgeon", "surgeons",
+  "pharmacy", "pharmacies", "pharmacist", "pharmacists", "health", "healthcare", "dental", "dentist", "dentists",
+]
+# The common word for a company that hires is left out: the repository's confidentiality guard blocks it.
+employment = [
+  "recruitment", "recruiter", "recruiters", "recruiting", "hiring", "job applicant", "job applicants",
+  "job advert", "job adverts", "vacancy", "vacancies", "cv", "cvs", "employee", "employees",
+  "workforce", "human resources", "hr", "payroll", "promotion decisions",
+  "performance review", "performance reviews", "shift", "shifts", "trade union",
+]
+education = [
+  "school", "schools", "pupil", "pupils", "student", "students", "teacher", "teachers",
+  "university", "universities", "college", "colleges", "exam", "exams", "admissions", "homework",
+  "lecturer", "lecturers", "classroom", "classrooms", "vocational training", "apprentice", "apprentices",
+]
+public-services = [
+  "benefit claim", "benefit claims", "welfare", "social assistance", "social security", "housing benefit",
+  "municipality", "municipal", "city council", "town council", "local authority", "local authorities",
+  "public authority", "public authorities", "government agency", "ministry", "emergency call", "emergency calls",
+  "ambulance", "ambulances", "fire brigade", "social housing", "tax authority", "tax office",
+]
+law-enforcement-justice = [
+  "police", "policing", "detective", "detectives", "prosecutor", "prosecutors", "court", "courts",
+  "judge", "judges", "judicial", "judiciary", "criminal", "crime", "crimes", "offender", "offenders",
+  "prison", "prisons", "probation", "forensic", "law enforcement", "arbitration", "mediator", "mediators",
+]
+migration-border = [
+  "border", "borders", "visa", "visas", "asylum", "migration", "migrant", "migrants", "immigration",
+  "residence permit", "residence permits", "refugee", "refugees", "passport control",
+]
+retail-consumer = [
+  "shop", "shops", "shopper", "shoppers", "retailer", "retailers", "retail", "supermarket", "supermarkets",
+  "online store", "consumer", "consumers", "restaurant", "restaurants", "hotel", "hotels", "loyalty",
+  "fashion", "grocery", "groceries", "toy", "toys",
+]
+transport-infrastructure = [
+  "rail", "railway", "railways", "train", "trains", "bus", "buses", "airport", "airports", "airline", "airlines",
+  "traffic", "road", "roads", "vehicle", "vehicles", "lorry", "lorries", "port", "ports", "ship", "ships",
+  "logistics", "electricity", "power grid", "power station", "water supply", "drinking water", "gas network",
+  "heating network", "data centre", "data centres", "lift", "lifts",
+]
+media-online = [
+  "newspaper", "newspapers", "newsroom", "journalist", "journalists", "broadcaster", "broadcasters",
+  "publisher", "publishers", "social media", "social network", "streaming", "podcast", "podcasts",
+  "video game", "video games", "deepfake", "deepfakes", "film", "films", "advertising", "influencer", "influencers",
+]
+# No keywords: an example is given this sector only by hand, and it never counts towards the eight.
+other = []

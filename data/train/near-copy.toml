@@ -1,0 +1,5 @@
+# The near-copy check for training examples and test cases (specs-002 ADR-014).
+# Fixed before the first example was written (R2-TD-8). Changing it later needs a recorded reason.
+# A pair whose score is above the threshold is a near-copy, and the later one is removed.
+method = "word-trigram-jaccard"
+threshold = 0.5
