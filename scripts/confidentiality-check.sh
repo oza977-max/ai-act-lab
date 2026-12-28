@@ -4,7 +4,11 @@
 # Blocks a commit when staged changes contain:
 #   - local paths, email addresses, or employer-style wording;
 #   - any term in the owner's private list .private/deny-terms.txt (git-ignored, one term per line);
-#   - spreadsheet files (.xlsx, .numbers), or a staged file name that matches the above.
+#   - spreadsheet files (.xlsx, .numbers), or a staged file name that matches the above;
+#   - saved adapters and derived training lines: anything under adapters/ or work/, any
+#     *.safetensors, *.npz or adapter_config.json (specs-002 cross-cutting, commit guard);
+#   - an absolute local path in a committed JSON or JSON Lines file.
+# It warns, and does not block, when the private list is missing or empty.
 # Lines that state the confidentiality rule are allowed only in CLAUDE.md, README.md, docs/ and specs/.
 set -u
 pattern='/Users/|@[a-z0-9-]+\.(com|org|eu|net)|employer|committee|our firm|our bank|internal team|internal figure'
@@ -25,6 +29,9 @@ if [ -s "$deny" ]; then
 fi
 
 files=$(git -c core.quotepath=off diff --cached --name-only --diff-filter=ACMR)
+[ -n "$terms" ] || echo "confidentiality check: WARNING the private list $deny is missing or empty; private names are not being checked"
+bad_paths=$(printf '%s\n' "$files" | grep -E '(^|/)(adapters|work)/|\.(safetensors|npz)$|(^|/)adapter_config\.json$' || true)
+[ -n "$bad_paths" ] && report "adapters and work files are never committed" "$bad_paths"
 bad_types=$(printf '%s\n' "$files" | grep -i -E '\.(xlsx|xls|numbers)$' || true)
 [ -n "$bad_types" ] && report "spreadsheet files must be CSV" "$bad_types"
 bad_names=$(printf '%s\n' "$files" | grep -i -E "$pattern" || true)
@@ -45,6 +52,11 @@ while IFS= read -r f; do
     CLAUDE.md|README.md|docs/*|specs/*) hits=$(printf '%s\n' "$hits" | grep -v -i -E "$rule_text" || true) ;;
   esac
   [ -n "$hits" ] && report "$f" "$hits"
+  case "$f" in
+    *.json|*.jsonl)
+      local_paths=$(printf '%s\n' "$added" | grep -E '"(/home/|/private/|/var/folders/|/tmp/|/Volumes/|[A-Za-z]:\\\\)' || true)
+      [ -n "$local_paths" ] && report "$f: an absolute local path in a JSON file" "$local_paths" ;;
+  esac
   if [ -n "$terms" ]; then
     priv=$(printf '%s\n' "$added" | grep -i -F -f "$terms" || true)
     [ -n "$priv" ] && report "$f: a term from the private list" "(line withheld; the term is on your private list)"

@@ -76,6 +76,11 @@ REGISTRY = textwrap.dedent(
 @pytest.fixture
 def exam_files(tmp_path):
     """A three-case gold set with its meta file, a prompt and a registry."""
+    return make_exam_files(tmp_path)
+
+
+def make_exam_files(tmp_path):
+    """The files behind the exam_files fixture (shared with the P5-C01 runner tests)."""
     gold = tmp_path / "gold-v2.jsonl"
     rows = [
         {

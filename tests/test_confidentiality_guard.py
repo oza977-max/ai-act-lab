@@ -90,3 +90,63 @@ def test_private_name_in_file_name_is_blocked_without_echo(tmp_path):
     result = run_guard(repo)
     assert result.returncode == 1
     assert "Zebrafoo" not in result.stdout
+
+
+# ---------- P5-C01 additions (cross-cutting "Commit guard", design review 002 T18) ----------
+
+import pytest
+
+
+@pytest.mark.parametrize(
+    "path",
+    [
+        "adapters/run-001/step-0010/notes.txt",
+        "work/tracer/train.jsonl",
+        "results/training/run-001/weights.safetensors",
+        "lines.npz",
+        "results/training/run-001/adapter_config.json",
+    ],
+)
+def test_adapter_and_work_files_are_blocked(tmp_path, path):
+    repo = make_repo(tmp_path)
+    target = repo / path
+    target.parent.mkdir(parents=True, exist_ok=True)
+    target.write_text("x\n")
+    git(repo, "add", "-f", path)
+    result = run_guard(repo)
+    assert result.returncode == 1, result.stdout
+    assert "BLOCKED" in result.stdout and path in result.stdout
+
+
+@pytest.mark.parametrize(
+    "value", ["/home/someone/run", "/private/tmp/run", "/var/folders/ab/run"]
+)
+def test_absolute_local_path_in_json_is_blocked(tmp_path, value):
+    repo = make_repo(tmp_path)
+    (repo / "run.json").write_text(f'{{"out": "{value}"}}\n')
+    git(repo, "add", "run.json")
+    result = run_guard(repo)
+    assert result.returncode == 1
+    assert "absolute local path" in result.stdout
+
+
+def test_relative_path_in_json_passes(tmp_path):
+    repo = make_repo(tmp_path)
+    (repo / "run.json").write_text('{"out": "results/training/run-001"}\n')
+    git(repo, "add", "run.json")
+    assert run_guard(repo).returncode == 0
+
+
+@pytest.mark.parametrize("content", [None, "\n  \n"])
+def test_missing_or_empty_private_list_warns(tmp_path, content):
+    repo = make_repo(tmp_path)
+    deny = repo / ".private" / "deny-terms.txt"
+    if content is None:
+        deny.unlink()
+    else:
+        deny.write_text(content)
+    (repo / "case.md").write_text("A fictional company.\n")
+    git(repo, "add", "case.md")
+    result = run_guard(repo)
+    assert result.returncode == 0
+    assert "WARNING" in result.stdout and "private list" in result.stdout

@@ -20,6 +20,7 @@ from collections import defaultdict
 from dataclasses import dataclass, field
 from pathlib import Path
 
+from lab import seal
 from lab.articles import article_number, is_valid
 from lab.records import (
     REVIEW_TIER,
@@ -192,6 +193,12 @@ def load_gold(path: Path) -> dict[str, Record]:
         gold[case_id] = record
     if not gold:
         raise EvaluationError(f"{path}: the gold set has no cases")
+    rows = _index_by_id(_read_jsonl(path), path)
+    if seal.is_sealed((i, str(r.get("description", ""))) for i, r in rows.items()):
+        raise EvaluationError(
+            f"{path}: sealed (it holds test-set cases); a sealed file is scored only with "
+            "--final, which arrives in P8-C01"
+        )
     return gold
 
 
@@ -216,10 +223,23 @@ def load_run(path: Path) -> dict:
     return {**run, **{k: run.get(k) or "(not recorded)" for k in RUN_FIELDS}}
 
 
-def check_scorable(run: dict, gold_path: Path) -> None:
-    """Only finished runs on this exact gold set are scored (bake-off run.json fields)."""
+def check_scorable(run: dict, gold_path: Path, trial: bool = False) -> None:
+    """Only finished runs on this exact gold set are scored (bake-off run.json fields).
+
+    A trial (a `--limit` run, status partial) is scored only with trial=True, and a
+    trial flag on a complete run is refused (specs-002 ADR-020, trial mode).
+    """
     status = run.get("status")
-    if status is not None and status != "complete":
+    if trial and status != "partial":
+        raise EvaluationError(
+            f"the run's status is {status}, not a trial; score it without --trial"
+        )
+    if status == "partial" and not trial:
+        raise EvaluationError(
+            "the run is a trial of some cases (status partial); score it with --trial, "
+            "which marks the report as not evidence"
+        )
+    if status is not None and status not in ("complete", "partial"):
         raise EvaluationError(
             f"the run's status is {status}; only complete runs are scored"
         )
@@ -390,14 +410,49 @@ def _header(run: dict) -> str:
     return (
         f"Model build: {value('build_revision')} | Prompt: {value('prompt_version')} | "
         f"Guideline: {value('guideline_version')} | Gold set: {value('gold_version')} | "
-        f"Run date: {value('run_date')}"
+        f"Run date: {value('run_date')}\n\n{_conditions(run)}"
     )
 
 
-def render_report(m: Measures, run: dict) -> str:
+def _conditions(run: dict) -> str:
+    """The exam conditions a copy was scored under (TC-R2-TR-5-04)."""
+    settings = run.get("settings") or {}
+    template = settings.get("template") or {}
+    prompt = Path(run.get("prompt_file") or "").stem or run.get("prompt_version")
+    sha = run.get("prompt_sha256")
+    temperature = settings.get("temperature", 0.0 if settings.get("greedy") else None)
+    thinking = template.get("enable_thinking", settings.get("thinking"))
+    if "adapter_sha256" not in run:
+        adapter = "(not recorded)"
+    else:
+        adapter = (
+            run["adapter_sha256"][:12] if run["adapter_sha256"] else "none (untrained)"
+        )
+
+    def shown(value, text):
+        return text if value is not None else "(not recorded)"
+
+    return (
+        f"Exam conditions: prompt {prompt or '(not recorded)'}"
+        f"{f' ({sha[:12]})' if sha else ''} | gold {run.get('gold_version') or '(not recorded)'} | "
+        f"temperature {shown(temperature, f'{temperature:g}' if temperature is not None else '')} | "
+        f"maximum {settings.get('max_tokens', '(not recorded)')} tokens | "
+        f"thinking {shown(thinking, 'on' if thinking else 'off')} | adapter {adapter}"
+    )
+
+
+TRIAL_NOTE = (
+    "**TRIAL — not evidence.** A partial run of the first {n} cases, scored to check the "
+    "tools work end to end. Its numbers are never reported as results."
+)
+
+
+def render_report(m: Measures, run: dict, trial: bool = False) -> str:
+    title = "Trial report" if trial else "Evaluation report"
     lines = [
-        f"# Evaluation report: {run.get('model') or '(not recorded)'}",
+        f"# {title}: {run.get('model') or '(not recorded)'}",
         "",
+        *([TRIAL_NOTE.format(n=run.get("cases_answered")), ""] if trial else []),
         _header(run),
         "",
         "## Summary",
@@ -430,7 +485,7 @@ def render_report(m: Measures, run: dict) -> str:
     return "\n".join(lines) + "\n"
 
 
-def metrics_json(m: Measures, run: dict) -> dict:
+def metrics_json(m: Measures, run: dict, trial: bool = False) -> dict:
     """Every measure with its interval, for the comparison step (P4)."""
     measures = {}
     for key, _label, numerator, denominator, ids in MEASURES:
@@ -448,6 +503,7 @@ def metrics_json(m: Measures, run: dict) -> dict:
         "run": {k: run.get(k) or "(not recorded)" for k in RUN_FIELDS},
         "interval_method": WILSON_METHOD,
         "measures": measures,
+        **({"trial": True} if trial else {}),
     }
 
 
@@ -530,12 +586,25 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument(
         "--paired", type=Path, help="a second run folder to compare with, case by case"
     )
+    parser.add_argument(
+        "--trial",
+        action="store_true",
+        help="score a --limit trial run on its cases only, marked as not evidence",
+    )
     args = parser.parse_args(argv)
     try:
+        if args.trial and args.paired:
+            raise EvaluationError("a trial is not compared case by case; drop --paired")
         gold = load_gold(args.gold)
         run = load_run(args.run / "run.json")
-        check_scorable(run, args.gold)
+        check_scorable(run, args.gold, trial=args.trial)
         outputs = load_outputs(args.run / "outputs.jsonl")
+        if args.trial:
+            gold = {case_id: gold[case_id] for case_id in gold if case_id in outputs}
+            if len(gold) != len(outputs):
+                raise EvaluationError(
+                    "the trial answered cases that are not in the gold set"
+                )
         measures = evaluate(gold, outputs)
         paired_text = paired_path = None
         if args.paired:
@@ -548,10 +617,13 @@ def main(argv: list[str] | None = None) -> int:
             )
             paired_path = args.run / f"paired-vs-{args.paired.resolve().name}.md"
         (args.run / "report.md").write_text(
-            render_report(measures, run), encoding="utf-8"
+            render_report(measures, run, trial=args.trial), encoding="utf-8"
         )
         (args.run / "metrics.json").write_text(
-            json.dumps(metrics_json(measures, run), indent=2, sort_keys=True) + "\n",
+            json.dumps(
+                metrics_json(measures, run, trial=args.trial), indent=2, sort_keys=True
+            )
+            + "\n",
             encoding="utf-8",
         )
         if paired_path:

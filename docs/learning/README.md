@@ -45,3 +45,4 @@ recap of the whole project that is updated at every milestone.
 | [030](030-slice-2-build-plan.md) | The slice 2 build plan: how training and measuring will be built | 2026-12-27 |
 | [031](031-slice-2-design-review.md) | The slice 2 design review: the plan that would not have fitted | 2026-12-28 |
 | [032](032-the-training-step-spike.md) | The spike: proving the training step before building on it | 2026-12-28 |
+| [033](033-reading-a-training-run.md) | Reading a training run: loss lines, the memory figures, when to stop (P5-C01) | 2026-12-28 |

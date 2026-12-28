@@ -28,7 +28,8 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Protocol
 
-from lab.prompt import _stamp, description_problems, fill
+from lab import seal
+from lab.prompt import _stamp, description_problems, fill, render_chat
 from lab.records import parse_answer
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -36,12 +37,17 @@ REGISTRY_PATH = ROOT / "data" / "models.toml"
 # Builds this project converts itself (ADR-008 still applies): outside the repository.
 LOCAL_BUILD_DIR = Path.home() / ".cache" / "ai-act-lab" / "models"
 RESULTS_DIR = ROOT / "results" / "bakeoff"
+# Slice 1 evidence folders a tuned copy is never scored into (P5-C01).
+EVIDENCE_DIRS = (RESULTS_DIR, ROOT / "results" / "bakeoff-repeat")
 # The bake-off exam is pinned: every candidate gets this prompt and this gold set (BO-2).
 BAKEOFF_PROMPT = ROOT / "prompts" / "zero-shot-v3.txt"
 BAKEOFF_PROMPT_SHA256 = (
     "68a5cc66408b69a5e1e1f1bf3cb6ea958e349174981b4cd7ce5d6f58f3c0a3cf"
 )
 BAKEOFF_GOLD = ROOT / "data" / "gold" / "gold-v2.jsonl"
+WORK_DIR = ROOT / "work"  # derived files and trials, git-ignored (specs-002 ADR-024)
+ADAPTER_FILE = "adapters.safetensors"  # a saved copy's step folder (specs-002 ADR-013)
+CONFIG_FILE = "adapter_config.json"
 RUN_FILES = ("outputs.jsonl", "run.json", "excluded.md", "loaded.json")
 # Files an earlier run or its evaluation left; --replace deletes them all.
 STALE_PATTERNS = (
@@ -299,12 +305,7 @@ class MlxGenerator:
         return path
 
     def render(self, prompt: str) -> str:
-        return self.tokenizer.apply_chat_template(
-            [{"role": "user", "content": prompt}],
-            add_generation_prompt=True,
-            tokenize=False,
-            **self.template,
-        )
+        return render_chat(self.tokenizer, prompt, self.template)
 
     def generate(self, prompt: str) -> str:
         from mlx_lm import generate
@@ -506,6 +507,9 @@ def load_exam(
         raise BakeoffError(
             f"{gold_path.name}: hash differs from {meta_path.name}; the gold set was changed"
         )
+    for key in ("sha256", "guideline_version", "gold_version"):
+        if not meta.get(key):
+            raise BakeoffError(f"{meta_path.name}: the meta file needs {key}")
     stamp = _stamp(prompt_text)
     if stamp != meta.get("guideline_version"):
         raise BakeoffError(
@@ -536,6 +540,11 @@ def load_exam(
             )
         seen.add(case_id)
         cases.append((case_id, description))
+    if seal.is_sealed(cases):
+        raise BakeoffError(
+            f"{gold_path.name} is sealed (it holds test-set cases); a sealed file is scored "
+            "only with --final, which arrives in P8-C01"
+        )
     fill(prompt_text, cases[0][1])  # the prompt has exactly one case placeholder
     return Exam(
         prompt_text=prompt_text,
@@ -544,7 +553,7 @@ def load_exam(
         prompt_sha256=prompt_sha,
         guideline_version=stamp,
         gold_file=_shown(gold_path),
-        gold_version=meta.get("gold_version") or "(not recorded)",
+        gold_version=meta["gold_version"],
         gold_sha256=gold_sha,
         cases=cases,
     )
@@ -600,7 +609,8 @@ def answer_cases(
 def _child_run(args: argparse.Namespace) -> int:
     entry = load_registry(Path(args.registry)).get_entry(args.model)
     exam = load_exam(Path(args.prompt), Path(args.gold))
-    code, result = answer_cases(MlxGenerator(entry), exam, Path(args.out), args.limit)
+    generator = MlxGenerator(entry, adapter_path=args.adapter)
+    code, result = answer_cases(generator, exam, Path(args.out), args.limit)
     print(json.dumps(result))
     return code
 
@@ -685,6 +695,25 @@ def _inside(path: Path, folder: Path) -> bool:
     return False
 
 
+def adapter_sha256(folder: Path) -> str:
+    """A saved copy's fingerprint: sha256 of the weights bytes, then the config bytes."""
+    digest = hashlib.sha256((Path(folder) / ADAPTER_FILE).read_bytes())
+    digest.update((Path(folder) / CONFIG_FILE).read_bytes())
+    return digest.hexdigest()
+
+
+def _check_adapter(folder: Path) -> Path:
+    folder = Path(folder).resolve()
+    if not folder.is_dir():
+        raise BakeoffError(f"--adapter {_shown(folder)}: not a folder")
+    for name in (ADAPTER_FILE, CONFIG_FILE):
+        if not (folder / name).is_file():
+            raise BakeoffError(
+                f"--adapter {_shown(folder)}: a step folder needs {name} (specs-002 ADR-013)"
+            )
+    return folder
+
+
 def _stale_files(out: Path) -> list[Path]:
     return sorted({p for pattern in STALE_PATTERNS for p in out.glob(pattern)})
 
@@ -699,6 +728,7 @@ def run(
     gold_path: Path = BAKEOFF_GOLD,
     child: Callable[[list[str]], ChildOutcome] | None = None,
     echo: Callable[[str], None] = print,
+    adapter: Path | None = None,
 ) -> int:
     """Give one candidate the bake-off exam in a child process; record the result."""
     entry = load_registry(registry_path).get_entry(slug)
@@ -706,6 +736,13 @@ def run(
     total = len(exam.cases)
     if limit is not None and not 1 <= limit <= total:
         raise BakeoffError(f"--limit must be between 1 and {total}")
+    if out is None and (
+        adapter is not None or Path(gold_path).resolve() != BAKEOFF_GOLD.resolve()
+    ):
+        raise BakeoffError(
+            "scoring a saved copy or another case file needs its own folder: add --out "
+            "<folder>, so it can never replace the bake-off run in results/bakeoff"
+        )
     if limit is not None and out is None:
         raise BakeoffError(
             "a trial with --limit needs its own folder: add --out <folder>, so it can "
@@ -716,6 +753,22 @@ def run(
         raise BakeoffError(
             "a trial with --limit must be written outside results/bakeoff"
         )
+    if limit is not None and _inside(out, ROOT) and not _inside(out, WORK_DIR):
+        raise BakeoffError(
+            "a trial with --limit inside the repository must be written under work/, "
+            "which is never committed"
+        )
+    if any(_inside(out, folder) for folder in EVIDENCE_DIRS) and (
+        adapter is not None or Path(gold_path).resolve() != BAKEOFF_GOLD.resolve()
+    ):
+        raise BakeoffError(
+            "a saved copy or another case file is never scored into results/bakeoff or "
+            "results/bakeoff-repeat, which hold the bake-off evidence; choose another "
+            "--out folder"
+        )
+    if adapter is not None:
+        adapter = _check_adapter(adapter)
+    fingerprint = adapter_sha256(adapter) if adapter is not None else None
     planned = limit or total
     existing = _stale_files(out) if out.is_dir() else []
     if existing and replace:
@@ -747,6 +800,8 @@ def run(
         "build_revision": entry.revision,
         "local_build": entry.local_build,
         "weights_sha256": entry.weights,
+        "adapter": _shown(adapter) if adapter is not None else None,
+        "adapter_sha256": fingerprint,
         "prompt_file": exam.prompt_file,
         "prompt_version": exam.prompt_version,
         "prompt_sha256": exam.prompt_sha256,
@@ -782,6 +837,8 @@ def run(
     ]  # fmt: skip
     if limit is not None:
         command += ["--limit", str(limit)]
+    if adapter is not None:
+        command += ["--adapter", str(adapter)]
     echo(
         f"Running {slug} on {planned} cases (prompt {exam.prompt_version}, gold {exam.gold_version})."
     )
@@ -816,6 +873,12 @@ def run(
         peak = loaded.get("peak_memory_gb") if loaded else None
     if not outcome.ok:
         return _exclude(out, record, outcome.reason, peak, answered, echo)
+    if adapter is not None and (
+        not all((adapter / n).is_file() for n in (ADAPTER_FILE, CONFIG_FILE))
+        or adapter_sha256(adapter) != fingerprint
+    ):
+        reason = "the adapter copy changed during scoring, so its answers are not tied to one copy"
+        return _exclude(out, record, reason, peak, answered, echo)
     if [row.get("id") for row in rows] != [
         case_id for case_id, _ in exam.cases[:planned]
     ]:
@@ -851,7 +914,8 @@ def _read_json(path: Path) -> dict | None:
 # What must match for two runs to count as a repeat of the same conditions (BO-7).
 REPEAT_KEYS = (
     "model", "build_revision", "local_build", "prompt_sha256", "gold_sha256",
-    "weights_sha256", "settings", "mlx_lm_version", "cases_planned", "status",
+    "weights_sha256", "adapter_sha256", "settings", "mlx_lm_version", "cases_planned",
+    "status",
 )  # fmt: skip
 
 
@@ -927,10 +991,17 @@ def main(argv: list[str] | None = None) -> int:
     run_parser.add_argument(
         "--replace", action="store_true", help="delete an earlier run first"
     )
+    run_parser.add_argument(
+        "--adapter", type=Path, help="a saved copy's step folder (default: untrained)"
+    )
+    run_parser.add_argument(
+        "--gold", type=Path, default=BAKEOFF_GOLD, help="case file (default gold-v2)"
+    )
     child = sub.add_parser("_child-run")
     for flag in ("--model", "--out", "--registry", "--prompt", "--gold"):
         child.add_argument(flag, required=True)
     child.add_argument("--limit", type=int)
+    child.add_argument("--adapter")
     pair = sub.add_parser("compare-runs", help="are two runs' labels identical? (BO-7)")
     pair.add_argument("first", type=Path)
     pair.add_argument("second", type=Path)
@@ -942,7 +1013,10 @@ def main(argv: list[str] | None = None) -> int:
             return _child_run(args)
         if args.command == "run":
             _stop_on_hangup_or_term()
-            return run(args.model, out=args.out, limit=args.limit, replace=args.replace)
+            return run(
+                args.model, out=args.out, limit=args.limit, replace=args.replace,
+                gold_path=args.gold, adapter=args.adapter,
+            )  # fmt: skip
         if args.command == "compare-runs":
             same, total, differing, full = compare_runs(args.first, args.second)
             print(f"{same} of {total} identical labels")

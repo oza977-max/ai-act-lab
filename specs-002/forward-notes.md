@@ -18,6 +18,58 @@ learning tokens.
 - P6-C09: the memory test uses the 10 lines with the longest learning part, not the longest
   whole lines.
 
+**Status:** P5-C01 part consumed by P5-C01 (2026-12-28): `lab.trainchild` caps the cache at
+0.25 GB from its config, `lab.train` defaults to 6 layers, and the gradient test is
+`tests/test_p5c01_gradient.py` (float32). The memory test already orders lines by learning part
+(`order: longest-learning-first`). P6-C01 and P6-C09 parts still open.
+
+## FN-002 (raised by P5-C01, 2026-12-28)
+
+**Decision:** the memory guard watches two figures and stops the child if either is above
+6.5 GB: the physical footprint, read every 0.25 s, and mlx's own per-step peak. The first real
+tracer showed mlx's peak (3.95 GB) above the footprint read once a second (3.49 GB), so a
+once-a-second footprint alone can miss a short spike.
+
+**Binds:** P6-C09 (the frozen memory test reports and passes on both figures) and P7-C01
+(`train run` uses `lab.train.run_child` unchanged; `run.json`'s `peak_memory_gb` stays the
+footprint peak, and the mlx peak per step stays in `loss.csv`).
+
+**Status:** open.
+
+## FN-003 (raised by P5-C01, 2026-12-28)
+
+**Decision:** `lab.trainchild` runs its own step loop instead of mlx-lm's `train()`, because
+that loop compiles its step with `mx.compile`, which cannot carry a fresh cache object each
+step. LoRA setup, the optimiser (Adam) and the save format follow mlx-lm; saves are flat
+`NNNNNNN_adapters.safetensors` files beside one `adapter_config.json`, as mlx-lm writes them.
+
+**Binds:** P7-C01 (runs use the same loop; record the deviation in the run record's
+`settings` as `"loop": "lab.trainchild"`), and the final report's method section (P8-C08).
+
+**Status:** open.
+
+## FN-004 (raised by P5-C01, 2026-12-28)
+
+**Decision:** `lab.seal` is minimal: a case file is sealed if it holds a `T-` id, or if a
+description's sha256 after Unicode NFC and whitespace collapsing is listed in a
+`data/test/*.hashes.txt`. Both case loaders (`bakeoff.load_exam`, `evaluate.load_gold`) refuse
+a sealed file.
+
+**Binds:** P8-C01. It owns the normalisation and must change the writer of `*.hashes.txt` and
+`seal.description_sha256` together; it adds `--final`, `use_entries` and `append_use`.
+
+**Status:** open.
+
+## FN-005 (raised by P5-C01, 2026-12-28)
+
+**Decision:** a `--limit` trial written inside the repository must be under `work/` (never
+committed); a trial in a scratch folder outside the repository, as slice 1's end-to-end check
+uses, stays allowed. `evaluate --trial` scores only a partial run and marks its report and
+`metrics.json` as a trial, not evidence; `evaluate` without `--trial` refuses a partial run.
+
+**Binds:** P7-C01 (`train score` never uses `--limit`), P8-C10 (the slice 2 closure scores
+trials only with `--trial`).
+
 **Status:** open.
 
 ---

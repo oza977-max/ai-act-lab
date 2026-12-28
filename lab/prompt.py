@@ -230,6 +230,35 @@ def fill(prompt_text: str, description: str) -> str:
     return prompt_text.replace(PLACEHOLDER, description.strip())
 
 
+def render_chat(tokenizer, prompt: str, template: dict) -> str:
+    """The text the model reads for one prompt: one user turn and the generation prompt.
+
+    The single rendering shared by the exam runner and the training child, so training
+    lines and the exam give the model the same tokens (specs-002 cross-cutting ADR-024).
+    `template` carries the model's chat-template switches, such as enable_thinking=False.
+    """
+    return tokenizer.apply_chat_template(
+        [{"role": "user", "content": prompt}],
+        add_generation_prompt=True,
+        tokenize=False,
+        **template,
+    )
+
+
+def runner_token_ids(tokenizer, rendered: str) -> list[int]:
+    """The token ids mlx-lm's generator feeds the model for a rendered prompt.
+
+    Mirrors mlx_lm.generate.stream_generate (mlx-lm 0.32.2): a start-of-text token is
+    added only when the tokenizer has one and the text does not already begin with it.
+    """
+    bos = tokenizer.bos_token
+    return list(
+        tokenizer.encode(
+            rendered, add_special_tokens=bos is None or not rendered.startswith(bos)
+        )
+    )
+
+
 def check_matches(prompt_text: str, guideline_text: str) -> list[str]:
     """Problems found comparing a saved prompt with what the guideline generates."""
     problems = []

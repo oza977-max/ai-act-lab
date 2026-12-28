@@ -43,6 +43,9 @@ REPORT = ROOT / "results" / "end-to-end" / "report.md"
 CHOSEN_MODEL = "qwen3.5-0.8b"  # the owner's choice, D-BO-5 in docs/00-plan.md
 GOLD = "data/gold/gold-v2.jsonl"
 GUIDE = Path("specs") / "implementation-guide.md"
+# Later slices' guides: their modules count as named here; their rows are checked step
+# by step by that slice's own end-to-end check (slice 2: P8-C10).
+LATER_GUIDES = (Path("specs-002") / "implementation-guide.md",)
 LEARNING_INDEX = Path("docs") / "learning" / "README.md"
 # The test of the committed report checks this run's own output, so it cannot run inside it.
 SELF_TEST = (
@@ -252,6 +255,11 @@ def wiring_gaps(root: Path) -> list[str]:
         named |= set(re.findall(r"\blab\.(\w+)", " ".join(row)))
         for listed in re.findall(r"\(shared: ([^)]*)\)", " ".join(row)):
             named |= {name.strip() for name in listed.split(",")}
+    for guide in LATER_GUIDES:
+        if (root / guide).exists():
+            text = (root / guide).read_text(encoding="utf-8")
+            for row in _table_rows(_section(text, "Wiring matrix"), "wiring matrix"):
+                named |= set(re.findall(r"\blab\.(\w+)", " ".join(row)))
     for path in sorted((root / "lab").glob("*.py")):
         if path.stem != "__init__" and path.stem not in named:
             gaps.append(f"lab/{path.name} is not in the wiring matrix")
