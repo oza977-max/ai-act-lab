@@ -8,60 +8,60 @@
       "phase": "steps",
       "exit_code": 0,
       "stopped": null,
-      "watchdog_peak_footprint_gb": 2.7,
+      "watchdog_peak_footprint_gb": 2.97,
       "events": [
         {
           "event": "start",
-          "line_tokens": 4727,
-          "prefix_tokens": 4365,
+          "line_tokens": 4904,
+          "prefix_tokens": 4542,
           "layers": 1,
           "trainable_parameters": 200704
         },
         {
           "step": 1,
-          "train_loss": 0.8443,
-          "seconds": 4.29,
-          "prefix_seconds": 2.93,
+          "train_loss": 0.8444,
+          "seconds": 4.47,
+          "prefix_seconds": 3.08,
           "after_prefix": {
-            "active_gb": 1.481,
-            "cache_gb": 0.252,
-            "peak_gb": 2.198
+            "active_gb": 0.78,
+            "cache_gb": 0.264,
+            "peak_gb": 2.267
           },
-          "learning_part_peak_gb": 1.15,
+          "learning_part_peak_gb": 1.154,
           "cache_gb": 0.353
         },
         {
           "step": 2,
-          "train_loss": 0.5274,
-          "seconds": 4.27,
-          "prefix_seconds": 2.91,
+          "train_loss": 0.53,
+          "seconds": 4.52,
+          "prefix_seconds": 3.07,
           "after_prefix": {
-            "active_gb": 1.415,
-            "cache_gb": 0.253,
-            "peak_gb": 2.199
+            "active_gb": 1.758,
+            "cache_gb": 0.264,
+            "peak_gb": 2.43
           },
-          "learning_part_peak_gb": 1.163,
+          "learning_part_peak_gb": 1.167,
           "cache_gb": 0.353
         },
         {
           "step": 3,
-          "train_loss": 0.3364,
-          "seconds": 4.27,
-          "prefix_seconds": 2.91,
+          "train_loss": 0.3249,
+          "seconds": 4.52,
+          "prefix_seconds": 3.08,
           "after_prefix": {
-            "active_gb": 1.2,
-            "cache_gb": 0.254,
-            "peak_gb": 2.199
+            "active_gb": 1.711,
+            "cache_gb": 0.263,
+            "peak_gb": 2.43
           },
-          "learning_part_peak_gb": 1.163,
+          "learning_part_peak_gb": 1.167,
           "cache_gb": 0.353
         },
         {
           "check": "steps",
           "losses": [
-            0.8442822098731995,
-            0.5274167060852051,
-            0.33636534214019775
+            0.8443572521209717,
+            0.5300470590591431,
+            0.324943870306015
           ],
           "loss_falls": true,
           "passed": true

@@ -8,15 +8,15 @@
       "phase": "contract",
       "exit_code": 0,
       "stopped": null,
-      "watchdog_peak_footprint_gb": 0.931,
+      "watchdog_peak_footprint_gb": 0.962,
       "events": [
         {
           "check": "token-contract",
-          "line_tokens": 4727,
-          "prefix_tokens": 4365,
+          "line_tokens": 4904,
+          "prefix_tokens": 4542,
           "case_and_prompt_end_tokens": 258,
           "answer_tokens": 104,
-          "runner_tokens": 4623,
+          "runner_tokens": 4800,
           "first_tokens_equal_runner": true,
           "around_prefix_end": "<<<CASE\nThe fictional Har",
           "last_runner_tokens": "\n<|im_start|>assistant\n<think>\n\n</think>\n\n",
@@ -30,7 +30,7 @@
       "phase": "gradient",
       "exit_code": 0,
       "stopped": null,
-      "watchdog_peak_footprint_gb": 2.171,
+      "watchdog_peak_footprint_gb": 2.268,
       "events": [
         {
           "check": "gradient-test",
@@ -102,102 +102,102 @@
       "phase": "steps",
       "exit_code": 0,
       "stopped": null,
-      "watchdog_peak_footprint_gb": 5.563,
+      "watchdog_peak_footprint_gb": 5.306,
       "events": [
         {
           "event": "start",
-          "line_tokens": 4727,
-          "prefix_tokens": 4365,
+          "line_tokens": 4904,
+          "prefix_tokens": 4542,
           "layers": 6,
           "trainable_parameters": 1336320
         },
         {
           "step": 1,
-          "train_loss": 0.8443,
-          "seconds": 5.59,
-          "prefix_seconds": 3.06,
+          "train_loss": 0.8444,
+          "seconds": 6.77,
+          "prefix_seconds": 3.24,
           "after_prefix": {
-            "active_gb": 0.667,
-            "cache_gb": 0.261,
-            "peak_gb": 2.339
+            "active_gb": 0.506,
+            "cache_gb": 0.253,
+            "peak_gb": 2.414
           },
-          "learning_part_peak_gb": 4.744,
+          "learning_part_peak_gb": 4.703,
           "cache_gb": 0.25
         },
         {
           "step": 2,
-          "train_loss": 0.351,
-          "seconds": 5.44,
-          "prefix_seconds": 3.04,
+          "train_loss": 0.3599,
+          "seconds": 5.83,
+          "prefix_seconds": 3.21,
           "after_prefix": {
-            "active_gb": 0.946,
-            "cache_gb": 0.261,
-            "peak_gb": 2.35
+            "active_gb": 1.734,
+            "cache_gb": 0.253,
+            "peak_gb": 2.586
           },
-          "learning_part_peak_gb": 4.794,
+          "learning_part_peak_gb": 4.796,
           "cache_gb": 0.25
         },
         {
           "step": 3,
-          "train_loss": 0.0997,
-          "seconds": 5.5,
-          "prefix_seconds": 3.04,
+          "train_loss": 0.1014,
+          "seconds": 5.75,
+          "prefix_seconds": 3.21,
           "after_prefix": {
-            "active_gb": 1.523,
-            "cache_gb": 0.297,
-            "peak_gb": 2.35
+            "active_gb": 1.734,
+            "cache_gb": 0.253,
+            "peak_gb": 2.586
           },
-          "learning_part_peak_gb": 4.794,
+          "learning_part_peak_gb": 4.786,
           "cache_gb": 0.25
         },
         {
           "step": 4,
-          "train_loss": 0.0185,
-          "seconds": 5.48,
-          "prefix_seconds": 3.05,
+          "train_loss": 0.0175,
+          "seconds": 5.7,
+          "prefix_seconds": 3.21,
           "after_prefix": {
-            "active_gb": 0.516,
-            "cache_gb": 0.261,
-            "peak_gb": 2.35
+            "active_gb": 1.734,
+            "cache_gb": 0.253,
+            "peak_gb": 2.586
           },
-          "learning_part_peak_gb": 4.792,
+          "learning_part_peak_gb": 4.794,
           "cache_gb": 0.25
         },
         {
           "step": 5,
-          "train_loss": 0.013,
-          "seconds": 5.52,
-          "prefix_seconds": 3.05,
+          "train_loss": 0.0131,
+          "seconds": 5.76,
+          "prefix_seconds": 3.21,
           "after_prefix": {
-            "active_gb": 1.523,
-            "cache_gb": 0.261,
-            "peak_gb": 2.35
+            "active_gb": 1.702,
+            "cache_gb": 0.253,
+            "peak_gb": 2.586
           },
-          "learning_part_peak_gb": 4.794,
+          "learning_part_peak_gb": 4.786,
           "cache_gb": 0.25
         },
         {
           "step": 6,
-          "train_loss": 0.0806,
-          "seconds": 5.53,
-          "prefix_seconds": 3.04,
+          "train_loss": 0.0845,
+          "seconds": 5.84,
+          "prefix_seconds": 3.22,
           "after_prefix": {
-            "active_gb": 0.516,
-            "cache_gb": 0.262,
-            "peak_gb": 2.35
+            "active_gb": 1.734,
+            "cache_gb": 0.253,
+            "peak_gb": 2.586
           },
-          "learning_part_peak_gb": 4.794,
+          "learning_part_peak_gb": 4.796,
           "cache_gb": 0.25
         },
         {
           "check": "steps",
           "losses": [
-            0.8442822098731995,
-            0.3510230779647827,
-            0.09974227100610733,
-            0.01847805455327034,
-            0.012954942882061005,
-            0.0805775448679924
+            0.8443572521209717,
+            0.3599444329738617,
+            0.10140133649110794,
+            0.017524540424346924,
+            0.01308309007436037,
+            0.08446212857961655
           ],
           "loss_falls": true,
           "passed": true

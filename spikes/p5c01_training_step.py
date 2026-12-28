@@ -32,7 +32,7 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 
 RESULTS = ROOT / "spikes" / os.environ.get("SPIKE_RESULTS", "p5c01-results.json")
-EXAM_PROMPT = ROOT / "prompts" / "zero-shot-v2.txt"
+EXAM_PROMPT = ROOT / "prompts" / "zero-shot-v3.txt"  # the exam prompt the runner uses (lab.bakeoff.BAKEOFF_PROMPT)
 LIMIT_GB = 6.5
 LORA = {"rank": 8, "scale": 20.0, "dropout": 0.0}
 LAYERS = int(os.environ.get("SPIKE_LAYERS", "8"))

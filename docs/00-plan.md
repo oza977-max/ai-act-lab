@@ -221,7 +221,7 @@ be verified when reached.
 - 2026-12-28 (D-S2-22): **training starts with 6 layers, then 4, then 1.** The P5-C01 spike
   proved the training step works (the learning signal matches an independent calculation to 4
   parts in a million) but 8 trained layers do not fit: the watchdog stopped them at 6.56 GB.
-  At full length, 6 layers peaked at 5.56 GB and 4 layers at 4.27 GB, about 5.5 seconds a step.
+  At full length, 6 layers peaked at 5.31 GB and 4 layers at 4.45 GB, about 5.8 seconds a step (rerun with the exam's v3 prompt).
   Chosen over going straight to 4 (more margin, less capacity) and over searching for more
   savings to keep 8 (uncertain, would delay the build). The memory test on the real lines
   confirms 6 or drops to 4 before run 1.

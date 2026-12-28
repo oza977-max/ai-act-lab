@@ -35,7 +35,7 @@
 |---|---|---|
 | Method | LoRA on the 4-bit Qwen3.5-0.8B at the pinned revision | `fine-tune-type lora` |
 | Rank, scale | 8, 20 | As in the practice run |
-| Layers trained | 6 to start (owner D-S2-22, after the P5-C01 spike); set by the memory test (ADR-023) | Spike: 8 layers stopped at 6.56 GB; 6 layers 5.56 GB; 4 layers 4.27 GB |
+| Layers trained | 6 to start (owner D-S2-22, after the P5-C01 spike); set by the memory test (ADR-023) | Spike: 8 layers stopped at 6.53 GB; 6 layers 5.31 GB; 4 layers 4.45 GB |
 | Learning rates, runs 1 to 3 | 5e-5, 1e-4, 2e-4 | Run 4: one change, chosen after runs 1 to 3 |
 | Steps | 900 (2 epochs of 450 at batch size 1) | |
 | Saved copies | every 300 steps: 300, 600, 900 | R2-TR-5 |

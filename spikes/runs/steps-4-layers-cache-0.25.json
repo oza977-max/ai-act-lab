@@ -8,60 +8,60 @@
       "phase": "steps",
       "exit_code": 0,
       "stopped": null,
-      "watchdog_peak_footprint_gb": 4.272,
+      "watchdog_peak_footprint_gb": 4.451,
       "events": [
         {
           "event": "start",
-          "line_tokens": 4727,
-          "prefix_tokens": 4365,
+          "line_tokens": 4904,
+          "prefix_tokens": 4542,
           "layers": 4,
           "trainable_parameters": 901888
         },
         {
           "step": 1,
-          "train_loss": 0.8443,
-          "seconds": 5.35,
-          "prefix_seconds": 3.04,
+          "train_loss": 0.8444,
+          "seconds": 5.51,
+          "prefix_seconds": 3.2,
           "after_prefix": {
             "active_gb": 0.504,
-            "cache_gb": 0.261,
-            "peak_gb": 2.338
-          },
-          "learning_part_peak_gb": 3.863,
-          "cache_gb": 0.25
-        },
-        {
-          "step": 2,
-          "train_loss": 0.2836,
-          "seconds": 5.18,
-          "prefix_seconds": 2.99,
-          "after_prefix": {
-            "active_gb": 0.511,
-            "cache_gb": 0.261,
-            "peak_gb": 2.345
+            "cache_gb": 0.253,
+            "peak_gb": 2.412
           },
           "learning_part_peak_gb": 3.865,
           "cache_gb": 0.251
         },
         {
-          "step": 3,
-          "train_loss": 0.0851,
-          "seconds": 5.12,
-          "prefix_seconds": 3.0,
+          "step": 2,
+          "train_loss": 0.2828,
+          "seconds": 6.02,
+          "prefix_seconds": 3.19,
           "after_prefix": {
-            "active_gb": 1.518,
-            "cache_gb": 0.261,
-            "peak_gb": 2.345
+            "active_gb": 1.064,
+            "cache_gb": 0.253,
+            "peak_gb": 2.581
           },
-          "learning_part_peak_gb": 3.865,
+          "learning_part_peak_gb": 3.789,
+          "cache_gb": 0.25
+        },
+        {
+          "step": 3,
+          "train_loss": 0.0867,
+          "seconds": 5.81,
+          "prefix_seconds": 3.26,
+          "after_prefix": {
+            "active_gb": 0.673,
+            "cache_gb": 0.253,
+            "peak_gb": 2.581
+          },
+          "learning_part_peak_gb": 3.823,
           "cache_gb": 0.25
         },
         {
           "check": "steps",
           "losses": [
-            0.8442822098731995,
-            0.28362956643104553,
-            0.08510708063840866
+            0.8443572521209717,
+            0.28275036811828613,
+            0.08673498034477234
           ],
           "loss_falls": true,
           "passed": true

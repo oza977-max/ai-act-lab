@@ -7,13 +7,13 @@
     {
       "phase": "steps",
       "exit_code": -9,
-      "stopped": "stopped-memory: physical footprint 6.67 GB > 6.5 GB",
-      "watchdog_peak_footprint_gb": 6.665,
+      "stopped": "stopped-memory: physical footprint 6.75 GB > 6.5 GB",
+      "watchdog_peak_footprint_gb": 6.748,
       "events": [
         {
           "event": "start",
-          "line_tokens": 4727,
-          "prefix_tokens": 4365,
+          "line_tokens": 4904,
+          "prefix_tokens": 4542,
           "layers": 8,
           "trainable_parameters": 1803776
         }
