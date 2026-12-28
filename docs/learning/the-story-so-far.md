@@ -229,9 +229,15 @@ answered 36 and got 35 right. The lesson: on this exam, accuracy alone is no rea
 could be: a small model runs on your laptop and nothing leaves it. Sonnet will also sit the
 final test, after your own model has.
 
+**The spot-check tool (28 December).** The checker finds broken examples but cannot tell whether an
+answer is right. So a computer will draw ten at random from each batch of 100, and you mark each one
+right or wrong. One wrong is corrected. Two or more, and the whole batch is rewritten. If a rewritten
+batch fails too, all writing stops until you decide. Ten cannot prove a batch is perfect: with 5 bad
+answers in 100, it would be rejected only about 8% of the time. It is there to catch a bad batch.
+
 ## What comes next
 
-- **Next:** the spot-check and freeze tools, then 500 examples in five batches. You
+- **Next:** the freeze tool, then 500 examples in five batches. You
   spot-check 10 in each batch.
 - **Then:** a memory test on the real examples, your three predictions, the four real runs and
   the final test. The before-and-after score is the project's result.

@@ -1,6 +1,8 @@
 """Training examples: the batch checks, loading and line building (specs-002).
 
     python -m lab.examples check --batch 1     which lines of a batch are kept, and why not
+    python -m lab.examples sample --batch 1    ten examples for the owner to judge
+    python -m lab.examples spotcheck --batch 1 the owner's verdicts, and what follows
     python -m lab.examples sectors --gold      the exam's finance share, by keyword
 
 `check` reads `data/train/batches/batch-NN.jsonl` and never edits it: what is kept and
@@ -9,7 +11,8 @@ accounted for. It writes `batch-NN.report.md` beside the batch. Exam cases are c
 script and named by id only; their text is never shown (R2-TD-8).
 
 `build_lines` turns examples into training lines carrying the exam's exact instructions
-(cross-cutting ADR-024). Spot-checks, the mix and the freeze arrive in P6-C02 and P6-C03.
+(cross-cutting ADR-024). The spot-check rules live in `lab.spotcheck`; the mix
+and the freeze arrive in P6-C03.
 """
 
 from __future__ import annotations
@@ -590,12 +593,21 @@ def report_text(results: list[BatchResult], threshold: float) -> str:
     return "\n".join(out) + "\n"
 
 
+def write_report(root: Path, results: list[BatchResult]) -> Path:
+    """Write the report on the last batch in `results` beside its batch file."""
+    text = report_text(results, load_threshold(root / NEAR_COPY_FILE))
+    report = batch_path(root, results[-1].batch).with_suffix(".report.md")
+    report.write_text(text, encoding="utf-8")
+    return report
+
+
 def check(root: Path, batch: int, lengths: Lengths | None = None) -> int:
     """Check one batch, write its report, and say what is still to write."""
+    from lab.spotcheck import refuse_if_stopped
+
+    refuse_if_stopped(root)
     results = check_batches(root, batch, lengths)
-    text = report_text(results, load_threshold(root / NEAR_COPY_FILE))
-    report = batch_path(root, batch).with_suffix(".report.md")
-    report.write_text(text, encoding="utf-8")
+    report = write_report(root, results)
     last = results[-1]
     kept = len(last.kept)
     print(
@@ -634,6 +646,19 @@ def main(
         "check", help="which lines of a batch are kept, and why not"
     )
     p.add_argument("--batch", type=int, choices=range(1, BATCHES + 1), required=True)
+    p = commands.add_parser("sample", help="draw ten examples for the owner to judge")
+    p.add_argument("--batch", type=int, choices=range(1, BATCHES + 1), required=True)
+    p.add_argument(
+        "--fix", help="after a rewrite: what caused the errors, what changed"
+    )
+    p = commands.add_parser("spotcheck", help="read the owner's verdicts")
+    p.add_argument("--batch", type=int, choices=range(1, BATCHES + 1), required=True)
+    p.add_argument(
+        "--decision",
+        choices=("rewrite", "accept"),
+        help="the owner's, for a stopped batch",
+    )
+    p.add_argument("--why", help="the owner's reason for the decision")
     p = commands.add_parser("sectors", help="the finance share, by keyword")
     p.add_argument(
         "--gold", action="store_true", required=True, help="measure the exam"
@@ -642,6 +667,14 @@ def main(
     try:
         if args.command == "check":
             return check(root, args.batch, lengths)
+        if args.command in ("sample", "spotcheck"):
+            from lab import spotcheck
+
+            if args.command == "sample":
+                return spotcheck.sample(root, args.batch, args.fix, lengths)
+            return spotcheck.spotcheck(
+                root, args.batch, args.decision, args.why, lengths
+            )
         return exam_sectors(root)
     except ExampleError as exc:
         print(f"refused: {exc}", file=sys.stderr)
@@ -649,4 +682,7 @@ def main(
 
 
 if __name__ == "__main__":
-    sys.exit(main())
+    # `lab.spotcheck` imports this module by name: run that copy, so both share one ExampleError.
+    from lab.examples import main as run
+
+    sys.exit(run())

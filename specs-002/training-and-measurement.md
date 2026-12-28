@@ -72,7 +72,7 @@ both final metrics + selection.json + use record ──> final ──> paired.js
   - no date (`contains_date` on description and record);
   - tags from the vocabulary, a known group and sector id, and the delimiter rule from slice 1.
 
-  Near-copies against gold, and within all batches so far, are removed; the earlier example is kept. Lines past the hundredth good one are removed as surplus. `check` never edits the batch file: a removed line stays in it, and its replacement is a new line with a new id, so written always equals kept plus removed. This covers topping up. After a spot-check, a corrected line is changed in place and the change is recorded in the spot-check file; a rewritten batch gets a new file, and the rejected one is kept beside it as `batch-NN.rejected.jsonl` (built in P6-C02). The batch report gives: written, kept, removed by reason (malformed, review-without-article, length, date, near-copy, surplus; the first that applies), and the closest gold pair.
+  Near-copies against gold, and within all batches so far, are removed; the earlier example is kept. Lines past the hundredth good one are removed as surplus. `check` never edits the batch file: a removed line stays in it, and its replacement is a new line with a new id, so written always equals kept plus removed. This covers topping up. After a spot-check, a corrected line is changed in place and the change is recorded in the spot-check file; a rewritten batch gets a new file, and the rejected one is kept beside it as `batch-NN.rejected-R.jsonl`, where R is the number of the draw it failed (built in P6-C02). The batch report gives: written, kept, removed by reason (malformed, review-without-article, length, date, near-copy, surplus; the first that applies), and the closest gold pair.
 - **Top-up.** Claude writes replacements until 100 are kept, re-running `check`, before any sample is drawn.
 - `examples sample --batch N` draws 10 ids with a recorded seed and writes a sheet (`id, description, record, verdict, cause, note`).
 - `examples spotcheck --batch N` reads the owner's verdicts (`right` or `wrong`) and, for a wrong one, its cause.
@@ -332,6 +332,7 @@ Interfaces are contracts; no bodies.
 | Date | Change | Reason | Author |
 |---|---|---|---|
 | 2026-12-27 | First version | Slice 2 requirements and test cases approved | owner/AI |
+| 2026-12-28 | ADR-016: a rejected batch is named after the draw it failed, since a batch can fail twice | P6-C02 build | owner/AI |
 | 2026-12-28 | ADR-029: Claude Sonnet 5.6 through the owner's subscription replaces Gemini 3.8 Flash; the owner's and Claude's answers are also reported apart; the bars are unchanged | Owner decision D-S2-27, before any score | owner/AI |
 | 2026-12-28 | ADR-029: a rented large model as a baseline, with its rule fixed before any score | Owner decision D-S2-26, R2-ME-9 | owner/AI |
 | 2026-12-28 | ADR-016: `check` never edits a batch; surplus lines counted; reasons in order | P6-C01 build and review | owner/AI |

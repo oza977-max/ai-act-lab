@@ -283,8 +283,8 @@ def _normalise_row(row: dict[str, str]) -> dict[str, str]:
     return row
 
 
-def read_sheet(path: Path) -> list[dict[str, str]]:
-    """The owner's sheet as rows; the columns must be exactly the review columns."""
+def read_table(path: Path, columns: tuple[str, ...]) -> list[dict[str, str]]:
+    """A sheet as a spreadsheet saves it back; the columns must be exactly `columns`."""
     if not path.is_file():
         raise GoldError(f"no sheet {path}")
     try:
@@ -305,9 +305,9 @@ def read_sheet(path: Path) -> list[dict[str, str]]:
         and all(len(r) < len(header) or r[len(header) - 1] == "" for r in raw_rows)
     ):
         header = header[:-1]
-    if tuple(header) != COLUMNS:
-        missing = [c for c in COLUMNS if c not in header]
-        extra = [c for c in header if c not in COLUMNS]
+    if tuple(header) != columns:
+        missing = [c for c in columns if c not in header]
+        extra = [c for c in header if c not in columns]
         raise GoldError(
             f"{path}: the columns are not the review-sheet columns"
             + (f"; missing {missing}" if missing else "")
@@ -319,18 +319,23 @@ def read_sheet(path: Path) -> list[dict[str, str]]:
         if not any(c.strip() for c in cells):
             continue
         cells = (
-            cells[: len(COLUMNS)]
-            if all(c == "" for c in cells[len(COLUMNS) :])
+            cells[: len(columns)]
+            if all(c == "" for c in cells[len(columns) :])
             else cells
         )
-        if len(cells) < len(COLUMNS):  # some exports drop empty cells at the end
-            cells = cells + [""] * (len(COLUMNS) - len(cells))
-        if len(cells) != len(COLUMNS):
+        if len(cells) < len(columns):  # some exports drop empty cells at the end
+            cells = cells + [""] * (len(columns) - len(cells))
+        if len(cells) != len(columns):
             raise GoldError(
-                f"{path} row {n}: {len(cells)} cells; expected {len(COLUMNS)}"
+                f"{path} row {n}: {len(cells)} cells; expected {len(columns)}"
             )
-        rows.append(_normalise_row(dict(zip(COLUMNS, cells, strict=True))))
+        rows.append(dict(zip(columns, cells, strict=True)))
     return rows
+
+
+def read_sheet(path: Path) -> list[dict[str, str]]:
+    """The owner's review sheet as rows, tidied; the columns must be the review columns."""
+    return [_normalise_row(row) for row in read_table(path, COLUMNS)]
 
 
 # --- check -----------------------------------------------------------------------

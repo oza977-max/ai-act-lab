@@ -31,8 +31,9 @@ exam: a small model against a large one, with the pass mark fixed first. It
 [met both bars](results/rented/claude-sonnet-5-6/summary.md): 88 right of the 90 cases it answered.
 So on this exam accuracy alone does not justify training. What a small model could still offer is
 running on your own computer, with no data leaving it. Claude also drafted this exam, so read the
-result with care: on the 46 answers the owner decided, Sonnet got 35 right of the 36 it answered. (The 22 failing
-tests below were written first for the spot-check tool, which is not finished.) The
+result with care: on the 46 answers the owner decided, Sonnet got 35 right of the 36 it answered. The
+[spot-check tool](docs/learning/037-ten-out-of-a-hundred.md) is built as well: the owner judges ten
+examples drawn at random from each batch of 100, and two wrong means the batch is rewritten. The
 evaluation tool works and now marks answers strictly (a wrong field, a missing box
 or a second sentence makes an answer count as wrong, and any date in an answer is
 flagged), a first model runs on the laptop, and the owner has run a first practice
@@ -90,12 +91,12 @@ Pick the path that fits you:
 
 | Measure | Now |
 |---|---|
-| Build chunks done | 25 of 50 (5 of 8 phases complete) |
-| Automated tests | 870 passing, 22 failing |
-| Independent review passes | 76 passes over 25 chunks; 147 serious findings caught and fixed before commit |
-| Learning entries | 37, plus 1 film |
+| Build chunks done | 26 of 50 (5 of 8 phases complete) |
+| Automated tests | 901 passing |
+| Independent review passes | 78 passes over 26 chunks; 149 serious findings caught and fixed before commit |
+| Learning entries | 38, plus 1 film |
 | Training runs logged | 4 |
-| Commits | 118 |
+| Commits | 121 |
 
 **Build log.** Each chunk is reviewed by an independent reviewer until a pass finds nothing serious; the numbers show the serious findings each pass found.
 
@@ -126,7 +127,7 @@ Pick the path that fits you:
 | P5-C02 | Reuse the frozen layers' work | 0 → 1 → 0 | [handover](build/handovers/P5-C02.md) |
 | P5-C03 | Rented large-model baseline | 1 → 1 → 1 → 0 | [handover](build/handovers/P5-C03-v2.md) |
 | P6-C01 | Example checks and near-copy filter | 1 → 1 → 0 | [handover](build/handovers/P6-C01.md) |
-| P6-C02 | Spot-check flow | not started |  |
+| P6-C02 | Spot-check flow | 2 → 0 | [handover](build/handovers/P6-C02.md) |
 | P6-C03 | Mix, sector and freeze tooling | not started |  |
 | P6-C04 | Batches 1 to 5 (P6-C08 ends with the freeze) | not started |  |
 | P6-C05 | Batches 1 to 5 (P6-C08 ends with the freeze) | not started |  |

@@ -154,6 +154,22 @@ def test_a_correction_may_change_nothing_else(root, capsys):
     assert state(root)["status"] == "correcting"
 
 
+def test_a_correction_may_not_touch_the_description(root, capsys):
+    run(root, "sample")
+    ids = fill(root, wrong=1)
+    run(root, "spotcheck")
+    lines = [json.loads(line) for line in batch_file(root).read_text().splitlines()]
+    for row in lines:
+        if row["id"] == ids[0]:
+            row["record"] = record(reason="The tool only sorts parcels.")
+            row["description"] = text(999)
+    write_batch(root, lines)
+    capsys.readouterr()
+    assert run(root, "spotcheck") == 1
+    assert "not description" in capsys.readouterr().err
+    assert state(root)["status"] == "correcting"
+
+
 def test_a_correction_must_still_pass_the_checks(root, capsys):
     run(root, "sample")
     ids = fill(root, wrong=1)
@@ -263,6 +279,113 @@ def test_a_decision_is_only_for_a_stopped_batch(root, capsys):
     assert state(root)["status"] == "sampled"
 
 
+# ---------- stopped halfway ----------
+
+
+def crash_on_save(root, monkeypatch, *argv):
+    """Run the command with the computer stopping just before the last save."""
+    from lab import spotcheck
+
+    save, calls = spotcheck._save, []
+
+    def stop(root, state):
+        calls.append(1)
+        if state["status"] in argv[0]:
+            raise KeyboardInterrupt
+        save(root, state)
+
+    with monkeypatch.context() as m, pytest.raises(KeyboardInterrupt):
+        m.setattr(spotcheck, "_save", stop)
+        run(root, *argv[1:])
+    assert calls
+
+
+def test_a_draw_stopped_halfway_goes_on(root, monkeypatch):
+    crash_on_save(root, monkeypatch, ["sampled"], "sample")
+    assert sheet(root).is_file()
+    assert run(root, "sample") == 0
+    fill(root)
+    assert run(root, "spotcheck") == 0
+
+
+def test_a_sheet_nobody_recorded_is_kept_if_it_was_written_in(
+    root, monkeypatch, capsys
+):
+    crash_on_save(root, monkeypatch, ["sampled"], "sample")
+    fill(root)
+    before = sheet(root).read_bytes()
+    assert run(root, "sample") == 1
+    assert "rename" in capsys.readouterr().err and sheet(root).read_bytes() == before
+
+
+@pytest.mark.parametrize("moved", ["nothing", "batch"])
+@pytest.mark.parametrize("second_failure", [False, True])
+def test_a_rejection_stopped_halfway_goes_on(root, monkeypatch, moved, second_failure):
+    from pathlib import Path
+
+    if second_failure:
+        fail_twice(root)
+        argv = ["spotcheck", "--decision", "rewrite", "--why", "Again."]
+    else:
+        run(root, "sample")
+        fill(root, wrong=2)
+        argv = ["spotcheck"]
+    rename = Path.rename
+
+    def stop(path, target):
+        if moved == "nothing" or path.suffix == ".md":
+            raise KeyboardInterrupt
+        return rename(path, target)
+
+    with monkeypatch.context() as m, pytest.raises(KeyboardInterrupt):
+        m.setattr(Path, "rename", stop)
+        run(root, *argv)
+    assert run(root, "spotcheck") == 1  # any command finishes the move
+    n = 2 if second_failure else 1
+    for suffix in ("jsonl", "report.md"):
+        assert batch_file(root).with_name(f"batch-01.rejected-{n}.{suffix}").is_file()
+    assert not batch_file(root).exists()
+    rewrite(root, 201)
+    assert run(root, "sample", "--fix", "The cause.") == 0
+    fill(root, round_=n + 1)
+    assert run(root, "spotcheck") == 0
+    assert "to_correct" not in state(root) and "others_sha256" not in state(root)
+
+
+def test_batches_are_settled_in_order(root, capsys):
+    write_batch(root, [example(n, batch=2) for n in range(301, 401)], batch=2)
+    argv = ["sample", "--batch", "2"]
+    for _ in range(2):  # before batch 1 is drawn, and before it is accepted
+        assert examples.main(argv, root=root, lengths=fake_lengths) == 1
+        assert "batch 01" in capsys.readouterr().err
+        run(root, "sample")
+        capsys.readouterr()
+    fill(root)
+    run(root, "spotcheck")
+    assert examples.main(argv, root=root, lengths=fake_lengths) == 0
+
+
+def test_a_removed_line_with_the_same_id_is_not_taken_for_the_kept_one(root):
+    run(root, "sample")
+    ident = rows(root)[0]["id"]
+    sheet(root).unlink()
+    (folder(root) / "batch-01.json").unlink()
+    good = batch_file(root).read_text(encoding="utf-8")
+    line = next(x for x in good.split("\n") if f'"{ident}"' in x)
+    broken = line.replace("{", '{"batch": 1, ', 1)  # a repeated key: never usable
+    batch_file(root).write_text(broken + "\n" + good, encoding="utf-8")
+    run(root, "sample")
+    fill(root, wrong=1)
+    run(root, "spotcheck")
+    text_ = batch_file(root).read_text(encoding="utf-8").split("\n")
+    where = max(n for n, x in enumerate(text_) if f'"{ident}"' in x)
+    row = json.loads(text_[where])
+    row["record"] = record(reason="The tool only sorts parcels.")
+    text_[where] = json.dumps(row, ensure_ascii=False)
+    batch_file(root).write_text("\n".join(text_), encoding="utf-8")
+    assert run(root, "spotcheck") == 0
+
+
 # ---------- refusals ----------
 
 
@@ -299,11 +422,14 @@ def test_a_sheet_that_cannot_be_trusted_is_refused(root, capsys, column, value, 
 def test_a_missing_or_repeated_row_is_refused(root, capsys):
     run(root, "sample")
     fill(root)
-    lines = sheet(root).read_text(encoding="utf-8").splitlines(keepends=True)
-    for body in (lines[:-1], [*lines, lines[-1]]):
-        sheet(root).write_text("".join(body), encoding="utf-8")
+    filled = rows(root)
+    for body in (filled[:-1], [*filled, filled[-1]]):
+        with sheet(root).open("w", encoding="utf-8", newline="") as f:
+            writer = csv.DictWriter(f, fieldnames=list(filled[0]))
+            writer.writeheader()
+            writer.writerows(body)
         assert run(root, "spotcheck") == 1
-        assert "10" in capsys.readouterr().err
+        assert f"it has {len(body)} rows" in capsys.readouterr().err
 
 
 def test_a_batch_changed_after_sampling_is_refused(root, capsys):
@@ -322,7 +448,7 @@ def test_a_sheet_saved_back_by_a_spreadsheet_is_read(tmp_path):
     odd = "=SUM of the buyer’s “points” ranks people, naïvely. " + text(1)
     write_batch(
         root,
-        [example(n, description=f"{odd} {text(n)}") for n in range(1, 2)]
+        [example(n, description=f"{odd} {text(n, 60)}") for n in range(1, 2)]
         + [example(n) for n in range(2, 101)],
     )
     import lab.spotcheck as sc

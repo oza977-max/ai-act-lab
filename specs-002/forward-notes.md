@@ -80,11 +80,14 @@ works them out from the batch files each time and never edits them. The confiden
 blocks some common words in committed files, so examples must be written without them.
 
 **Binds:** P6-C02 and P6-C03 (sample and freeze from `check_batches`; keep a rejected batch as
-`batch-NN.rejected.jsonl`; record corrections in the spot-check file; `freeze` also checks that
+`batch-NN.rejected-R.jsonl`; record corrections in the spot-check file; `freeze` also checks that
 the near-copy settings have not changed since batch 1), P6-C04 to P6-C08 (wording), P8-C01 (uses
 `lab.similarity` and the same threshold).
 
-**Status:** open.
+**Status:** open. P6-C02 has done its part: it samples from `check_batches`, keeps each rejected batch
+and records corrections. For the freeze (P6-C03): a batch's spot-check file holds
+`accepted_sha256`, the fingerprint of the batch file the owner's check accepted; `freeze` must
+refuse a batch whose file no longer matches it.
 
 ---
 

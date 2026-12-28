@@ -58,7 +58,7 @@ Track B (test):   P6-C01, P7-C02 ─> P8-C01 ── after freeze ─> P8-C02..C0
 | `lab.trainchild` | `lab.prompt.render_chat`, our own step loop, `FrozenLayers` (inside the module) | P5-C01, P5-C02 | P5-C01 (the spike) |
 | `python -m lab.rented try` / `run` | `lab.bakeoff.load_exam`, `lab.evaluate` | P5-C03 | P5-C03 (TC-R2-ME-9-01) |
 | `python -m lab.bakeoff run --adapter --out --gold`, `python -m lab.evaluate --trial` | `lab.prompt.render_chat`, existing generator with adapter path, `lab.seal.is_sealed` (stub until P8-C01) | P5-C01 | P5-C01 (TC-R2-TR-5-04) |
-| `python -m lab.examples check` / `sample` / `spotcheck` / `sectors` / `freeze` | `lab.records`, `lab.similarity`, `lab.examples` | P6-C01, P6-C02, P6-C03 | P6-C04 (the first batch must be checkable) |
+| `python -m lab.examples check` / `sample` / `spotcheck` / `sectors` / `freeze` | `lab.records`, `lab.similarity`, `lab.examples`, `lab.spotcheck` | P6-C01, P6-C02, P6-C03 | P6-C04 (the first batch must be checkable) |
 | `python -m lab.train run` / `score` | `lab.examples.build_lines`, `lab.trainchild`, `lab.bakeoff` | P7-C01 | P6-C09 (the memory test on real lines); P7-C03 (the owner's run 1) |
 | `python -m lab.select` | `lab.select.choose` | P7-C02 | P7-C07 (TC-R2-TR-6-01) |
 | `python -m lab.testset check` / `build` / `leakage` | `lab.gold` (parameterised), `lab.similarity`, `lab.seal` | P8-C01 | P8-C02 (the first test batch must be checkable) |
@@ -224,6 +224,7 @@ A focused re-check of these specs against design review 002's themes. Then `/gvm
 | Date | Change | Reason | Author |
 |---|---|---|---|
 | 2026-12-27 | First version. Starts at P5 to avoid collision with slice 1's build phases P1 to P4 | Slice 2 specs | owner/AI |
+| 2026-12-28 | `lab.spotcheck` added to the wiring matrix | P6-C02 built | owner/AI |
 | 2026-12-28 | P5-C03: Claude Sonnet 5.6 through the owner's sign-in, no access key | Owner decision D-S2-27 | owner/AI |
 | 2026-12-28 | P5-C03 added (rented large-model baseline) | Owner decision D-S2-26 | owner/AI |
 | 2026-12-28 | P5-C02 added (reuse of frozen work); `train queue` in P7-C01; `testset judge` in P8-C01 | Owner decisions D-S2-23 to D-S2-25: finish sooner with the same evidence | owner/AI |
