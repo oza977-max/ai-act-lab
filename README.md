@@ -14,7 +14,7 @@ that is right about nine times in ten on the cases it answers, hands the rest to
 human, and runs with no data leaving the laptop. This is a learning project, not
 legal advice.
 
-**Status (2026-12-28):** slice 1 complete: base model chosen (Qwen3.5-0.8B) and the whole pipeline checked end to end. Slice 2 (train and measure) is planned: its [requirements](requirements/requirements-002.md), [108 test cases](test-cases/test-cases-002.md) and [build plan](specs-002/implementation-guide.md) are approved, and its [design review](design-review/design-review-002.html) found and fixed a plan that would not have fitted in memory. The
+**Status (2026-12-28):** slice 1 complete: base model chosen (Qwen3.5-0.8B) and the whole pipeline checked end to end. Slice 2 (train and measure) is planned: its [requirements](requirements/requirements-002.md), [108 test cases](test-cases/test-cases-002.md) and [build plan](specs-002/implementation-guide.md) are approved, and its [design review](design-review/design-review-002.html) found and fixed a plan that would not have fitted in memory. The build has started: a first [spike](notebook/2026-12-28-01.md) proved the new training step works (its learning signal matches an independent calculation to 4 parts in a million) and measured it: 6 trained layers fit at 5.6 GB, about 5.5 seconds a step; 8 do not. The
 evaluation tool works and now marks answers strictly (a wrong field, a missing box
 or a second sentence makes an answer count as wrong, and any date in an answer is
 flagged), a first model runs on the laptop, and the owner has run a first practice
@@ -75,9 +75,9 @@ Pick the path that fits you:
 | Build chunks done | 21 of 21 (4 of 4 phases complete) |
 | Automated tests | 626 passing |
 | Independent review passes | 63 passes over 21 chunks; 136 serious findings caught and fixed before commit |
-| Learning entries | 32, plus 1 film |
-| Training runs logged | 1 |
-| Commits | 100 |
+| Learning entries | 33, plus 1 film |
+| Training runs logged | 2 |
+| Commits | 103 |
 
 **Build log.** Each chunk is reviewed by an independent reviewer until a pass finds nothing serious; the numbers show the serious findings each pass found.
 
@@ -270,6 +270,11 @@ Kept here on purpose: these are the most useful lessons.
 - **Specs that read well can still be unbuildable.** The design review found that
   "fits in 8 GB" had no actual limit and that the review spreadsheet could not hold
   every field. Both would have broken the build.
+- **A failed test is a question, not a verdict.** The spike's first gradient test
+  missed its threshold by a few per cent. Rather than loosen the threshold, one thing
+  was changed: the number precision. In 32-bit the two calculations agreed to 4 parts in
+  a million, so the gap was rounding, not a bug. The same spike found mlx holding 3 to 5 GB
+  of freed memory that the Mac still counted; capping it is now part of the design.
 - **A safety check you must remember to run is not a check.** The confidentiality
   guard started as a word list run by hand; reviews found that file names with
   spaces and lines starting "++" slipped past it. It is now a git pre-commit hook

@@ -35,7 +35,7 @@
 |---|---|---|
 | Method | LoRA on the 4-bit Qwen3.5-0.8B at the pinned revision | `fine-tune-type lora` |
 | Rank, scale | 8, 20 | As in the practice run |
-| Layers trained | 8 to start; set by the memory test (ADR-023) | |
+| Layers trained | 6 to start (owner D-S2-22, after the P5-C01 spike); set by the memory test (ADR-023) | Spike: 8 layers stopped at 6.56 GB; 6 layers 5.56 GB; 4 layers 4.27 GB |
 | Learning rates, runs 1 to 3 | 5e-5, 1e-4, 2e-4 | Run 4: one change, chosen after runs 1 to 3 |
 | Steps | 900 (2 epochs of 450 at batch size 1) | |
 | Saved copies | every 300 steps: 300, 600, 900 | R2-TR-5 |
@@ -84,9 +84,11 @@
 - The callback prints one JSON line per step (`step`, `train_loss`, `val_loss` when computed, `peak_memory_gb`, `seconds`). The parent reads these lines to write `loss.csv`.
 - The parent also polls the child's physical footprint (the macOS measure that includes GPU memory, read from the system's process information) about once a second, and stops the child above 6.5 GB. The spike records both this figure and mlx's own peak, to show the watchdog sees what the trainer uses (N4). An exit with an out-of-memory message, or killed by the system, is recorded as `stopped-memory`.
 - Runs are started under `caffeinate`, so the Mac does not sleep mid-run.
+- **The mlx buffer cache is capped (spike finding).** mlx keeps freed memory for reuse, and the Mac counts it: 3 to 5 GB in the spike. The child sets the cache limit to 0.25 GB before the first step. With 4 layers that lowered the footprint from 6.0 GB to 4.3 GB at no cost in speed.
+- **Memory follows the learning part (spike finding).** Each trained recurrent layer costs about 0.9 GB per 360 learning tokens (case, end of prompt and answer). The instructions cost little, because they are read without learning. The memory tests therefore use the lines with the longest learning part. The whole-line ceiling (ADR-010) is not what limits memory.
 
 **Fallback, revised from D-S2-20:**
-1. 8 layers, then 4, then 1 (the last layer, which uses ordinary attention).
+1. 6 layers, then 4, then 1 (the last layer, which uses ordinary attention). Revised from 8, 4, 1 by owner decision D-S2-22: the spike showed 8 layers do not fit.
 2. Only then a shorter exam prompt, which the owner must approve. The final report would then show the untrained model under both prompts, and state the gain against the stronger of the two (T17).
 
 **Time ceiling.** The memory test reports seconds per step. If a run's projected time exceeds 10 hours, Claude brings the owner options before run 1.
@@ -204,6 +206,7 @@ Unchanged from slice 1: one line per command, given exactly, with what appears o
 | Date | Change | Reason | Author |
 |---|---|---|---|
 | 2026-12-27 | First version | Slice 2 requirements and test cases approved | owner/AI |
+| 2026-12-28 | Layers 6, then 4, then 1 (owner D-S2-22); buffer cache cap; memory follows the learning part | P5-C01 spike, `notebook/2026-12-28-01.md` | owner/AI |
 | 2026-12-28 | Re-check fixes: checkpointing with the carried cache (N1), the child writes the adapter config and sets up LoRA itself (N5), the watchdog measure named (N4), stale ADR references (N6) | Design review 002 re-check | owner/AI |
 | 2026-12-28 | ADR-023 (our own training step, memory guard, revised fallback; owner D-S2-21) supersedes ADR-012; ADR-024 (line format and token contract) supersedes ADR-011; ADR-010 validation and fixed length ceiling; ADR-013 step folders and fingerprint; new formats and contracts (memory tests, selection, notebook header, use record, fingerprints); leaf modules; guard additions | Design review 002, themes T1, T2, T5 to T10, T15, T17, T18 | owner/AI |
 

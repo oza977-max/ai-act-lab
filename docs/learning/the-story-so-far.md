@@ -192,8 +192,10 @@ fixed. The first build chunk is now a small experiment proving that step works.
 
 ## What comes next
 
-- **Slice 2, the build:** the spike that proves our training step, then the training
-  examples, the runs and the final test. The before-and-after score is the project's result.
+- **Slice 2, the build:** the spike passed on 28 December. Our training step works, and
+  6 trained layers fit (you chose 6, then 4, then 1). Next come the rest of the first chunk
+  (a 20-step tracer run you start yourself), then the training examples, the runs and the
+  final test. The before-and-after score is the project's result.
 
 ## Where to go deeper
 
