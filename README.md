@@ -22,7 +22,10 @@ training above 6.5 GB. The owner then ran the memory test (6 layers fit: peak 4.
 every trial case, so its score is marked "trial, not evidence": a practice run proves the
 pipe works, not that the model learned. The training step was then made
 [about twice as fast](docs/learning/034-doing-the-same-work-once.md) (2.5 seconds, from 5.4):
-the same calculation, checked in high precision; in training the results differ only by rounding. The
+the same calculation, checked in high precision; in training the results differ only by rounding. A
+[checker for the training examples](docs/learning/035-checking-examples-before-they-teach.md) is
+built too: it removes bad answers, dates and near-copies, with the copy limit fixed before the
+first example was written. The
 evaluation tool works and now marks answers strictly (a wrong field, a missing box
 or a second sentence makes an answer count as wrong, and any date in an answer is
 flagged), a first model runs on the laptop, and the owner has run a first practice
@@ -80,12 +83,12 @@ Pick the path that fits you:
 
 | Measure | Now |
 |---|---|
-| Build chunks done | 23 of 49 (5 of 8 phases complete) |
-| Automated tests | 698 passing |
-| Independent review passes | 69 passes over 23 chunks; 142 serious findings caught and fixed before commit |
-| Learning entries | 35, plus 1 film |
+| Build chunks done | 24 of 49 (5 of 8 phases complete) |
+| Automated tests | 774 passing |
+| Independent review passes | 72 passes over 24 chunks; 144 serious findings caught and fixed before commit |
+| Learning entries | 36, plus 1 film |
 | Training runs logged | 4 |
-| Commits | 110 |
+| Commits | 113 |
 
 **Build log.** Each chunk is reviewed by an independent reviewer until a pass finds nothing serious; the numbers show the serious findings each pass found.
 
@@ -114,7 +117,7 @@ Pick the path that fits you:
 | P4-C05 | End-to-end closure | 7 → 2 → 1 → 0 | [handover](build/handovers/P4-C05.md) |
 | P5-C01 | Spike and tracer: our training step, memory guard, train, save, score | 4 → 1 → 0 | [handover](build/handovers/P5-C01.md) |
 | P5-C02 | Reuse the frozen layers' work | 0 → 1 → 0 | [handover](build/handovers/P5-C02.md) |
-| P6-C01 | Example checks and near-copy filter | not started |  |
+| P6-C01 | Example checks and near-copy filter | 1 → 1 → 0 | [handover](build/handovers/P6-C01.md) |
 | P6-C02 | Spot-check flow | not started |  |
 | P6-C03 | Mix, sector and freeze tooling | not started |  |
 | P6-C04 | Batches 1 to 5 (P6-C08 ends with the freeze) | not started |  |

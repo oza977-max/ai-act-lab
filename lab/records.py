@@ -282,10 +282,16 @@ _DATE = re.compile(
 )
 
 
+def find_date(text: str) -> str | None:
+    """The first date `contains_date` would object to, as written; None when there is none."""
+    match = _DATE.search(text)
+    return match.group(0) if match else None
+
+
 def contains_date(text: str) -> bool:
     """True when the text states a calendar date or a month and year.
 
     A bare month and year needs a capital ("May 2026"), so "may 2026" in
     running prose is not a date; with a day in front, any case counts. Bare years and regulation numbers such as 2024/1689 are not dates.
     """
-    return bool(_DATE.search(text))
+    return find_date(text) is not None

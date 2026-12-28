@@ -72,7 +72,7 @@ both final metrics + selection.json + use record ──> final ──> paired.js
   - no date (`contains_date` on description and record);
   - tags from the vocabulary, a known group and sector id, and the delimiter rule from slice 1.
 
-  Near-copies against gold, and within all batches so far, are removed; the earlier example is kept. The batch report gives: written, kept, removed by reason (format, length, date, review-without-article, near-copy), and the closest gold pair.
+  Near-copies against gold, and within all batches so far, are removed; the earlier example is kept. Lines past the hundredth good one are removed as surplus. `check` never edits the batch file: a removed line stays in it, and its replacement is a new line with a new id, so written always equals kept plus removed. This covers topping up. After a spot-check, a corrected line is changed in place and the change is recorded in the spot-check file; a rewritten batch gets a new file, and the rejected one is kept beside it as `batch-NN.rejected.jsonl` (built in P6-C02). The batch report gives: written, kept, removed by reason (malformed, review-without-article, length, date, near-copy, surplus; the first that applies), and the closest gold pair.
 - **Top-up.** Claude writes replacements until 100 are kept, re-running `check`, before any sample is drawn.
 - `examples sample --batch N` draws 10 ids with a recorded seed and writes a sheet (`id, description, record, verdict, cause, note`).
 - `examples spotcheck --batch N` reads the owner's verdicts (`right` or `wrong`) and, for a wrong one, its cause.
@@ -297,6 +297,7 @@ Interfaces are contracts; no bodies.
 | Date | Change | Reason | Author |
 |---|---|---|---|
 | 2026-12-27 | First version | Slice 2 requirements and test cases approved | owner/AI |
+| 2026-12-28 | ADR-016: `check` never edits a batch; surplus lines counted; reasons in order | P6-C01 build and review | owner/AI |
 | 2026-12-28 | ADR-027 (runs 1 to 3 as one queue) and ADR-028 (judging page, draft hidden until the owner answers) | Owner decisions D-S2-24 and D-S2-25 | owner/AI |
 | 2026-12-28 | Re-check fixes: a killed final scoring counts as failed, with one retry (N3); the re-score command named (N3); rehearsal mode with its own paths (N2) | Design review 002 re-check | owner/AI |
 | 2026-12-28 | Seal by content in the shared loader; use record written only by the runner, before and after; one untrained and one adapter scoring per test set; re-score re-evaluates saved outputs; leakage refused per batch; training set locked once test drafting starts; selection guarded by stamped hashes and `selection.json`; runner options `--gold`, `--trial`; adapter fingerprint in compare keys; run counting derived and loopholes closed; `--change` for run 4; memory tests on fixture and frozen lines; tracer command; answer-level invalid-citation share; unrounded `paired.json`; per-case results from evaluate; review records need an article; top-up and spot-check corrections; sector ids listed; new ADR-025 for the end-to-end check; leaf modules `similarity` and `seal`; `status` dropped; ASR reference fixed | Design review 002, themes T3, T4, T6, T8, T9, T11 to T15, T17, T19 | owner/AI |

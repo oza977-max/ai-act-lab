@@ -6,7 +6,7 @@ import shutil
 
 from conftest import ROOT
 
-WORDS = [a + b for a in "ba ce di fo gu ha je ki lo mu".split() for b in "ran tel vis mon dur".split()]  # fmt: skip
+WORDS = [a + b for a in ["ba", "ce", "di", "fo", "gu", "ha", "je", "ki", "lo", "mu"] for b in ["ran", "tel", "vis", "mon", "dur"]]  # fmt: skip
 
 
 def text(seed, words=100):
@@ -60,12 +60,15 @@ def make_root(tmp_path, gold=()):
     return tmp_path
 
 
+def dumps(row):
+    """Raw Unicode as Claude writes it; escaped only where UTF-8 cannot hold it."""
+    line = json.dumps(row, ensure_ascii=False)
+    return json.dumps(row) if "\ud800" in line else line
+
+
 def write(path, rows):
     path.write_text(
-        "".join(
-            (r if isinstance(r, str) else json.dumps(r, ensure_ascii=False)) + "\n"
-            for r in rows
-        ),
+        "".join((r if isinstance(r, str) else dumps(r)) + "\n" for r in rows),
         encoding="utf-8",
     )
 

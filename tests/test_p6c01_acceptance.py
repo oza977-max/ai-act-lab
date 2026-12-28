@@ -1,7 +1,14 @@
 """P6-C01 acceptance: `examples check` on a batch, end to end (ADR-014, ADR-016)."""
 
 from p6_batches import (
-    edited, example, fake_lengths, make_root, record, review, text, write_batch,
+    edited,
+    example,
+    fake_lengths,
+    make_root,
+    record,
+    review,
+    text,
+    write_batch,
 )  # fmt: skip
 
 from lab import examples
@@ -46,7 +53,7 @@ def test_a_batch_is_filtered_counted_and_reported(tmp_path, capsys):
 
 def test_an_unfinished_batch_says_how_many_to_write(tmp_path, capsys):
     root = make_root(tmp_path)
-    write_batch(root, [example(n) for n in range(1, 99)] + [example(99, record=review(articles=[]))])  # fmt: skip
+    write_batch(root, [example(n) for n in range(1, 99)] + [example(99, record=review(articles=[]), group="needs-human-review")])  # fmt: skip
     assert check(root) == 1
     assert "write 2 more" in capsys.readouterr().out
     assert "no article in play" in report(root)
@@ -73,12 +80,24 @@ def test_a_missing_batch_is_a_clear_refusal(tmp_path, capsys):
 
 
 def test_the_real_tokenizer_measures_what_training_sees(tmp_path):
-    """The default measure, on the real tokenizer: the tokens are the training child's own."""
+    """The default measure equals the training child's own reading of the built lines."""
+    from lab.bakeoff import BAKEOFF_PROMPT
+    from lab.trainchild import read_lines
+
+    rows = [
+        example(1),
+        example(2, description=text(3) + " The buyer’s “helper” — naïvely."),
+    ]
     root = make_root(tmp_path)
-    write_batch(root, [example(1), example(2)])
-    assert check(root, lengths=None) == 1
-    total, learning = examples.line_lengths([example(1)])[0]
-    assert total - learning == 4542 + 1, (
-        "all but the instructions and one shifted token"
+    write_batch(root, rows)
+    assert check(root, lengths=None) == 1, "two kept is not a finished batch"
+    prompt_text = BAKEOFF_PROMPT.read_text(encoding="utf-8")
+    examples.build_lines(rows, prompt_text, tmp_path / "lines", set())
+    tokenizer, template, _, prefix = examples._exam_tokenizer()
+    lines = read_lines(
+        tmp_path / "lines" / "train.jsonl", tokenizer, template, prefix, 5376
     )
-    assert f"| TD-0001 | {learning} |" in report(root)
+    trained_on = [(len(l.ids), l.learning_tokens(len(prefix))) for l in lines]
+    assert examples.line_lengths(rows) == trained_on
+    for row, (_, learning) in zip(rows, trained_on, strict=True):
+        assert f"| {row['id']} | {learning} |" in report(root)

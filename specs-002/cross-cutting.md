@@ -161,7 +161,7 @@
 **Training example** (one line of a batch file): `id` (`TD-0001`…), `description` (60 to 200 words), `record` (the answer record from slice 1, unchanged), `group` (one of the seven GS-1 groups), `tags` (slice 1's vocabulary, whose `hidden-instruction` tag marks a planted instruction), `sector` (from `sectors.toml`), `batch` (1 to 5), `written_by` (`claude`), `never_train` (always `false`; the field exists so a gold or test case can never pass as an example).
 
 ```json
-{"id": "TD-0042", "description": "A regional lender uses a model that ...", "group": "high-risk-annex-iii",
+{"id": "TD-0042", "description": "A regional lender uses a model that ...", "group": "high-risk annex-iii",
  "record": {"tier": "high-risk", "route": "annex-iii", "annex_iii_area": 5, "annex_iii_point": "5(b)", "annex_i_legislation": null,
             "art50_flag": false, "articles": ["Art. 6(2)", "Annex III 5(b)"], "review_reason": null,
             "reason": "The system scores the creditworthiness of individuals, an Annex III use."},

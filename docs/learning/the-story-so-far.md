@@ -212,9 +212,15 @@ You will be able to start runs 1 to 3 with one command, after writing all three 
 And you will judge the test cases on a simple page that hides Claude's answer until you have
 given yours.
 
+**The example checker (28 December).** Before Claude writes any training example, a checker
+decides which ones may be used: a valid answer, the right length, no dates, and not a near-copy
+of an exam case or of another example. The copy limit was fixed first, so it could not be bent later.
+A script also counted finance words in the exam: 66 of its 100 cases have one, so the examples
+must come within 10 points of that.
+
 ## What comes next
 
-- **Next:** the tools that check training examples, then 500 examples in five batches. You
+- **Next:** the spot-check and freeze tools, then 500 examples in five batches. You
   spot-check 10 in each batch.
 - **Then:** a memory test on the real examples, your three predictions, the four real runs and
   the final test. The before-and-after score is the project's result.

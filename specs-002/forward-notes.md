@@ -22,6 +22,7 @@ learning tokens.
 0.25 GB from its config, `lab.train` defaults to 6 layers, and the gradient test is
 `tests/test_p5c01_gradient.py` (float32). The memory test already orders lines by learning part
 (`order: longest-learning-first`). P6-C01 and P6-C09 parts still open.
+P6-C01 part consumed by P6-C01 (2026-12-28): the batch report lists each line's learning part.
 
 ## FN-002 (raised by P5-C01, 2026-12-28)
 
@@ -69,6 +70,19 @@ uses, stays allowed. `evaluate --trial` scores only a partial run and marks its 
 
 **Binds:** P7-C01 (`train score` never uses `--limit`), P8-C10 (the slice 2 closure scores
 trials only with `--trial`).
+
+**Status:** open.
+
+## FN-006 (raised by P6-C01, 2026-12-28)
+
+**Decision:** `examples.check_batches` is the only place that decides which examples are kept; it
+works them out from the batch files each time and never edits them. The confidentiality guard
+blocks some common words in committed files, so examples must be written without them.
+
+**Binds:** P6-C02 and P6-C03 (sample and freeze from `check_batches`; keep a rejected batch as
+`batch-NN.rejected.jsonl`; record corrections in the spot-check file; `freeze` also checks that
+the near-copy settings have not changed since batch 1), P6-C04 to P6-C08 (wording), P8-C01 (uses
+`lab.similarity` and the same threshold).
 
 **Status:** open.
 
