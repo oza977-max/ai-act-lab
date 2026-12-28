@@ -68,10 +68,20 @@ def read_handover(text: str) -> tuple[bool, tuple[int, ...]]:
     return done, passes
 
 
+# Every slice's build guide, in order; a later slice's guide counts once it exists.
+GUIDES = (
+    Path("specs") / "implementation-guide.md",
+    Path("specs-002") / "implementation-guide.md",
+)
+
+
 def collect(root: Path) -> list[Chunk]:
-    guide = (root / "specs" / "implementation-guide.md").read_text(encoding="utf-8")
+    planned = []
+    for guide in GUIDES:
+        if (root / guide).exists():
+            planned += planned_chunks((root / guide).read_text(encoding="utf-8"))
     chunks = []
-    for chunk_id, title in planned_chunks(guide):
+    for chunk_id, title in planned:
         path = root / "build" / "handovers" / f"{chunk_id}.md"
         done, passes = (
             read_handover(path.read_text(encoding="utf-8"))

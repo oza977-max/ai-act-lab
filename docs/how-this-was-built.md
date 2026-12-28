@@ -31,7 +31,7 @@ next phase starts.
 
 ## How one build chunk is made
 
-The build guide (`specs/implementation-guide.md`) splits the work into small
+The build guide (`specs/implementation-guide.md`, and `specs-002/` for slice 2) splits the work into small
 chunks, each finishable in one sitting. Every chunk goes through the same steps:
 
 1. **Prompt file** (`build/prompts/`). The chunk's task is written down first:
@@ -77,6 +77,10 @@ From the handovers and the README's "what went wrong" list:
 - The first version of the end-to-end check passed a tool if no committed file changed,
   so a tool that silently wrote nothing would have passed. The reviewer caught it; the
   check now deletes those files in its fresh copy first. (P4-C05)
+- The training tools passed their tests, but a real 2-step practice run showed the
+  memory guard reading too slowly to see a short peak. The reviewers then found three
+  error paths the tests skipped: a child that failed, a parent that failed, and an
+  error message cut in the middle of a local folder name. (P5-C01)
 
 None of these would have failed an ordinary test written by the same author,
 because the author's blind spots are in the tests too. That is the case for

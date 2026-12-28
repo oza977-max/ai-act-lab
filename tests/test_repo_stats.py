@@ -61,3 +61,10 @@ def test_block_replaces_only_between_markers():
     assert "STALE-BLOCK" not in out and "| Automated tests | 1 passing |" in out
     with pytest.raises(ValueError):
         repo_stats.replace_block("no markers", block)
+
+
+def test_later_slices_chunks_are_counted_too():
+    ids = [c.id for c in repo_stats.collect(ROOT)]
+    assert "P4-C05" in ids and "P5-C01" in ids
+    assert ids.index("P4-C05") < ids.index("P5-C01"), "slices in order"
+    assert len(ids) == len(set(ids)), "no chunk counted twice"

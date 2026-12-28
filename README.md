@@ -15,6 +15,11 @@ human, and runs with no data leaving the laptop. This is a learning project, not
 legal advice.
 
 **Status (2026-12-28):** slice 1 complete: base model chosen (Qwen3.5-0.8B) and the whole pipeline checked end to end. Slice 2 (train and measure) is planned: its [requirements](requirements/requirements-002.md), [108 test cases](test-cases/test-cases-002.md) and [build plan](specs-002/implementation-guide.md) are approved, and its [design review](design-review/design-review-002.html) found and fixed a plan that would not have fitted in memory. The build has started: a first [spike](notebook/2026-12-28-01.md) proved the new training step works (its learning signal matches an independent calculation to 4 parts in a million) and measured it: 6 trained layers fit at 5.3 GB, about 5.8 seconds a step; 8 do not. The
+training tools are now built and tested: a [memory test and a practice "tracer" run](build/handovers/P5-C01.md)
+that trains, saves copies and scores a copy with the real exam, with a guard that stops
+training above 6.5 GB. A first 2-step practice run went through every stage; its score
+is marked "trial, not evidence", because two steps on twelve practice examples prove the
+pipe works, not that the model learned. The
 evaluation tool works and now marks answers strictly (a wrong field, a missing box
 or a second sentence makes an answer count as wrong, and any date in an answer is
 flagged), a first model runs on the laptop, and the owner has run a first practice
@@ -72,12 +77,12 @@ Pick the path that fits you:
 
 | Measure | Now |
 |---|---|
-| Build chunks done | 21 of 21 (4 of 4 phases complete) |
-| Automated tests | 626 passing |
-| Independent review passes | 63 passes over 21 chunks; 136 serious findings caught and fixed before commit |
-| Learning entries | 33, plus 1 film |
+| Build chunks done | 22 of 48 (5 of 8 phases complete) |
+| Automated tests | 690 passing |
+| Independent review passes | 66 passes over 22 chunks; 141 serious findings caught and fixed before commit |
+| Learning entries | 34, plus 1 film |
 | Training runs logged | 2 |
-| Commits | 103 |
+| Commits | 107 |
 
 **Build log.** Each chunk is reviewed by an independent reviewer until a pass finds nothing serious; the numbers show the serious findings each pass found.
 
@@ -104,6 +109,33 @@ Pick the path that fits you:
 | P4-C03 | Owner runs the bake-off | 6 → 2 → 1 → 0 | [handover](build/handovers/P4-C03.md) |
 | P4-C04 | Comparison and choice | 7 → 4 → 0 → 3 → 1 → 0 | [handover](build/handovers/P4-C04.md) |
 | P4-C05 | End-to-end closure | 7 → 2 → 1 → 0 | [handover](build/handovers/P4-C05.md) |
+| P5-C01 | Spike and tracer: our training step, memory guard, train, save, score | 4 → 1 → 0 | [handover](build/handovers/P5-C01.md) |
+| P6-C01 | Example checks and near-copy filter | not started |  |
+| P6-C02 | Spot-check flow | not started |  |
+| P6-C03 | Mix, sector and freeze tooling | not started |  |
+| P6-C04 | Batches 1 to 5 (P6-C08 ends with the freeze) | not started |  |
+| P6-C05 | Batches 1 to 5 (P6-C08 ends with the freeze) | not started |  |
+| P6-C06 | Batches 1 to 5 (P6-C08 ends with the freeze) | not started |  |
+| P6-C07 | Batches 1 to 5 (P6-C08 ends with the freeze) | not started |  |
+| P6-C08 | Batches 1 to 5 (P6-C08 ends with the freeze) | not started |  |
+| P6-C09 | Memory test on the real lines (owner) | not started |  |
+| P7-C01 | Run machinery | not started |  |
+| P7-C02 | Selection rule | not started |  |
+| P7-C03 | Runs 1 to 3 (owner) | not started |  |
+| P7-C04 | Runs 1 to 3 (owner) | not started |  |
+| P7-C05 | Runs 1 to 3 (owner) | not started |  |
+| P7-C06 | Run 4 (owner, one change) | not started |  |
+| P7-C07 | Choose the adapter | not started |  |
+| P8-C01 | Test-set tooling and sealing | not started |  |
+| P8-C02 | Test batches 1 to 5 (owner judges) | not started |  |
+| P8-C03 | Test batches 1 to 5 (owner judges) | not started |  |
+| P8-C04 | Test batches 1 to 5 (owner judges) | not started |  |
+| P8-C05 | Test batches 1 to 5 (owner judges) | not started |  |
+| P8-C06 | Test batches 1 to 5 (owner judges) | not started |  |
+| P8-C07 | Build and seal the test set | not started |  |
+| P8-C08 | Final-report tooling and dress rehearsal | not started |  |
+| P8-C09 | Owner runs the final test | not started |  |
+| P8-C10 | End-to-end closure, slices 1 and 2 | not started |  |
 <!-- stats:end -->
 
 ---
@@ -196,6 +228,7 @@ measurement):
 | | Result |
 |---|---|
 | Training memory | Batch size 4 ran out of memory; batch 1 with gradient checkpointing and 8 layers peaked at 6.4 GB |
+| Our own training step, 2 practice steps, 6 layers | about 12 s a step on short practice lines; peak 4.35 GB, read four times a second |
 | Training time | 12 minutes for 300 steps; trainable share 0.24%; adapter 7.2 MB |
 | Validation loss | 1.003 at the start, 0.149 at the end, still falling |
 | Held-out label accuracy | 5 of 20 untrained (it said "high-risk" every time); 16 of 20 after training |
@@ -275,6 +308,10 @@ Kept here on purpose: these are the most useful lessons.
   was changed: the number precision. In 32-bit the two calculations agreed to 4 parts in
   a million, so the gap was rounding, not a bug. The same spike found mlx holding 3 to 5 GB
   of freed memory that the Mac still counted; capping it is now part of the design.
+- **A safety guard that looks once a second can blink.** The first real practice run
+  showed mlx's own memory peak (3.95 GB) above anything the guard had seen reading
+  memory once a second (3.49 GB). The guard now reads four times a second and also
+  stops on mlx's own figure; read that way, the same run peaked at 4.35 GB.
 - **A safety check you must remember to run is not a check.** The confidentiality
   guard started as a word list run by hand; reviews found that file names with
   spaces and lines starting "++" slipped past it. It is now a git pre-commit hook

@@ -190,12 +190,22 @@ training step of our own that reads the exam instructions without learning from 
 from the case and answer, so the model still sees exactly the exam's words. All 19 themes were
 fixed. The first build chunk is now a small experiment proving that step works.
 
+**The spike and the training tools (28 December).** The experiment passed: our step's
+learning signal matched an independent calculation to 4 parts in a million, and 6 trained
+layers fit at 5.3 GB. Then the tools were built: a memory test you start yourself (it
+refuses to run until you have written your prediction), a short practice "tracer" run
+that trains, saves copies and scores a copy with the real exam, and a guard that stops
+training above 6.5 GB. The first real practice run caught a blind spot in that guard (it
+looked once a second and missed a short memory peak); it now looks four times a second
+and also listens to mlx's own figure. Practice scores are marked "trial, not evidence".
+
 ## What comes next
 
-- **Slice 2, the build:** the spike passed on 28 December. Our training step works, and
-  6 trained layers fit (you chose 6, then 4, then 1). Next come the rest of the first chunk
-  (a 20-step tracer run you start yourself), then the training examples, the runs and the
-  final test. The before-and-after score is the project's result.
+- **Your turn:** write your memory-test prediction, run the memory test (about 2
+  minutes), then the 20-step tracer (about 3 minutes). Entry
+  [033](033-reading-a-training-run.md) shows how to read what you see.
+- **Then:** the training examples, the four real runs and the final test. The
+  before-and-after score is the project's result.
 
 ## Where to go deeper
 
