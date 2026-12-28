@@ -1,0 +1,123 @@
+"""P5-C01 acceptance: the owner's two commands, end to end (ADR-021, ADR-023, ADR-013).
+
+`train memory-test --lines fixture` and `train tracer` run with a stand-in child
+process (tests/fixtures/training/fake_child.py) that prints the real child's JSON
+lines, so the parent is tested for real: notebook gate, line building, watchdog on
+the physical footprint, loss.csv, step folders, fingerprints and records.
+"""
+
+import csv
+import hashlib
+import json
+import sys
+
+import pytest
+from conftest import ROOT
+
+from lab import train
+
+FAKE = [sys.executable, str(ROOT / "tests" / "fixtures" / "training" / "fake_child.py")]
+
+PREDICTION = """memory-test: 01
+change: none
+## Prediction
+I expect 6 layers to stay under 6.5 GB, at about 5.3 GB.
+"""
+
+
+@pytest.fixture
+def paths(tmp_path):
+    p = train.Paths(tmp_path)
+    p.notebook.mkdir(parents=True)
+    return p
+
+
+def run(paths, *argv, child=FAKE):
+    return train.main(list(argv), paths=paths, child=child)
+
+
+def test_memory_test_refuses_without_a_notebook_prediction(paths, capsys):
+    assert run(paths, "memory-test", "--lines", "fixture") == 1
+    err = capsys.readouterr().err
+    assert "memory-test: 01" in err and "prediction" in err
+    assert not paths.results.exists()
+
+
+def test_memory_test_refuses_an_empty_prediction(paths, capsys):
+    (paths.notebook / "2026-12-29-01.md").write_text("memory-test: 01\nchange: none\n## Prediction\n\n")
+    assert run(paths, "memory-test", "--lines", "fixture") == 1
+    assert "prediction" in capsys.readouterr().err
+
+
+def test_fixture_memory_test_writes_its_record_and_notebook_result(paths, capsys):
+    entry = paths.notebook / "2026-12-29-01.md"
+    entry.write_text(PREDICTION)
+    assert run(paths, "memory-test", "--lines", "fixture") == 0
+    out = capsys.readouterr().out
+    assert "passed" in out and "6.5 GB" in out
+
+    record = json.loads((paths.results / "memory-test-01.json").read_text())
+    assert record["pass"] is True and record["status"] == "complete"
+    assert record["line_source"] == "fixture"
+    assert record["settings"]["layers"] == 6 and record["settings"]["cache_limit_gb"] == 0.25
+    assert record["limit_gb"] == 6.5
+    assert len(record["steps"]) == 10
+    assert all({"step", "train_loss", "peak_memory_gb", "footprint_gb", "seconds"} <= set(s)
+               for s in record["steps"])
+    assert len(record["lines_sha256"]) == 64
+    assert record["tested_length"] == {"line_tokens": 4904, "learning_tokens": 362}
+    text = json.dumps(record)
+    assert str(paths.root) not in text, "no absolute local paths in a committed record"
+
+    notebook = entry.read_text()
+    assert notebook.startswith(PREDICTION), "the owner's words are kept as written"
+    assert "## Result" in notebook and "passed" in notebook
+
+    assert run(paths, "memory-test", "--lines", "fixture") == 1, "test 02 needs its own entry"
+
+
+def test_frozen_lines_wait_for_the_frozen_training_set(paths, capsys):
+    (paths.notebook / "2026-12-29-01.md").write_text(PREDICTION)
+    assert run(paths, "memory-test", "--lines", "frozen") == 1
+    assert "frozen training set" in capsys.readouterr().err
+
+
+def test_tracer_trains_saves_two_copies_and_logs_the_loss(paths, capsys):
+    assert run(paths, "tracer", "--steps", "20", "--save-every", "10") == 0
+    work = paths.work / "tracer"
+    with (work / "loss.csv").open() as f:
+        rows = list(csv.DictReader(f))
+    assert [r["step"] for r in rows] == [str(n) for n in range(1, 21)]
+    assert list(rows[0]) == ["step", "train_loss", "val_loss", "peak_memory_gb", "seconds"]
+    assert rows[9]["val_loss"] and not rows[8]["val_loss"]
+
+    run_record = json.loads((work / "run.json").read_text())
+    assert run_record["status"] == "complete"
+    assert [c["step"] for c in run_record["copies"]] == [10, 20]
+    for copy in run_record["copies"]:
+        folder = work / "adapters" / f"step-{copy['step']:04d}"
+        assert sorted(p.name for p in folder.iterdir()) == ["adapter_config.json", "adapters.safetensors"]
+        expected = hashlib.sha256(
+            (folder / "adapters.safetensors").read_bytes() + (folder / "adapter_config.json").read_bytes()
+        ).hexdigest()
+        assert copy["adapter_sha256"] == expected
+    out = capsys.readouterr().out
+    assert "step-0020" in out and "never counted" in out
+
+
+def test_the_watchdog_stops_a_child_above_the_limit(paths, monkeypatch, capsys):
+    monkeypatch.setenv("FAKE_CHILD_HOLD_MB", "200")
+    monkeypatch.setattr(train, "LIMIT_GB", 0.3)
+    assert run(paths, "tracer", "--steps", "20", "--save-every", "10") == 1
+    record = json.loads((paths.work / "tracer" / "run.json").read_text())
+    assert record["status"] == "stopped-memory"
+    assert "physical footprint" in record["stop_reason"]
+    assert "stopped" in capsys.readouterr().err
+
+
+def test_a_child_error_is_recorded_as_crashed(paths, monkeypatch, capsys):
+    monkeypatch.setenv("FAKE_CHILD_FAIL", "1")
+    assert run(paths, "tracer", "--steps", "2", "--save-every", "1") == 1
+    record = json.loads((paths.work / "tracer" / "run.json").read_text())
+    assert record["status"] == "crashed"
+    assert "exam instructions" in record["stop_reason"]
