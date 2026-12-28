@@ -1,0 +1,393 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI Act Lab — Design Review 002</title>
+<style>
+/* ── Reset & Base ── */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { font-size: 16px; -webkit-font-smoothing: antialiased; }
+
+body {
+  font-family: "ET Book", Palatino, "Palatino Linotype", "Book Antiqua", Georgia, serif;
+  color: #111;
+  background: #fffff8;
+  line-height: 1.6;
+  padding: 2rem 1rem 6rem;
+  max-width: 1480px;
+  margin: 0 auto;
+}
+
+/* ── Typography ── */
+h1 {
+  font-size: 2.4rem;
+  font-weight: 400;
+  letter-spacing: -0.02em;
+  margin-bottom: 0.4rem;
+  color: #111;
+}
+
+h2 {
+  font-size: 1.5rem;
+  font-weight: 400;
+  font-style: italic;
+  margin-top: 3rem;
+  margin-bottom: 1rem;
+  color: #111;
+  border-bottom: 1px solid #ccc;
+  padding-bottom: 0.3rem;
+}
+
+h3 {
+  font-size: 1.15rem;
+  font-weight: 600;
+  margin-top: 2rem;
+  margin-bottom: 0.6rem;
+  color: #333;
+}
+
+p, li {
+  font-size: 1rem;
+  line-height: 1.7;
+  margin-bottom: 0.8rem;
+  max-width: 640px;
+}
+
+ul, ol { padding-left: 1.4rem; margin-bottom: 1.2rem; }
+li { margin-bottom: 0.4rem; }
+
+.subtitle {
+  font-size: 1.1rem;
+  font-style: italic;
+  color: #555;
+  margin-bottom: 2.5rem;
+  max-width: 640px;
+}
+
+.date {
+  font-size: 0.9rem;
+  color: #888;
+  margin-bottom: 0.2rem;
+}
+
+/* ── Floating TOC (Left Side) ── */
+nav.toc {
+  position: fixed;
+  top: 2rem;
+  left: 2rem;
+  width: 220px;
+  max-height: calc(100vh - 4rem);
+  overflow-y: auto;
+  background: #fffff8;
+  border-right: 2px solid #ddd;
+  padding: 1rem 1rem 1rem 0;
+  font-size: 0.82rem;
+  line-height: 1.6;
+  z-index: 100;
+}
+
+nav.toc .toc-title {
+  font-weight: 600;
+  font-size: 0.75rem;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: #999;
+  margin-bottom: 0.6rem;
+}
+
+nav.toc a {
+  color: #555;
+  text-decoration: none;
+  display: block;
+  padding: 0.15rem 0;
+  transition: color 0.15s;
+}
+
+nav.toc a:hover { color: #111; }
+nav.toc a.active { color: #111; font-weight: 600; }
+nav.toc .toc-h3 { padding-left: 0.8rem; font-size: 0.78rem; color: #888; }
+nav.toc .toc-h3:hover { color: #555; }
+
+/* Offset main content for left TOC */
+main {
+  margin-left: 260px;
+}
+
+/* ── Sidenotes (Right Margin) ── */
+.sidenote {
+  float: right;
+  clear: right;
+  width: 220px;
+  margin-right: -260px;
+  font-size: 0.82rem;
+  line-height: 1.5;
+  color: #666;
+  padding-left: 1rem;
+  border-left: 2px solid #e0e0e0;
+}
+
+/* ── Tables (Few's principles) ── */
+table {
+  border-collapse: collapse;
+  margin: 1.5rem 0 2rem;
+  font-size: 0.92rem;
+  line-height: 1.5;
+  width: auto;
+  min-width: 480px;
+}
+
+thead th {
+  text-align: left;
+  font-weight: 600;
+  padding: 0.5rem 1rem 0.5rem 0;
+  border-bottom: 2px solid #333;
+  color: #111;
+}
+
+tbody td {
+  padding: 0.45rem 1rem 0.45rem 0;
+  border-bottom: 1px solid #e8e8e8;
+  vertical-align: top;
+}
+
+tbody tr:last-child td { border-bottom: 2px solid #333; }
+tbody tr:nth-child(even) { background: #f9f9f4; }
+
+caption {
+  font-style: italic;
+  font-size: 0.88rem;
+  color: #666;
+  text-align: left;
+  margin-bottom: 0.4rem;
+}
+
+/* ── Requirement Blocks ── */
+.req {
+  background: #f7f7f0;
+  border-left: 3px solid #999;
+  padding: 0.8rem 1rem;
+  margin: 1rem 0 1.2rem;
+  max-width: 640px;
+}
+
+.req-id {
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: #888;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  margin-bottom: 0.2rem;
+}
+
+.req p { margin-bottom: 0.3rem; }
+
+/* ── Priority Chips (MoSCoW) ── */
+.priority {
+  display: inline-block;
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  padding: 0.1rem 0.45rem;
+  border-radius: 2px;
+  vertical-align: middle;
+  margin-left: 0.4rem;
+}
+
+.priority.must { background: #111; color: #fff; }
+.priority.should { background: #bbb; color: #fff; }
+.priority.could { background: #e8e8e0; color: #666; }
+.priority.wont { background: #fff; color: #999; border: 1px solid #ccc; }
+
+/* ── Responsive ── */
+@media (max-width: 1200px) {
+  nav.toc {
+    position: static;
+    width: 100%;
+    max-height: none;
+    border-right: none;
+    border-bottom: 1px solid #ddd;
+    padding: 1rem 0;
+    margin-bottom: 2rem;
+  }
+  main { margin-left: 0; }
+  .sidenote {
+    float: none;
+    width: 100%;
+    margin: 0.8rem 0;
+    padding: 0.6rem 0 0.6rem 1rem;
+  }
+}
+
+/* ── Test Case Components (/gvm-test-cases) ── */
+.test-case {
+  background: #f7f7f0;
+  border-left: 3px solid #669;
+  padding: 0.8rem 1rem;
+  margin: 1rem 0 1.2rem;
+  max-width: 640px;
+}
+
+.tc-id {
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: #888;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  margin-bottom: 0.2rem;
+}
+
+.tc-name {
+  font-weight: 600;
+  margin-bottom: 0.5rem;
+  color: #333;
+}
+
+.tc-bdd p {
+  margin-bottom: 0.2rem;
+  padding-left: 1rem;
+}
+
+.tc-trace {
+  font-size: 0.78rem;
+  color: #999;
+  margin-top: 0.4rem;
+  font-style: italic;
+}
+
+.tc-detail {
+  font-size: 0.9rem;
+  margin-top: 0.6rem;
+  padding-top: 0.6rem;
+  border-top: 1px solid #e0e0e0;
+}
+
+.tc-detail h4 {
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: #666;
+  margin-bottom: 0.3rem;
+}
+
+.health-issue {
+  background: #fff8f0;
+  border-left: 3px solid #e8a850;
+  padding: 0.8rem 1rem;
+  margin: 1rem 0 1.2rem;
+  max-width: 640px;
+}
+
+.health-issue.acknowledged {
+  opacity: 0.6;
+  border-left-color: #ccc;
+}
+
+/* ── Open Questions ── */
+.open-question {
+  background: #fff8f0;
+  border-left: 3px solid #e8a850;
+  padding: 0.8rem 1rem;
+  margin: 1rem 0 1.2rem;
+  max-width: 640px;
+}
+
+.oq-context {
+  font-size: 0.88rem;
+  color: #888;
+  font-style: italic;
+}
+
+/* ── Inline Code ── */
+code {
+  font-family: "Menlo", "Consolas", "Monaco", monospace;
+  font-size: 0.88rem;
+  background: #f0f0e8;
+  padding: 0.1rem 0.35rem;
+  border-radius: 2px;
+}
+
+/* ── GVM Attribution (per shared rule 24) ── */
+.gvm-attribution {
+  font-size: 0.75rem;
+  color: #999;
+  font-style: italic;
+  text-align: center;
+  margin-top: 3rem;
+  margin-bottom: 0;
+  max-width: none;
+}
+  </style>
+</head>
+<body>
+<nav class="toc" id="toc"><div class="toc-title">Contents</div></nav>
+<main>
+<p class="date">December 2026</p><h1>AI Act Lab</h1>
+<p class="subtitle">Design review of slice 2 (train and measure). Six independent reviewers, each looking for one class of defect only, read all four slice 2 specs. Their 78 raw findings are consolidated here into 19 themes. The most serious claims were checked by hand against the installed mlx-lm source before this report was written.</p>
+<table><caption>Table 1 — Document metadata</caption><thead><tr><th>Field</th><th>Value</th></tr></thead><tbody><tr><td>Date</td><td>2026-12-27</td></tr><tr><td>Scope</td><td><code>specs-002/</code> (4 documents) against <code>requirements/requirements-002.md</code> and <code>test-cases/test-cases-002.md</code>. Round 1 for slice 2, full review, liberal criterion.</td></tr><tr><td>Status</td><td>triaged by the owner (2026-12-27 and 2026-12-28); all fixes applied and re-checked</td></tr></tbody></table>
+<h2 id="verdict">Verdict</h2><p><strong>Build with caveats.</strong> Given after the owner's triage, not before. All 19 themes and all 6 re-check findings are fixed in the specs (2026-12-28). One caveat is a build input, not a footnote:</p><ul><li><strong>The spike in P5-C01 must pass before any training example is written.</strong> Our training step depends on mlx-lm's layers accepting a carried cache in training mode, and on the gradient test passing. This is unproven. If either fails, slice 2 stops and the owner is brought options (cross-cutting ADR-023).</li><li>Training time is not yet known. The spike measures it; above a 10-hour projected run, the owner decides before run 1.</li></ul>
+<h2 id="owner-triage">Owner triage</h2><table><caption>Owner triage — decisions</caption><thead><tr><th>Decision</th><th>Choice</th></tr></thead><tbody><tr><td>T1 approach to memory and time</td><td>A training step of our own: the exam instructions are read without learning from them, then the model learns from the case and answer (D-S2-21). Chosen over short training instructions and over cutting the exam prompt.</td></tr><tr><td>T2 to T4 (critical)</td><td>Fix all three</td></tr><tr><td>T5 to T17 (important)</td><td>Fix all as recommended</td></tr><tr><td>T18, T19 (minor)</td><td>Fix both now</td></tr><tr><td>Re-check findings N1 to N6</td><td>Fix all six</td></tr></tbody></table><table><caption>Owner triage — themes</caption><thead><tr><th>Theme</th><th>Severity</th><th>Disposition</th><th>Where fixed</th></tr></thead><tbody><tr><td>T1 Training on 5,000-token lines will not fit in 8 GB or run in reasonable time</td><td>Critical</td><td>Fixed</td><td>cross-cutting ADR-023 (supersedes ADR-012); guide P5-C01 spike</td></tr><tr><td>T2 The 6.5 GB memory stop has nothing to read</td><td>Critical</td><td>Fixed</td><td>cross-cutting ADR-023</td></tr><tr><td>T3 The final-test path cannot run and does not guard the result</td><td>Critical</td><td>Fixed</td><td>domain ADR-018</td></tr><tr><td>T4 The seal fails open</td><td>Critical</td><td>Fixed</td><td>domain ADR-018, <code>lab/seal.py</code></td></tr><tr><td>T5 Saved copies cannot be loaded as written</td><td>Important</td><td>Fixed</td><td>cross-cutting ADR-013</td></tr><tr><td>T6 The memory test is on fixture lines, so it will refuse run 1</td><td>Important</td><td>Fixed</td><td>cross-cutting ADR-010; domain ADR-021; guide P6-C09</td></tr><tr><td>T7 The token-match test could pass while training differs</td><td>Important</td><td>Fixed</td><td>cross-cutting ADR-024 (supersedes ADR-011)</td></tr><tr><td>T8 Run limits and counting have loopholes</td><td>Important</td><td>Fixed</td><td>domain ADR-021; cross-cutting run record, notebook header</td></tr><tr><td>T9 The selection-rule guard does not protect the rule</td><td>Important</td><td>Fixed</td><td>domain ADR-019; cross-cutting selection contract</td></tr><tr><td>T10 Training does not provably use the frozen set or the pinned model</td><td>Important</td><td>Fixed</td><td>cross-cutting ADR-023, ADR-024</td></tr><tr><td>T11 Test-set leakage is reported, not enforced, and training could change after test drafting</td><td>Important</td><td>Fixed</td><td>domain ADR-017, ADR-018</td></tr><tr><td>T12 Two measures do not match the requirements</td><td>Important</td><td>Fixed</td><td>domain ADR-022</td></tr><tr><td>T13 Example checks miss rules and cannot reach 500</td><td>Important</td><td>Fixed</td><td>domain ADR-015 to ADR-017</td></tr><tr><td>T14 The tracer chunk cannot run as described, and is not testable on its own</td><td>Important</td><td>Fixed</td><td>domain ADR-020, ADR-021; guide P5-C01, P7-C01</td></tr><tr><td>T15 Module structure and the end-to-end check are hand-waved</td><td>Important</td><td>Fixed</td><td>cross-cutting layout; domain ADR-025; guide wiring matrix</td></tr><tr><td>T16 The once-only final test is its first real end-to-end run</td><td>Important</td><td>Fixed</td><td>guide P8-C08, P8-C09</td></tr><tr><td>T17 A shorter-prompt fallback would trade away honesty without saying so</td><td>Important</td><td>Fixed</td><td>cross-cutting ADR-023; domain ADR-022</td></tr><tr><td>T18 Adapters and work files are protected by .gitignore only</td><td>Minor</td><td>Fixed</td><td>cross-cutting commit guard</td></tr><tr><td>T19 Small gaps</td><td>Minor</td><td>Fixed</td><td>cross-cutting ADR-013; domain ADR-022; test case TC-R2-TR-8-03</td></tr><tr><td>N1 Gradient checkpointing gives silently wrong gradients with a carried cache</td><td>Critical</td><td>Fixed</td><td>No checkpointing in the learning part unless each layer has its own cache copy; a gradient test against a plain full pass (cross-cutting ADR-023, spike)</td></tr><tr><td>N2 The dress rehearsal is refused by the spec's own rules</td><td>Critical</td><td>Fixed</td><td>Rehearsal mode under <code>work/rehearsal/</code> with its own fingerprints, use record and selection (domain ADR-018)</td></tr><tr><td>N3 A killed final scoring allows unlimited retries; re-score command unnamed</td><td>Important</td><td>Fixed</td><td>A dangling <code>started</code> counts as failed, one retry only; <code>evaluate --final --rescore</code> (domain ADR-018)</td></tr><tr><td>N4 The watchdog's memory measure is unnamed</td><td>Important</td><td>Fixed</td><td>Physical footprint, compared with mlx's own peak in the spike (cross-cutting ADR-023)</td></tr><tr><td>N5 Nobody writes <code>adapter_config.json</code></td><td>Important</td><td>Fixed</td><td>The child sets up LoRA and writes the config itself (cross-cutting ADR-023)</td></tr><tr><td>N6 Stale references to superseded ADRs; old tag name in two tests</td><td>Important</td><td>Fixed</td><td>References corrected; tests use <code>hidden-instruction</code></td></tr></tbody></table><p>None deferred, none dismissed.</p><h3 id="re-check">Re-check after the fixes</h3><p>An independent reviewer checked every theme against the revised specs. 17 were resolved and 2 partly resolved (T3, T16). It also found six new problems introduced by the fixes (N1 to N6, above). The worst, N1, was found with a small gradient experiment: with checkpointing on, the computed gradient was 30 where the true value is 10. The owner chose to fix all six, and they are fixed in the specs.</p>
+<h2 id="executive-summary">Executive Summary</h2>
+<table><caption>Table 2 — Executive Summary</caption><thead><tr><th></th><th></th></tr></thead><tbody><tr><td>Panels run</td><td>A requirements coverage, B interface contracts, C structural soundness, D implementability, E security and integrity, F quality attributes</td></tr><tr><td>Utility tree (Panel F)</td><td>Branches: memory, time, comparability. High-importance, high-risk leaves: (1) a 5,000-token training step stays under 6.5 GB; (2) four runs and their scoring fit a schedule the owner can keep; (3) added by Panel F: before and after stay comparable if the memory fallback is used. All three were confirmed.</td></tr><tr><td>Raw findings</td><td>78 (A 16, B 18, C 12, D 13, E 13, F 6)</td></tr><tr><td>Themes</td><td>19: Critical 4, Important 13, Minor 2</td></tr><tr><td>Capture-recapture</td><td>Pairwise Lincoln-Petersen estimates over themes range from 14 to 18 (mean about 16). 19 themes were found, so coverage is estimated above 90%. A second full round is optional, but a focused re-check of the T1 redesign is recommended, because it changes the training design.</td></tr><tr><td>Hand-check of quotes</td><td>Six quoted lines were checked against the files and found verbatim. Three mlx-lm claims were checked in the source: progress lines lack peak memory, recurrent layers fall back to a token loop in training, and saves use flat numbered files.</td></tr><tr><td>Biggest risk</td><td>T1: the planned training cannot fit in memory or time as designed. Found by Panel F, confirmed by Panel D and by hand.</td></tr></tbody></table>
+<h2 id="requirements-coverage-matrix">Requirements Coverage Matrix</h2><p>22 covered, 16 partial, 0 missing (Panel A).</p><table><caption>Table 3 — Requirements Coverage Matrix</caption><thead><tr><th>Requirement</th><th>Status</th><th>Gap</th></tr></thead><tbody><tr><td>R2-TD-2, TD-5 to TD-9, TD-11, TD-12</td><td>Covered</td><td></td></tr><tr><td>R2-TD-1, TD-3, TD-4, TD-10</td><td>Partial</td><td>Review records need an article, top-up to 500, spot-check fixes, eight-sector freeze, name check (T13, T19)</td></tr><tr><td>R2-TR-8</td><td>Covered</td><td></td></tr><tr><td>R2-TR-1 to TR-7</td><td>Partial</td><td>Memory and time (T1, T2, T6), saved copies (T5), run limits (T8), selection guard (T9), pinned model (T10)</td></tr><tr><td>R2-TS-1, TS-2, TS-5</td><td>Covered</td><td></td></tr><tr><td>R2-TS-3, TS-4, TS-6</td><td>Partial</td><td>Leakage enforced, use record, one adapter per test set (T3, T11)</td></tr><tr><td>R2-ME-1 to ME-4, ME-6 to ME-8</td><td>Covered</td><td></td></tr><tr><td>R2-ME-5</td><td>Partial</td><td>Measure is per citation, not per answer (T12)</td></tr><tr><td>R2-LG-2 to LG-4</td><td>Covered</td><td></td></tr><tr><td>R2-LG-1</td><td>Partial</td><td>Final-test notebook entry and prediction format (T8, T16)</td></tr></tbody></table>
+<h2 id="themes">Themes</h2><p>Each theme lists the panel findings it merges. A theme found by two or more panels independently is marked with its panel count.</p>
+<h3 id="t1-training-on-5-000-token-lines-will-not-fit-in-8-gb-or-run-in-reasonable-time">T1 (Critical, 2 panels). Training on 5,000-token lines will not fit in 8 GB or run in reasonable time — F-1, F-2, F-4, D-6</h3><p>18 of the model's 24 layers are recurrent ('linear attention'). In training mode mlx-lm runs them as a Python loop over every token (<code>use_kernel=not self.training</code>, checked in <code>qwen3_5.py:193</code>), and back-propagation keeps a 16×128×128 state per token: about 5 GB for one trained layer at 5,000 tokens. The output layer adds at least 2.5 GB (5,025 tokens × 248,320 vocabulary × 2 bytes), and gradient checkpointing does not cover it. The practice run already peaked at 6.4 GB on lines of at most 427 tokens. Time: at the practice speed (about 100 tokens a second) a 900-step run is about 12.5 hours, 50 hours for four. The planned fallback (8 layers, then 4, then a shorter prompt) cannot close the gap: 8 layers is already the start, and fitting by shortening alone would cut the prompt to almost nothing. <strong>Fix:</strong> Owner decision (below). Recommended: a spike as the very first chunk, with a training step of our own that reads the fixed exam instructions without learning from them (fast kernel, no stored state), then learns only from the case and answer, computing the output layer only on answer positions. The model still reads exactly the exam's tokens, so trained-equals-measured holds; the report states that learning does not flow back through the instructions. Add 'train the last layer only' as a fallback rung before any prompt change.</p>
+<h3 id="t2-the-6-5-gb-memory-stop-has-nothing-to-read">T2 (Critical, 3 panels). The 6.5 GB memory stop has nothing to read — B-2, D-1, F-3, D-13</h3><p>mlx-lm's printed progress lines carry step, loss, tokens per second and token count only (<code>cli_ui.py:211</code>); peak memory goes only to a Python callback, which <code>lora.run()</code> replaces. The first report comes after 10 steps, and an out-of-memory kill can come at step 1; a Metal out-of-memory may exit with status 1, not a signal. <strong>Fix:</strong> <code>lab.train</code> runs a child module of our own that calls mlx-lm's train function with a callback printing one JSON line per step (step, losses, peak). The parent also polls the child's process memory about once a second and stops it at the limit. Abnormal exits, and known out-of-memory error text, are recorded as <code>stopped-memory</code>.</p>
+<h3 id="t3-the-final-test-path-cannot-run-and-does-not-guard-the-result">T3 (Critical, 5 panels). The final-test path cannot run and does not guard the result — B-3, B-4, B-10, C-2, D-7, E-2, E-8, A-3</h3><p>The untrained baseline has no adapter, so the hash check refuses it; 'same model' is the registry name, identical for both, so the second scoring is refused. The runner has no option to point at the test file. Both the runner and the evaluation take <code>--final</code>, so one scoring logs twice. The use record is written at an unstated moment, so a crash leaves a blocked retry or an unlogged use. A different adapter could be scored after the result is seen; a re-score could follow a parser change made after seeing answers. <strong>Fix:</strong> The runner alone writes the use record: 'started' before generation, 'finished' or 'failed' after. Per test-set hash, at most one untrained entry and one adapter entry, ever, keyed by adapter hash ('none' for the baseline). <code>--gold</code> points at the test file. The evaluation only checks a matching record. A re-score re-evaluates the saved answers into a new folder, records the code commit before and after, and publishes both numbers. The chosen adapter is recomputed by <code>choose()</code>, not read from Markdown.</p>
+<h3 id="t4-the-seal-fails-open">T4 (Critical, 2 panels). The seal fails open — C-3, E-1</h3><p>The seal is one flag in a side file. A copied or renamed test file with no meta, or with the flag removed, scores freely; the hidden child-run command takes any case file. <strong>Fix:</strong> Enforce in the one case loader both tools share, by content: any file holding <code>T-</code> ids, or descriptions whose hash is in the committed test-set hash list, is sealed. Tests for copy, rename, removed flag and the child-run path.</p>
+<h3 id="t5-saved-copies-cannot-be-loaded-as-written">T5 (Important, 2 panels). Saved copies cannot be loaded as written — B-1, D-2</h3><p>mlx-lm saves flat files (<code>0000300_adapters.safetensors</code>) beside one config; loading needs a folder holding <code>adapter_config.json</code> and <code>adapters.safetensors</code>. <strong>Fix:</strong> <code>lab.train</code> builds <code>step-SSSS/</code> folders (renamed weights plus a config copy) and hashes weights and config together (E-9).</p>
+<h3 id="t6-the-memory-test-is-on-fixture-lines-so-it-will-refuse-run-1">T6 (Important, 5 panels). The memory test is on fixture lines, so it will refuse run 1 — A-1, B-5, C-6, D-5, F-5, C-11</h3><p>Runs are refused unless a passing memory test matches the maximum sequence length, which is fixed only at the freeze; the only memory test uses fixture lines in P5. The requirement asks for real training lines. The pass lives only in notebook prose. The line-length refusal cannot fire, because the maximum is defined as the longest line plus 64. <strong>Fix:</strong> A fixed length ceiling, used by the memory test and the freeze. The memory test writes <code>results/training/memory-test-NN.json</code>. A second, owner-run memory test on the 10 longest real lines after the freeze, with one validation pass and one save, gates run 1. Runs pass if the tested length is at least theirs.</p>
+<h3 id="t7-the-token-match-test-could-pass-while-training-differs">T7 (Important, 3 panels). The token-match test could pass while training differs — C-5, D-3, B-14</h3><p>Comparing two strings we tokenise ourselves does not exercise how mlx-lm joins and masks the lines. Read-only checks found mlx-lm's mask boundary 2 tokens earlier than the runner's prompt end, because it does not pass <code>enable_thinking=False</code>. Prompt-and-completion lines with a pre-rendered prompt would be wrapped twice. <strong>Fix:</strong> The test loads the written file through mlx-lm's own dataset code and compares the token ids with what generation receives. The contract becomes 'the training sequence starts with the runner's exact tokens'. The 2 extra learned tokens are accepted and stated. Use prompt-and-completion lines carrying the raw prompt.</p>
+<h3 id="t8-run-limits-and-counting-have-loopholes">T8 (Important, 4 panels). Run limits and counting have loopholes — C-1, B-9, A-5, A-10, D-10</h3><p>Only scored runs count, so unscored runs escape the limit of four. A repeat of a repeat passes. A killed parent leaves 'running' forever. Nothing refuses reuse of a run number or two changes in run 4. Run 4 cannot express a change other than the learning rate. The notebook prediction has no format a tool can check, and the memory test needs one too. <strong>Fix:</strong> Count runs from the folders, not a stored flag. Refuse a new run while a finished run is unscored. Refuse a repeat of a repeat, of a finished run with saved copies, or into an existing folder. A stale 'running' becomes 'crashed'. Add <code>--change name=value</code> (one only). A fixed notebook header (<code>run:</code>, <code>## Prediction</code>, <code>change:</code>), committed before the run, is checked for runs and memory tests.</p>
+<h3 id="t9-the-selection-rule-guard-does-not-protect-the-rule">T9 (Important, 4 panels). The selection-rule guard does not protect the rule — C-7, E-3, C-10, B-7, B-8, A-12</h3><p>'First commit before any score' still passes if the rule or <code>choose()</code> is edited after scores are seen. The selector's inputs are not all in <code>metrics.json</code>. The choice lives in a Markdown report, and the fallback flag is not carried into the final report. <strong>Fix:</strong> <code>train score</code> refuses unless the rule file and <code>lab/select.py</code> are committed and unchanged, and stamps their hashes into each scored copy; <code>select</code> checks them. Map each selector field to its source, and say how missing values are handled. <code>selection.json</code> is the source of truth: it needs every counted copy scored and is frozen once the test set is used. The final report states a fallback choice.</p>
+<h3 id="t10-training-does-not-provably-use-the-frozen-set-or-the-pinned-model">T10 (Important, 2 panels). Training does not provably use the frozen set or the pinned model — C-8, E-4, E-6</h3><p><code>train run</code> reads git-ignored files under <code>work/</code> that nothing verifies. Nothing makes the trainer load the pinned, hash-checked model snapshot rather than fetch by name. <strong>Fix:</strong> <code>train run</code> rebuilds the lines from the hash-checked frozen set and records the line-file hashes. It loads the local pinned snapshot after the slice 1 weight checks, offline, with no remote code.</p>
+<h3 id="t11-test-set-leakage-is-reported-not-enforced-and-training-could-change-after-test-drafting">T11 (Important, 2 panels). Test-set leakage is reported, not enforced, and training could change after test drafting — E-5, E-7, A-7</h3><p>The test set is sealed before the near-copy check runs, and nothing refuses a flagged case. Run 4's 'one change' could edit training examples after Claude has drafted test cases. <strong>Fix:</strong> Check each test batch for near-copies as it is drafted. <code>testset build</code> refuses flagged pairs. <code>--final</code> needs a passing report bound to the test, training and gold hashes. The training set is locked once any test batch is committed, so run 4 cannot change data.</p>
+<h3 id="t12-two-measures-do-not-match-the-requirements">T12 (Important, 3 panels). Two measures do not match the requirements — A-4, B-13, B-6, E-12</h3><p>R2-ME-5 asks for the share of answers citing a non-existent article; the reused measure counts citations, not answers. The paired interval exists only as rounded Markdown, so a low end of +0.4 reads as 0 and flips the gain verdict. Usable hand-offs might be parsed a second way in the final report. <strong>Fix:</strong> Add an answer-level invalid-citation share with its interval. Write <code>paired.json</code> unrounded. The evaluation emits per-case results with its one parser, and the report states how unreadable answers count.</p>
+<h3 id="t13-example-checks-miss-rules-and-cannot-reach-500">T13 (Important, 3 panels). Example checks miss rules and cannot reach 500 — A-2, D-9, A-13, D-12, D-8, B-16, B-17</h3><p>Slice 1 validation lets a review record have no article, against R2-TD-4. Batches are filtered after writing, so fewer than 500 survive, with no top-up rule. There is no step to fix the one tolerated wrong example. The eight-sectors rule is not a freeze condition. Sector names are not listed. The gold checks have no prefix or spread parameters. Two tag names exist for one idea. <strong>Fix:</strong> Add 'review needs an article' with its removal reason. Top each batch up to 100 kept before sampling. Fixes to single records are recorded in the spot-check file. The freeze checks eight sectors. List the sector ids. Refactor <code>gold.py</code> with named parameters (id pattern, file stem, spread). Reuse <code>hidden-instruction</code>.</p>
+<h3 id="t14-the-tracer-chunk-cannot-run-as-described-and-is-not-testable-on-its-own">T14 (Important, 3 panels). The tracer chunk cannot run as described, and is not testable on its own — D-4, B-12, A-8</h3><p>No command runs 20 steps (the memory test is 10, and <code>train run</code> arrives in P7 and would refuse). A 5-case run is 'partial', and the evaluation refuses partial runs. Several of its listed tests need run machinery from P7. <strong>Fix:</strong> Add <code>train tracer --steps 20 --save-every 10</code>, never counted, ending at a trial score that allows partial runs in <code>work/</code> only. Move TC-R2-TR-1-01, -1-03 and -2-01 to -2-03 to P7-C01. P5-C01 now starts with the T1 spike.</p>
+<h3 id="t15-module-structure-and-the-end-to-end-check-are-hand-waved">T15 (Important, 3 panels). Module structure and the end-to-end check are hand-waved — C-4, C-9, B-15, A-9</h3><p>There is a likely import cycle (examples → runner → test set → examples). The end-to-end check has one guide constant, hard-coded step names, and requires every module to sit in that guide, so it fails from P5 until P8. The new wiring rows do not fit its rules. Some chunk dependencies are undeclared. <strong>Fix:</strong> Leaf modules: <code>lab/similarity.py</code> and <code>lab/seal.py</code>, with rendering kept in <code>lab/prompt.py</code>. Specify the guide list, slice 2 step names, row-to-step map, and a fixture mode per row that never touches the real use record. Correct the wiring rows and declare the missing dependencies.</p>
+<h3 id="t16-the-once-only-final-test-is-its-first-real-end-to-end-run">T16 (Important, 2 panels). The once-only final test is its first real end-to-end run — D-11, A-6</h3><p>The final path, the pairing and the report run for real for the first time on the sealed set. The final test has no notebook entry or owner-run record. <strong>Fix:</strong> A dress rehearsal in P8-C08 on a sealed copy of gold, with a separate use record. A final-test notebook entry with command, expected screen, duration and 'owner ran it'.</p>
+<h3 id="t17-a-shorter-prompt-fallback-would-trade-away-honesty-without-saying-so">T17 (Important). A shorter-prompt fallback would trade away honesty without saying so — F-6</h3><p>A much shorter prompt could weaken the untrained baseline and inflate the gain. It also breaks comparability with the bake-off. <strong>Fix:</strong> If ever used, the report shows the untrained model under both prompts and states the gain against the stronger one.</p>
+<h3 id="t18-adapters-and-work-files-are-protected-by-gitignore-only">T18 (Minor, 2 panels). Adapters and work files are protected by .gitignore only — E-11, A-11, E-13</h3><p>A test expects the commit guard to block adapters, but the guard blocks only spreadsheets. A forced add would pass. Records could hold local paths the guard does not catch. <strong>Fix:</strong> The guard rejects <code>adapters/</code>, <code>work/</code>, weight files and adapter configs, and warns if the private list is empty. Paths in records are repository-relative.</p>
+<h3 id="t19-small-gaps">T19 (Minor, 4 panels). Small gaps — E-9, E-10, A-14, A-15, A-16, B-18, C-12</h3><p>The adapter fingerprint omits its config. Session separation is a procedure, not a mechanism. Tests expect checks for untraced figures, missing intervals and loss-only notes. There is no named check for real organisation names. The <code>status</code> command traces to nothing. One test expects the near-copy check in the use record. One ADR number is wrong. <strong>Fix:</strong> Hash the config too. State session separation as a procedural control in the report. Name the three checks. Add a name review to spot-checks. Drop <code>status</code>. Point that test at the leakage report. Fix ADR-021 to ADR-022.</p>
+<h2 id="borderline-filter">Borderline filter</h2><p>Nine findings were tagged borderline (A-5 in part, A-14, A-15, B-18, C-12, D-13, E-10, E-12, and one in F). All nine passed the consumer-impact test, because each would make a builder guess or a test fail. Kept 9 of 9.</p>
+<h2 id="scores">Scores</h2><table><caption>Table 4 — Scores</caption><thead><tr><th>Defect class</th><th>Before fixes</th><th>After fixes</th><th>What prevents a higher score</th></tr></thead><tbody><tr><td>Requirements coverage</td><td>7</td><td>9</td><td>Some rules still rest on procedure (session separation), stated as such</td></tr><tr><td>Interface contracts</td><td>4</td><td>8</td><td>Contracts are written but not yet proved by code</td></tr><tr><td>Structural soundness</td><td>5</td><td>8</td><td>The carried-cache training step is designed but unproven</td></tr><tr><td>Implementability</td><td>5</td><td>7</td><td>The spike may change the training step; mlx-lm internals are used directly</td></tr><tr><td>Security and integrity</td><td>4.5</td><td>8</td><td>Session separation and paraphrase leakage remain procedural, stated in the report</td></tr><tr><td>Quality attributes (memory, time)</td><td>3</td><td>6</td><td>Memory and time are estimates until the spike measures them</td></tr></tbody></table>
+<p class="gvm-attribution">Developed using the Grounded Vibe Methodology</p>
+</main>
+<script>
+(function () {
+  const toc = document.getElementById('toc');
+  const headings = document.querySelectorAll('h2[id], h3[id]');
+  const links = [];
+
+  headings.forEach(function (h) {
+    const a = document.createElement('a');
+    a.href = '#' + h.id;
+    a.textContent = h.textContent;
+    if (h.tagName === 'H3') a.classList.add('toc-h3');
+    toc.appendChild(a);
+    links.push({ el: a, target: h });
+  });
+
+  function onScroll() {
+    let current = links[0];
+    for (let i = 0; i < links.length; i++) {
+      if (links[i].target.getBoundingClientRect().top <= 80) current = links[i];
+    }
+    links.forEach(function (l) { l.el.classList.remove('active'); });
+    if (current) {
+      current.el.classList.add('active');
+      const tocEl = document.getElementById('toc');
+      const elTop = current.el.offsetTop - tocEl.offsetTop;
+      const elBot = elTop + current.el.offsetHeight;
+      if (elTop < tocEl.scrollTop || elBot > tocEl.scrollTop + tocEl.clientHeight) {
+        tocEl.scrollTop = elTop - tocEl.clientHeight / 2;
+      }
+    }
+  }
+
+  window.addEventListener('scroll', onScroll, { passive: true });
+  onScroll();
+})();
+  </script>
+</body>
+</html>

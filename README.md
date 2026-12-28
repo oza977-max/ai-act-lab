@@ -14,7 +14,7 @@ that is right about nine times in ten on the cases it answers, hands the rest to
 human, and runs with no data leaving the laptop. This is a learning project, not
 legal advice.
 
-**Status (2026-12-27):** slice 1 complete: base model chosen (Qwen3.5-0.8B) and the whole pipeline checked end to end. Slice 2 (train and measure) is planned: its [requirements](requirements/requirements-002.md), [108 test cases](test-cases/test-cases-002.md) and [build plan](specs-002/implementation-guide.md) are approved. The
+**Status (2026-12-28):** slice 1 complete: base model chosen (Qwen3.5-0.8B) and the whole pipeline checked end to end. Slice 2 (train and measure) is planned: its [requirements](requirements/requirements-002.md), [108 test cases](test-cases/test-cases-002.md) and [build plan](specs-002/implementation-guide.md) are approved, and its [design review](design-review/design-review-002.html) found and fixed a plan that would not have fitted in memory. The
 evaluation tool works and now marks answers strictly (a wrong field, a missing box
 or a second sentence makes an answer count as wrong, and any date in an answer is
 flagged), a first model runs on the laptop, and the owner has run a first practice
@@ -68,16 +68,16 @@ Pick the path that fits you:
 <!-- stats:start -->
 ## Progress at a glance
 
-*Counted from the repository by `scripts/repo_stats.py` on 2026-12-27; nothing in this block is typed by hand.*
+*Counted from the repository by `scripts/repo_stats.py` on 2026-12-28; nothing in this block is typed by hand.*
 
 | Measure | Now |
 |---|---|
 | Build chunks done | 21 of 21 (4 of 4 phases complete) |
 | Automated tests | 626 passing |
 | Independent review passes | 63 passes over 21 chunks; 136 serious findings caught and fixed before commit |
-| Learning entries | 31, plus 1 film |
+| Learning entries | 32, plus 1 film |
 | Training runs logged | 1 |
-| Commits | 99 |
+| Commits | 100 |
 
 **Build log.** Each chunk is reviewed by an independent reviewer until a pass finds nothing serious; the numbers show the serious findings each pass found.
 
@@ -378,6 +378,13 @@ Kept here on purpose: these are the most useful lessons.
   share from a reading of the owner's words (30% to 45%). A rough word search over the exam
   then suggested it may be more than half finance. The share will now be measured by a
   script, and the examples must match it within 10 points.
+- **A plan that would not have fitted.** The slice 2 plan assumed the practice run's memory
+  behaviour would carry over to training lines ten times longer. The design review read the
+  training software's source: this model's recurrent layers, while learning, keep a large
+  running memory for every token, about 5 GB for one layer at 5,000 tokens, and a run would
+  have taken about 12.5 hours. Caught on paper, before any example was written. The fix is a
+  training step that reads the exam instructions without learning from them, proved by a
+  small experiment before anything depends on it.
 - **A crashed run could still have been scored.** The evaluation now refuses any run
   that did not finish, and any run made on a different exam file.
 - **Ten cases say little.** The 10-case practice exam scores 7 of 10, with a 95%

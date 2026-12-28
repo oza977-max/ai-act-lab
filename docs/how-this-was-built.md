@@ -26,7 +26,7 @@ next phase starts.
 | Requirements | What exactly must it do, in testable sentences? | `requirements/requirements.md` (slice 1), `requirements/requirements-002.md` (slice 2) | [005](learning/005-requirements.md) |
 | Test cases | How will we know each requirement is met, decided before any code? | `test-cases/test-cases.md` (slice 1), `test-cases/test-cases-002.md` (slice 2) | [006](learning/006-test-cases.md) |
 | Technical spec | How will it be built, in what order of small chunks? | `specs/` (slice 1), `specs-002/` (slice 2) | [007](learning/007-tech-spec.md) |
-| Design review | Before building, could independent readers break the design? | `design-review/design-review-001.html` | [008](learning/008-design-review.md) |
+| Design review | Before building, could independent readers break the design? | `design-review/design-review-001.html` (slice 1), `design-review-002.html` (slice 2) | [008](learning/008-design-review.md) |
 | Build | Code, one small chunk at a time | `build/` | [009](learning/009-first-build-chunk.md) onward |
 
 ## How one build chunk is made

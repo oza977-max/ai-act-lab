@@ -210,6 +210,14 @@ be verified when reached.
 - 2026-12-27 (D-S2-20): **if the full-prompt training lines do not fit in memory**, train fewer
   layers (8, then 4); if still too big, the owner is offered a shorter exam prompt, used for both
   training and the exam, with the untrained model re-scored on it.
+- 2026-12-28 (D-S2-21): **training uses a training step of our own.** It reads the fixed exam
+  instructions without learning from them, then learns from the case and the answer. The design
+  review found that the standard trainer cannot fit 5,000-token lines in 8 GB (the model's
+  recurrent layers keep a large state per token) and would take about 12.5 hours a run. Chosen
+  over training with short instructions (which would break "trained equals measured") and over
+  cutting the exam prompt about tenfold. The memory fallback becomes 8, 4, then 1 layer before
+  any shorter prompt; a shorter prompt would be reported against both baselines. A spike in the
+  first build chunk proves the approach before anything depends on it.
 
 ## Sources
 

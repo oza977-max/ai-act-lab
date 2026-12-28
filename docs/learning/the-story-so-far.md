@@ -183,9 +183,16 @@ risk and the first chunk measures it. You chose the training settings (learning 
 1e-4 and 2e-4; 2 epochs; rank 8) and what happens if memory runs out. The plan has four phases,
 P5 to P8, and reuses slice 1's scoring code for every number.
 
+**Slice 2 design review (27 and 28 December).** Six reviewers tried to break the plan. The big
+find: this model's recurrent layers keep a large running memory for every token while learning,
+so 5,000-token examples would not fit in 8 GB and a run would take about 12.5 hours. You chose a
+training step of our own that reads the exam instructions without learning from them and learns
+from the case and answer, so the model still sees exactly the exam's words. All 19 themes were
+fixed. The first build chunk is now a small experiment proving that step works.
+
 ## What comes next
 
-- **Slice 2, the build:** a design review of the plan, then the training
+- **Slice 2, the build:** the spike that proves our training step, then the training
   examples, the runs and the final test. The before-and-after score is the project's result.
 
 ## Where to go deeper
