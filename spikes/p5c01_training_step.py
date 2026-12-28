@@ -271,7 +271,7 @@ def prefix_cache(model, ids, prefix_len, kernel: bool):
 def answer_loss(model, ids, start, answer_start, cache):
     """Cross-entropy on the answer tokens, output layer only at answer positions."""
     import mlx.core as mx
-    import mlx.nn as nn
+    from mlx import nn
 
     inputs = mx.array([ids[start:-1]])
     hidden = model.language_model.model(inputs, cache=cache)
@@ -282,7 +282,7 @@ def answer_loss(model, ids, start, answer_start, cache):
 
 
 def two_part_grads(model, ids, prefix_len, answer_start, kernel=True):
-    import mlx.nn as nn
+    from mlx import nn
 
     cache = prefix_cache(model, ids, prefix_len, kernel)
 
@@ -300,7 +300,7 @@ def full_grads(model, ids, prefix_len, answer_start, cut_prefix: bool):
     two-part step claims to compute. Without it, this is the naive full pass.
     """
     import mlx.core as mx
-    import mlx.nn as nn
+    from mlx import nn
     from mlx_lm.tuner.lora import LoRALinear
 
     full_len = len(ids) - 1
@@ -353,7 +353,7 @@ def phase_contract():
 
     gen = load()
     instructions = EXAM_PROMPT.read_text()
-    ids, runner_ids, prefix_len, answer_start = line_tokens(
+    ids, _runner_ids, prefix_len, answer_start = line_tokens(
         gen, instructions, FIXTURE_CASE, FIXTURE_ANSWER
     )
     # The runner's own path: render, then encode as stream_generate does.
@@ -450,9 +450,9 @@ def phase_steps():
                         "cache_gb": round(mx.get_cache_memory() / 1e9, 3),
                         "peak_gb": round(mx.get_peak_memory() / 1e9, 3)}
         mx.reset_peak_memory()
-        import mlx.nn as nn
+        from mlx import nn
 
-        def loss_fn(m):
+        def loss_fn(m, cache=cache):
             return answer_loss(m, ids, prefix_len, answer_start, cache)
 
         loss, grads = nn.value_and_grad(model, loss_fn)(model)
