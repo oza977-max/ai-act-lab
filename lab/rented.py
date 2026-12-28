@@ -1,12 +1,12 @@
 """Give the bake-off exam to a rented large model (specs-002 ADR-029, R2-ME-9).
 
 Commands:
-    python -m lab.rented try --model gemini-3.8-flash    one made-up case; saves nothing
-    python -m lab.rented run --model gemini-3.8-flash    the 100 gold cases, then the score
+    python -m lab.rented try --model claude-sonnet-5-6    one made-up case; saves nothing
+    python -m lab.rented run --model claude-sonnet-5-6    the 100 gold cases, then the score
 
-The access key is typed at a hidden prompt. It is sent only to the provider, in a request
-header, and is never saved or shown. A run that stops goes on with the same command: a
-case that has an answer is never asked again.
+Each case is a new conversation in the Claude Code app, signed in once by the owner with
+`claude auth login`. No access key is used, and no account detail is saved. A run that stops
+goes on with the same command: a case that has an answer is never asked again.
 """
 
 from __future__ import annotations
@@ -14,15 +14,13 @@ from __future__ import annotations
 import argparse
 import datetime
 import fcntl
-import getpass
-import http.client
 import json
 import os
 import re
+import subprocess
 import sys
+import tempfile
 import time
-import urllib.error
-import urllib.request
 from collections.abc import Callable
 from dataclasses import dataclass
 from pathlib import Path
@@ -45,14 +43,14 @@ from lab.records import parse_answer
 from lab.stats import wilson
 
 RESULTS_DIR = ROOT / "results" / "rented"
-ENDPOINT = "https://generativelanguage.googleapis.com/v1beta/interactions"
-API_REVISION = "2026-05-20"
-MAX_TOKENS = 16_384  # thinking included, so that thinking does not cut the answer off
+SYSTEM_PROMPT = (
+    "You are a helpful assistant."  # in place of the app's coding instructions
+)
 TIMEOUT_SECONDS = 300
 WAITS = (5, 10, 20, 40, 60, 60)  # between tries when no answer came back
-LONGEST_WAIT = 120
-CODE_PATTERN = re.compile(r"[a-z][a-z_]{0,39}")
-KEY_PATTERN = re.compile(r"[\x21-\x7e]{8,}")
+KEPT_SETTINGS = ("HOME", "USER", "PATH", "LANG")  # so no access key set here is used
+EMAIL_PATTERN = re.compile(r"[\w.+-]+@[\w-]+(?:\.[\w-]+)+")
+PATH_PATTERN = re.compile(r"/(?:Users|home|private|var/folders)/[^\s\"']+")
 ACCURACY_BAR = 90  # goal G-1's bars, in percent (ADR-029: fixed before any score)
 SHARE_BAR = 75
 
@@ -68,18 +66,15 @@ class RentedModel:
     provider: str
     printed_name: str
     thinking: str
-    # US dollars per million tokens (input, output with thinking), read 2026-12-28.
-    price_2026: tuple[float, float]
-    price_2027: tuple[float, float]
+    training_data_until: str  # from the provider's page, read 2026-12-28
 
 
 MODELS = {
-    "gemini-3.8-flash": RentedModel(
-        provider="Google",
-        printed_name="Gemini 3.8 Flash",
+    "claude-sonnet-5-6": RentedModel(
+        provider="Anthropic",
+        printed_name="Claude Sonnet 5.6",
         thinking="medium",
-        price_2026=(0.75, 3.75),
-        price_2027=(1.50, 7.50),
+        training_data_until="October 2026",
     )
 }
 
@@ -93,156 +88,177 @@ class Answer:
     status: str
     seconds: float
     tokens: dict | None
+    list_cost: float | None  # US dollars, as the app reports it
 
 
 class NoAnswer(Exception):
-    """The provider sent no answer. `kind` is busy, daily, refused or stopped."""
+    """No answer came back. `kind` is busy, limit, refused or stopped."""
 
-    def __init__(
-        self,
-        kind: str,
-        code: str,
-        detail: str = "",
-        wait: float = 0,
-        again: bool = False,
-    ):
+    def __init__(self, kind: str, code: str, detail: str = ""):
         super().__init__(code)
-        self.kind, self.code, self.detail, self.wait = kind, code, detail, wait
-        self.again = again or kind == "busy"  # may pass, so worth another try
+        self.kind, self.code, self.detail = kind, code, _printable(detail, 300)
 
 
-class _NoRedirect(urllib.request.HTTPRedirectHandler):
-    """A redirect would carry the key to another address, so none is followed."""
-
-    def redirect_request(self, *args, **kwargs):
-        return None
-
-
-def _error_fields(body: bytes) -> tuple[str, str, float, str]:
-    """(short code, message, seconds to wait, whole text) from either error shape."""
-    text = body.decode("utf-8", "replace")
-    try:
-        data = json.loads(text)
-    except json.JSONDecodeError:
-        return "", "", 0, text
-    if isinstance(data, list) and data:
-        data = data[0]
-    error = data.get("error") if isinstance(data, dict) else None
-    if not isinstance(error, dict):
-        return "", "", 0, text
-    code = error.get("code")
-    if not isinstance(code, str):  # the other shape: a number here, the word in status
-        code = str(error.get("status") or "").lower()
-    delay = re.search(r'"retryDelay":\s*"(\d+(?:\.\d+)?)s"', text)
-    return (
-        code if CODE_PATTERN.fullmatch(code) else "",
-        str(error.get("message") or ""),
-        float(delay.group(1)) if delay else 0,
-        text,
-    )
+def _command(model: str) -> list[str]:
+    """A new conversation with no tools, memory, project files or saved settings."""
+    return [
+        "claude",
+        "-p",
+        *("--model", model),
+        *("--effort", MODELS[model].thinking),
+        *("--system-prompt", SYSTEM_PROMPT),
+        *("--tools", ""),
+        *("--setting-sources", ""),
+        # The app may otherwise hand a declined case to another model.
+        *("--settings", json.dumps({"switchModelsOnFlag": False})),
+        "--strict-mcp-config",
+        "--disable-slash-commands",
+        "--no-session-persistence",
+        *("--output-format", "json"),
+    ]
 
 
-def _http_failure(status: int, body: bytes, key: str) -> NoAnswer:
-    code, message, wait, text = _error_fields(body)
-    detail = _printable(message.replace(key, "[key]"), 300)
-    name = f"http_{status}" + (f" {code}" if code and key not in code else "")
-    if status == 429 and (code == "quota_exceeded" or "perday" in text.lower()):
-        return NoAnswer("daily", name, detail)
-    if status == 429 or status >= 500:
-        return NoAnswer("busy", name, detail, min(wait, LONGEST_WAIT))
-    about_account = "api key" in message.lower() or code == "failed_precondition"
-    if status == 400 and not about_account:
-        return NoAnswer("refused", name, detail)
-    return NoAnswer("stopped", name, detail)
+def _run_app(command: list[str], prompt: str = "") -> str:
+    """What the app prints, when started in a new empty folder."""
+    settings = {k: os.environ[k] for k in KEPT_SETTINGS if k in os.environ}
+    with tempfile.TemporaryDirectory(prefix="exam-") as empty:
+        try:
+            done = subprocess.run(
+                command,
+                input=prompt,
+                capture_output=True,
+                encoding="utf-8",
+                errors="replace",
+                timeout=TIMEOUT_SECONDS,
+                cwd=empty,
+                env=settings,
+                check=False,
+            )
+        except subprocess.TimeoutExpired as exc:
+            raise NoAnswer("busy", "timeout") from exc
+        except FileNotFoundError as exc:
+            raise RentedError(
+                "the Claude Code app is not installed (command `claude` not found)"
+            ) from exc
+    if done.returncode and not done.stdout.strip():
+        raise NoAnswer("stopped", "app_did_not_start", done.stderr)
+    return done.stdout
+
+
+def _failure(text: str, status: int | None) -> NoAnswer:
+    """What went wrong. Only the short code is ever saved; the text is shown on screen."""
+    words = text.lower()
+    code = f"http_{status}" if status else "app_error"
+    if status in (401, 403) or "/login" in words or "not logged in" in words:
+        return NoAnswer("stopped", f"{code} sign_in", text)
+    if "limit" in words and "reset" in words:
+        return NoAnswer("limit", f"{code} usage_limit", text)
+    if "usage policy" in words:
+        return NoAnswer("refused", f"{code} usage_policy", text)
+    if status is None and re.search(
+        r"connect|network|timed? ?out|socket|econn|enotfound|eai_again|fetch failed|terminated",
+        words,
+    ):
+        return NoAnswer("busy", "no_connection", text)
+    if status is None or status in (408, 429) or status >= 500:
+        return NoAnswer("busy", code, text)
+    return NoAnswer("stopped" if status == 404 else "refused", code, text)
 
 
 def _tokens(usage) -> dict | None:
-    names = {
-        "input": "total_input_tokens",
-        "output": "total_output_tokens",
-        "thinking": "total_thought_tokens",
-        "total": "total_tokens",
-    }
-    if not isinstance(usage, dict):
+    try:
+        counts = {
+            "input": usage["input_tokens"]
+            + usage["cache_read_input_tokens"]
+            + usage["cache_creation_input_tokens"],
+            "output": usage["output_tokens"],  # thinking included
+            "thinking": usage["output_tokens_details"]["thinking_tokens"],
+        }
+    except (KeyError, TypeError):
         return None
-    counts = {k: usage.get(v, 0 if k == "thinking" else None) for k, v in names.items()}
     return counts if all(type(v) is int for v in counts.values()) else None
 
 
-def _read_reply(body: bytes, seconds: float) -> Answer:
+def ask_once(model: str, prompt: str) -> Answer:
+    """One case in one new conversation; NoAnswer when no answer came back."""
+    start = time.perf_counter()
+    printed = _run_app(_command(model), prompt)
+    seconds = round(time.perf_counter() - start, 2)
     try:
-        reply = json.loads(body.decode("utf-8"))
-        status = reply["status"]
-        steps = reply.get("steps") or []
-        raw = "".join(
-            part["text"]
-            for step in steps
-            if step["type"] == "model_output"
-            for part in step.get("content") or []
-            if part["type"] == "text"
-        )
+        reply = json.loads(printed)
+        text, status = reply["result"], reply.get("api_error_status")
+        failed, stop = reply["is_error"], reply.get("stop_reason")
+        used = set(reply["modelUsage"])
+        if not isinstance(text, str):
+            raise TypeError("no text")
     except (ValueError, KeyError, TypeError, AttributeError) as exc:
         raise NoAnswer("busy", "unreadable_reply") from exc
-    if status not in ("completed", "incomplete"):
-        code = status if CODE_PATTERN.fullmatch(str(status)) else "unknown"
-        raise NoAnswer("refused", f"reply_{code}", again=True)
-    return Answer(raw, status, round(seconds, 2), _tokens(reply.get("usage")))
-
-
-def ask_once(model: str, prompt: str, key: str) -> Answer:
-    """One request to the provider; NoAnswer when no answer came back."""
-    body = {
-        "model": model,
-        "input": prompt,
-        "store": False,
-        "generation_config": {
-            "thinking_level": MODELS[model].thinking,
-            "max_output_tokens": MAX_TOKENS,
-        },
-    }
-    request = urllib.request.Request(
-        ENDPOINT,
-        data=json.dumps(body).encode("utf-8"),
-        method="POST",
-        headers={
-            "Content-Type": "application/json",
-            "Api-Revision": API_REVISION,
-            "x-goog-api-key": key,
-        },
+    if stop == "refusal":
+        raise NoAnswer("refused", "refusal", text)
+    if failed:
+        raise _failure(text, status if type(status) is int else None)
+    if used != {model}:
+        raise NoAnswer("refused", "other_model", "Another model answered.")
+    cost = reply.get("total_cost_usd")
+    return Answer(
+        raw=PATH_PATTERN.sub(
+            "[path removed]", EMAIL_PATTERN.sub("[address removed]", text)
+        ),
+        status="cut off" if stop == "max_tokens" else "completed",
+        seconds=seconds,
+        tokens=_tokens(reply.get("usage")),
+        list_cost=cost if type(cost) in (int, float) else None,
     )
-    start = time.perf_counter()
+
+
+def check_sign_in() -> None:
+    """Only a subscription is used, so that no case is billed to another account."""
     try:
-        with urllib.request.build_opener(_NoRedirect).open(
-            request, timeout=TIMEOUT_SECONDS
-        ) as response:
-            data = response.read()
-    except urllib.error.HTTPError as exc:
-        with exc:
-            try:
-                data = exc.read()
-            except (OSError, http.client.HTTPException):
-                data = b""
-        raise _http_failure(exc.code, data, key) from None
-    except (OSError, http.client.HTTPException) as exc:
-        # The class name only: the text of a network error is never needed or saved.
-        reason = getattr(exc, "reason", None)
-        name = type(reason if isinstance(reason, Exception) else exc).__name__
-        raise NoAnswer("busy", f"no_connection {name}") from None
-    return _read_reply(data, time.perf_counter() - start)
+        status = json.loads(_run_app(["claude", "auth", "status"]))
+        signed_in, method = status["loggedIn"], status["authMethod"]
+    except (ValueError, KeyError, TypeError) as exc:
+        raise RentedError(
+            "the Claude Code app does not say if it is signed in"
+        ) from exc
+    if not signed_in:
+        raise RentedError("not signed in; run `claude auth login`, then this again")
+    if method != "claude.ai" or status.get("apiKeySource"):
+        raise RentedError(
+            "the app is not signed in with a Claude subscription; run `claude auth login` "
+            "and choose the subscription"
+        )
 
 
-def ask(model: str, prompt: str, key: str, echo: Callable[[str], None]) -> Answer:
-    """Ask until one answer comes back. An answer of any quality ends it."""
-    for wait in WAITS:
+def ask(
+    model: str,
+    prompt: str,
+    echo: Callable[[str], None],
+    note: Callable[[NoAnswer], None] = lambda exc: None,
+) -> Answer:
+    """Ask until one answer comes back. An answer of any quality ends it.
+
+    `note` is told of every request that brought no answer.
+    """
+
+    def once() -> Answer:
         try:
-            return ask_once(model, prompt, key)
+            return ask_once(model, prompt)
         except NoAnswer as exc:
-            if not exc.again:
+            note(exc)
+            raise
+        except KeyboardInterrupt:
+            note(NoAnswer("stopped", "interrupted"))
+            raise
+
+    for seconds in WAITS:
+        try:
+            return once()
+        except NoAnswer as exc:
+            if exc.kind != "busy":
                 raise
-            seconds = max(wait, exc.wait)
-            echo(f"  no answer yet ({exc.code}); trying again in {seconds:.0f} seconds")
+            echo(f"  no answer yet ({exc.code}); trying again in {seconds} seconds")
             pause(seconds)
-    return ask_once(model, prompt, key)
+    return once()
 
 
 def made_up_prompt(exam: Exam) -> str:
@@ -251,39 +267,18 @@ def made_up_prompt(exam: Exam) -> str:
     return fill(exam.prompt_text, description)
 
 
-def _why_refused(
-    refusal: NoAnswer, model: str, exam: Exam, key: str, echo: Callable
-) -> NoAnswer:
+def _why_refused(refusal: NoAnswer, model: str, exam: Exam, echo: Callable) -> NoAnswer:
     """Was it that case, or the account? The made-up case tells them apart."""
-    echo("  a case was refused; checking the account with the made-up case")
+    echo("  checking the account with the made-up case")
     try:
-        ask(model, made_up_prompt(exam), key, echo)
+        ask_once(model, made_up_prompt(exam))
     except NoAnswer as exc:
         if exc.kind != "refused":
-            return exc  # the daily limit, a busy line or the key: that is the reason
+            return exc  # a usage limit, a busy line or the sign-in: that is the reason
         refusal.kind = "stopped"
+    else:
+        refusal.kind = "refused"
     return refusal
-
-
-# ---------- the key ----------
-
-
-def ask_key() -> str:
-    if not sys.stdin.isatty():
-        raise RentedError(
-            "the key is typed by the owner in a terminal; run this command there"
-        )
-    return getpass.getpass("Paste your access key (nothing will show), then Enter: ")
-
-
-def _checked_key(typed: str) -> str:
-    key = typed.strip()
-    if not KEY_PATTERN.fullmatch(key):
-        raise RentedError(
-            "that does not look like an access key (it is empty, short or has a space in "
-            "it); nothing was sent"
-        )
-    return key
 
 
 # ---------- the run ----------
@@ -303,31 +298,30 @@ def _conditions(model: str, exam: Exam) -> dict:
         "gold_version": exam.gold_version,
         "gold_sha256": exam.gold_sha256,
         "settings": {
-            "temperature": "ignored by the model",
+            "temperature": "not offered by the app",
             "thinking": entry.thinking,
-            "max_tokens": MAX_TOKENS,
+            "max_tokens": "app-set",
         },
-        "api": f"{ENDPOINT} (revision {API_REVISION})",
+        "command": _command(model),
     }
 
 
 def _stop_advice(exc: NoAnswer, case_id: str) -> str:
-    if exc.kind == "daily":
+    if exc.kind == "limit":
         return (
-            "Today's free limit is used up. It resets at midnight Pacific time. Then run "
-            "the same command again; it goes on from the next case."
+            "Your plan's usage limit is reached; the message above says when it resets. Then "
+            "run the same command again; it goes on from the next case."
         )
     if exc.kind == "busy":
         return "The provider is not answering. Run the same command again later."
     if exc.kind == "refused":
         return (
-            f"The provider refused {case_id}. Run the same command again to ask it once "
+            f"No answer to {case_id}, while the made-up case was answered. Run the same command again to ask it once "
             f"more, or add --skip {case_id} to count it as unanswered, which is marked wrong."
         )
     return (
-        "The provider turned the request down, and not because of one case. Its message "
-        "above says why. Check the key and the account (a new key can take a minute to "
-        "work), then run the same command again."
+        "The request was turned down, and not because of one case. If the message above is "
+        "about signing in, run `claude auth login`. Then run the same command again."
     )
 
 
@@ -346,9 +340,9 @@ def _mend(path: Path) -> None:
             f.write(b"\n")
 
 
-def _stopped_at(path: Path) -> dict | None:
+def _saved(path: Path, name: str):
     try:
-        return json.loads(path.read_text(encoding="utf-8")).get("stopped_at")
+        return json.loads(path.read_text(encoding="utf-8")).get(name)
     except (OSError, ValueError, AttributeError):
         return None
 
@@ -364,8 +358,11 @@ def _load_state(path: Path, conditions: dict, ids: list[str]) -> tuple[dict, lis
             "run_date": datetime.date.today().isoformat(),
             "cases_planned": len(ids),
             "cases_answered": 0,
+            "sign_in": "subscription",
+            "app_versions": [],
+            "no_answer": _saved(path / "run.json", "no_answer") or [],
             "status": "running",
-            "stopped_at": _stopped_at(path / "run.json"),
+            "stopped_at": _saved(path / "run.json", "stopped_at"),
         }, rows
     if not (path / "run.json").exists():
         raise RentedError(f"{_shown(path)} has answers but no run.json; look at it")
@@ -394,9 +391,7 @@ def _load_state(path: Path, conditions: dict, ids: list[str]) -> tuple[dict, lis
     return record, rows
 
 
-def run(
-    model: str, skip: str | None, key_source: Callable[[], str], echo: Callable
-) -> int:
+def run(model: str, skip: str | None, echo: Callable) -> int:
     exam = load_exam()
     out = RESULTS_DIR / model
     ids = [case_id for case_id, _ in exam.cases]
@@ -421,6 +416,10 @@ def run(
             record.update(changes, cases_answered=len(rows))
             _write_json(out / "run.json", record)
 
+        def note(exc: NoAnswer) -> None:
+            record["no_answer"].append({"case": ids[len(rows)], "code": exc.code})
+            save()
+
         def add(row: dict) -> None:
             sheet.write(json.dumps(row, ensure_ascii=False) + "\n")
             sheet.flush()
@@ -428,15 +427,18 @@ def run(
             rows.append(row)
 
         if len(rows) < len(ids):
-            key = _checked_key(key_source())
-            if skip is not None:
+            check_sign_in()
+            version = _printable(_run_app(["claude", "--version"]).strip(), 60)
+            if version not in record["app_versions"]:
+                record["app_versions"].append(version)
+            if skip is not None and ids[len(rows)] == skip:
                 add({"id": skip, "error": "missing", "reason": stopped["code"]})
             save(status="running", stopped_at=None)
             echo(f"{len(ids)} cases; {len(rows)} already done.")
             try:
                 for case_id, description in exam.cases[len(rows) :]:
                     prompt = fill(exam.prompt_text, description)
-                    answer = ask(model, prompt, key, echo)
+                    answer = ask(model, prompt, echo, note)
                     add(
                         {
                             "id": case_id,
@@ -444,14 +446,16 @@ def run(
                             "seconds": answer.seconds,
                             "reply_status": answer.status,
                             "tokens": answer.tokens,
+                            "list_cost": answer.list_cost,
                         }
                     )
                     echo(f"  {len(rows)} of {len(ids)} cases answered")
             except NoAnswer as exc:
                 case_id = ids[len(rows)]
                 save(status="stopped", stopped_at=None)
-                if exc.kind == "refused":
-                    exc = _why_refused(exc, model, exam, key, echo)
+                # An error without a number may be about the case or the connection.
+                if exc.kind == "refused" or exc.code == "app_error":
+                    exc = _why_refused(exc, model, exam, echo)
                 save(stopped_at={"case": case_id, "kind": exc.kind, "code": exc.code})
                 echo(f"Stopped at {case_id} ({exc.code}). {exc.detail}".rstrip())
                 echo(_stop_advice(exc, case_id))
@@ -507,26 +511,44 @@ VERDICT_TEXT = {
 }
 
 
-def cost(rows: list[dict], price: tuple[float, float]) -> float:
-    """US dollars at the paid list price. Thinking is billed as output."""
-    counted = [r["tokens"] for r in rows if r.get("tokens")]
-    sent = sum(t["input"] for t in counted)
-    written = sum(t["total"] - t["input"] for t in counted)
-    return (sent * price[0] + written * price[1]) / 1_000_000
-
-
-def _cost_text(entry: RentedModel, rows: list[dict]) -> str:
-    uncounted = sum("raw" in r and not r.get("tokens") for r in rows)
-    if not any(r.get("tokens") for r in rows):
-        return "The replies held no token counts, so the paid cost is not known."
+def _cost_text(rows: list[dict]) -> str:
+    costs = [r["list_cost"] for r in rows if r.get("list_cost") is not None]
+    if not costs:
+        return "The app reported no cost, so the list-price cost is not known."
     text = (
-        f"At the paid list price it would cost ${cost(rows, entry.price_2026):.2f}, or "
-        f"${cost(rows, entry.price_2027):.2f} from 1 January 2027 (prices read on "
-        "2026-12-28)."
+        f"It ran on the owner's Claude subscription. The app puts the same "
+        f"tokens at ${sum(costs):.2f} at list price, with its discount for repeated text."
     )
-    if uncounted:
-        text += f" Answers without a token count, left out of the cost: {uncounted}."
+    if uncounted := sum("raw" in r and r.get("list_cost") is None for r in rows):
+        text += f" Answers without a reported cost, left out: {uncounted}."
     return text
+
+
+def by_decider(rows: list[dict]) -> dict[str, evaluate.Measures]:
+    """The scorer's own measures, for the owner's answers and for Claude's."""
+    gold = evaluate.load_gold(BAKEOFF_GOLD)
+    decided = {r["id"]: r["decided_by"] for r in _read_rows(BAKEOFF_GOLD)}
+    outputs = {r["id"]: r for r in rows}
+    return {
+        who: evaluate.evaluate(
+            {i: record for i, record in gold.items() if decided[i] == who},
+            {i: row for i, row in outputs.items() if decided[i] == who},
+        )
+        for who in ("owner", "claude")
+    }
+
+
+def _split_line(label: str, m: evaluate.Measures) -> str:
+    interval = wilson(m.answered_correct, m.answered)
+    shown = (
+        f"{100 * interval[0]:.0f}% to {100 * interval[1]:.0f}%"
+        if interval
+        else "not defined"
+    )
+    return (
+        f"| {label} ({m.total}) | {m.tier_correct} of {m.total} | "
+        f"{m.answered_correct} of {m.answered} | {shown} |"
+    )
 
 
 def summary(record: dict, rows: list[dict], measures: dict) -> str:
@@ -548,16 +570,21 @@ def summary(record: dict, rows: list[dict], measures: dict) -> str:
         measures["share_answered"]["n"],
     )
     valid = sum(parse_answer(r.get("raw"))[1] == "ok" for r in rows if "raw" in r)
-    cut = sum(r.get("reply_status") == "incomplete" for r in rows)
+    cut = sum(r.get("reply_status") == "cut off" for r in rows)
     refused = [r["id"] for r in rows if r.get("error") == "missing"]
+    failures: dict[str, list[str]] = {}
+    for item in record["no_answer"]:
+        failures.setdefault(item["case"], []).append(item["code"])
+    listed = "; ".join(f"{case}: {', '.join(c)}" for case, c in failures.items())
     seconds = [r["seconds"] for r in rows if "seconds" in r]
     average = f"{sum(seconds) / len(seconds):.1f}" if seconds else "no"
     total = len(rows)
+    split = by_decider(rows)
     lines = [
         f"# {entry.printed_name} on the 100-case exam",
         "",
         (
-            f"{entry.provider}'s `{record['model']}`, untrained, started "
+            f"The large model: {entry.provider}'s `{record['model']}`, untrained by us, started "
             f"{record['run_date']} and finished {record['finished_on']}. Prompt "
             f"{record['prompt_version']}, gold set {record['gold_version']}, the same as the "
             "bake-off."
@@ -574,8 +601,9 @@ def summary(record: dict, rows: list[dict], measures: dict) -> str:
         ),
         "",
         (
-            f"Valid records: {valid} of {total}. Cut off at the token limit: {cut}. Refused by "
-            f"the provider: {', '.join(refused) or 'none'}."
+            f"Valid records: {valid} of {total}. Cut off at the length limit: {cut}. Never "
+            f"answered: {', '.join(refused) or 'none'}. Requests that "
+            f"brought no answer: {len(record['no_answer'])}{f' ({listed})' if listed else ''}."
         ),
         "",
         "## Verdict",
@@ -587,36 +615,55 @@ def summary(record: dict, rows: list[dict], measures: dict) -> str:
             "ADR-029)."
         ),
         "",
+        "## Claude also wrote this exam",
+        "",
+        (
+            f"Claude drafted the cases and answers and decided {split['claude'].total} of the "
+            f"{total} answers; the owner decided {split['owner'].total}. Sonnet is a Claude "
+            "model, so it may agree with those answers more easily than another model would. "
+            "Every case was a new conversation with no memory, tools or files. That stops it "
+            "looking anything up, but not a shared way of judging."
+        ),
+        "",
+        "| Answers | Tier correct | Right when it answered | 95% interval |",
+        "|---|---|---|---|",
+        _split_line("Decided by the owner", split["owner"]),
+        _split_line("Decided by Claude", split["claude"]),
+        "",
+        (
+            "A gap between the two rows is a warning, not a measure of the bias: the groups "
+            "differ in difficulty. The verdict uses all the cases."
+        ),
+        "",
         "## What was different from the small models' exam",
         "",
         (
-            f"- It thinks before it answers, and this cannot be switched off (level: "
-            f"{entry.thinking}). The small models ran with thinking off."
+            f"- It thinks before it answers (level asked for: {entry.thinking}). The small "
+            "models ran with thinking off."
         ),
         (
-            "- It ignores the temperature setting, so a repeat may give different answers. The "
-            "small models ran at temperature 0."
+            "- The app offers no temperature setting, so a repeat may give different answers. "
+            "The small models ran at temperature 0."
         ),
         (
-            f"- Its limit was {MAX_TOKENS:,} tokens, thinking included, against 400 for the "
-            "small models."
+            "- The app sets its own length limit, far above the 400 tokens of the small models."
+        ),
+        (
+            "- The app adds its own short text to each request: its instructions, and details "
+            "of the account and computer. The small models saw the exam prompt only."
         ),
         (
             f"- {entry.provider} hosts it and can change it. There is no fingerprint to "
-            "record, only the name and the date."
+            "record, only the name, the app's version and the date."
         ),
         "",
         "## Cost and time",
         "",
-        (
-            "Meant for the free tier; the provider's replies do not say which tier was used. "
-            + _cost_text(entry, rows)
-        ),
+        _cost_text(rows),
         f"An answer took {average} seconds on average, waiting between tries not included.",
         (
-            "On the free tier the provider may use what is sent to improve its products, and "
-            "people may read it. That was acceptable only because every case is fictional and "
-            "already public."
+            "The cases left this computer. That was acceptable only because every case is "
+            "fictional and already public."
         ),
         "",
         "## What this cannot show",
@@ -626,13 +673,9 @@ def summary(record: dict, rows: list[dict], measures: dict) -> str:
             "bank's own data or tasks."
         ),
         (
-            "- The correct answers were drafted by another large model and partly judged by "
-            "the owner."
-        ),
-        (
             "- The cases entered this public repository from 2026-11-07. The provider gives "
-            "the model's latest update as September 2026 and states no knowledge cutoff. That "
-            "the model had seen them is unlikely but cannot be ruled out."
+            f"{entry.training_data_until} as the end of the model's training data, so it "
+            "should not have seen them."
         ),
     ]
     return "\n".join(lines) + "\n"
@@ -656,12 +699,12 @@ def score(out: Path, record: dict, rows: list[dict], echo: Callable) -> int:
 # ---------- the trial ----------
 
 
-def trial(model: str, key_source: Callable[[], str], echo: Callable) -> int:
-    """One made-up case, which is not in the exam: does the key work, and how fast?"""
+def trial(model: str, echo: Callable) -> int:
+    """One made-up case, which is not in the exam: does the sign-in work, and how fast?"""
     exam = load_exam()
-    key = _checked_key(key_source())
+    check_sign_in()
     try:
-        answer = ask(model, made_up_prompt(exam), key, echo)
+        answer = ask(model, made_up_prompt(exam), echo)
     except NoAnswer as exc:
         echo(f"No answer ({exc.code}). {exc.detail}".rstrip())
         echo(
@@ -671,20 +714,21 @@ def trial(model: str, key_source: Callable[[], str], echo: Callable) -> int:
         )
         return 1
     readable = parse_answer(answer.raw)[1] == "ok"
-    echo(f"The key works. One made-up case took {answer.seconds} seconds.")
+    echo(f"The sign-in works. One made-up case took {answer.seconds} seconds.")
     echo(f"Answer readable as a record: {'yes' if readable else 'no'}")
     if answer.tokens:
-        echo(f"Tokens: {answer.tokens['input']} sent, {answer.tokens['output']} in the answer, "
-             f"{answer.tokens['thinking']} thinking")  # fmt: skip
+        echo(
+            f"Tokens: {answer.tokens['input']} sent, {answer.tokens['output']} written, of "
+            f"which {answer.tokens['thinking']} thinking"
+        )
     echo(f"At this speed 100 cases take about {answer.seconds * 100 / 60:.0f} minutes.")
     echo("Answer:")
-    echo(_printable(answer.raw.replace(key, "[key]"), 2000))
+    echo(_printable(answer.raw, 2000))
     return 0
 
 
 def main(
     argv: list[str] | None = None,
-    ask_key: Callable[[], str] = ask_key,
     echo: Callable[[str], None] = print,
 ) -> int:
     parser = argparse.ArgumentParser(
@@ -706,12 +750,18 @@ def main(
     args = parser.parse_args(argv)
     try:
         if args.command == "try":
-            return trial(args.model, ask_key, echo)
-        return run(args.model, args.skip, ask_key, echo)
+            return trial(args.model, echo)
+        return run(args.model, args.skip, echo)
     except (RentedError, BakeoffError, OSError) as exc:
         print(f"rented: {exc}", file=sys.stderr)
         return 1
-    except (KeyboardInterrupt, EOFError):
+    except NoAnswer:  # outside the cases: the sign-in check or the version
+        print(
+            "rented: the Claude Code app did not start or did not respond",
+            file=sys.stderr,
+        )
+        return 1
+    except KeyboardInterrupt:
         echo("Stopped.")
         return 130
 

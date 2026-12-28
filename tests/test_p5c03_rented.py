@@ -90,6 +90,8 @@ def test_every_case_starts_afresh_with_nothing_to_look_at(provider, folder):
         "--setting-sources": "",
         "--output-format": "json",
     }
+    settings = json.loads(command[command.index("--settings") + 1])
+    assert settings == {"switchModelsOnFlag": False}
     for flag in ("--no-session-persistence", "--strict-mcp-config", "--disable-slash-commands"):  # fmt: skip
         assert flag in command
     assert not {"--continue", "--resume", "--fallback-model"} & set(command)
@@ -118,6 +120,68 @@ def test_a_busy_provider_is_asked_again_and_the_answer_counts_once(
     assert go() == 0
     assert waits == [5, 10]
     assert [r["id"] for r in rows(folder)] == IDS
+    text = (folder / "summary.md").read_text()
+    assert f"no answer: 2 ({IDS[0]}: http_529, http_529)" in text
+
+
+def test_the_summary_says_when_every_request_was_answered(provider, folder):
+    provider.reply = answers_right()
+    assert go() == 0
+    assert "brought no answer: 0." in (folder / "summary.md").read_text()
+
+
+def test_a_request_cut_off_by_the_owner_is_listed(provider, folder):
+    right = answers_right()
+    provider.reply = lambda prompt, n: (
+        KeyboardInterrupt() if n == 3 else right(prompt, n)
+    )
+    assert go() == 130
+    assert go() == 0
+    assert (
+        f"no answer: 1 ({IDS[2]}: interrupted)" in (folder / "summary.md").read_text()
+    )
+
+
+def test_a_skip_cut_off_halfway_is_not_written_twice(provider, folder):
+    provider.reply = refuse(IDS[2])
+    go()
+    with (folder / "outputs.jsonl").open("a") as sheet:
+        sheet.write(json.dumps({"id": IDS[2], "error": "missing"}) + "\n")
+    assert go("run", "--skip", IDS[2]) == 0
+    assert [r["id"] for r in rows(folder)] == IDS
+
+
+def test_a_path_on_this_computer_is_blanked(provider):
+    home = "/" + "Users/someone/work"
+    provider.reply = lambda prompt, n: finished(
+        f'{{"reason": "{home}", "b": "/private/var/folders/ab/x"}}'
+    )
+    raw = rented.ask_once(MODEL, "hello").raw
+    assert json.loads(raw) == {"reason": "[path removed]", "b": "[path removed]"}
+
+
+@pytest.mark.parametrize(
+    "words", ["read ECONNRESET", "fetch failed", "getaddrinfo ENOTFOUND", "terminated"]
+)
+def test_other_words_for_a_lost_connection(provider, words):
+    provider.reply = lambda prompt, n: failed(f"API Error: {words}")
+    with pytest.raises(rented.NoAnswer) as caught:
+        rented.ask_once(MODEL, "hello")
+    assert (caught.value.kind, caught.value.code) == ("busy", "no_connection")
+
+
+def test_a_long_loss_of_connection_is_never_offered_as_a_case_to_skip(
+    provider, folder, capsys
+):
+    lost = failed("API Error: Connection error.")
+    right = answers_right()
+    provider.reply = lambda prompt, n: (
+        right(prompt, n) if n <= 2 else lost if n <= 9 else finished("{}")
+    )
+    assert go() == 1
+    assert "--skip" not in capsys.readouterr().out
+    assert record(folder)["stopped_at"]["kind"] == "busy"
+    assert len(record(folder)["no_answer"]) == 7
 
 
 @pytest.mark.parametrize("text", ["", "no idea", "{broken", '{"tier": "minimal"}'])
@@ -231,7 +295,16 @@ def test_two_windows_cannot_run_at_once(provider, folder, capsys):
 # ---------- refusals ----------
 
 
-@pytest.mark.parametrize("failure", [REFUSED, POLICY, finished("", stop="refusal")])
+@pytest.mark.parametrize(
+    "failure",
+    [
+        REFUSED,
+        POLICY,
+        finished("", stop="refusal"),
+        finished("{}", model="claude-haiku-5-5"),
+        failed("the response was longer than allowed"),
+    ],
+)
 def test_only_a_refused_case_can_be_skipped(provider, folder, capsys, failure):
     provider.reply = refuse(IDS[2], failure=failure)
     assert go() == 1
@@ -241,7 +314,7 @@ def test_only_a_refused_case_can_be_skipped(provider, folder, capsys, failure):
     assert rows(folder)[2]["error"] == "missing" and len(rows(folder)) == 100
     metrics = json.loads((folder / "metrics.json").read_text())["measures"]
     assert metrics["tier_accuracy"]["k"] == 99 and metrics["tier_accuracy"]["n"] == 100
-    assert f"Refused by the provider: {IDS[2]}" in (folder / "summary.md").read_text()
+    assert f"Never answered: {IDS[2]}" in (folder / "summary.md").read_text()
 
 
 @pytest.mark.parametrize("failure", [BUSY, LIMIT, SIGNED_OUT])
@@ -275,6 +348,56 @@ def test_an_account_problem_is_never_offered_as_a_case_to_skip(
     assert "--skip" not in out and "location" in out
     assert go("run", "--skip", IDS[answered]) == 1
     assert len(rows(folder)) == answered
+
+
+def test_a_refused_case_asked_again_leaves_a_trace(provider, folder):
+    provider.reply = refuse(IDS[2])
+    go()
+    provider.reply = answers_right()
+    assert go() == 0
+    assert record(folder)["no_answer"] == [{"case": IDS[2], "code": "http_400"}]
+    text = (folder / "summary.md").read_text()
+    assert f"Requests that brought no answer: 1 ({IDS[2]}: http_400)" in text
+
+
+@pytest.mark.parametrize("second", [LIMIT, BUSY, SIGNED_OUT, KeyboardInterrupt()])
+def test_the_trace_is_kept_when_the_check_after_it_fails(provider, folder, second):
+    right = answers_right()
+    replies = {3: finished("", stop="refusal"), 4: second}
+    provider.reply = lambda prompt, n: replies.get(n) or right(prompt, n)
+    assert go() in (1, 130)
+    assert record(folder)["status"] == "stopped"
+    assert go() == 0
+    assert record(folder)["no_answer"] == [{"case": IDS[2], "code": "refusal"}]
+    assert f"no answer: 1 ({IDS[2]}: refusal)" in (folder / "summary.md").read_text()
+
+
+def test_an_app_that_does_not_start_stops_at_once_and_says_why(
+    provider, folder, waits, capsys
+):
+    provider.reply = lambda prompt, n: subprocess.CompletedProcess(
+        [], 1, "", "error: unknown option"
+    )
+    assert go() == 1
+    assert waits == [] and "unknown option" in capsys.readouterr().out
+    assert "unknown option" not in everything_written(folder)
+
+
+@pytest.mark.parametrize(
+    "sign_in, words",
+    [
+        ({"loggedIn": False, "authMethod": "none"}, "claude auth login"),
+        ({"loggedIn": True, "authMethod": "console"}, "subscription"),
+        ({"loggedIn": True, "authMethod": "claude.ai", "apiKeySource": "x"}, "subscription"),
+    ],
+)  # fmt: skip
+@pytest.mark.parametrize("command", ["try", "run"])
+def test_only_a_subscription_sign_in_is_used(
+    provider, folder, capsys, sign_in, words, command
+):
+    provider.sign_in = sign_in
+    assert go(command) == 1
+    assert words in capsys.readouterr().err and provider.prompts == []
 
 
 def test_a_limit_met_while_checking_the_account_is_named(provider, folder, capsys):
@@ -324,7 +447,7 @@ def test_an_updated_app_is_recorded_and_does_not_block_the_run(provider, folder)
         (failed("no such model", 404), "stopped"),
         (REFUSED, "refused"),
         (POLICY, "refused"),
-        (finished("hello", model="claude-haiku-5-5"), "stopped"),
+        (finished("hello", model="claude-haiku-5-5"), "refused"),
         (subprocess.TimeoutExpired("claude", 300), "busy"),
         ("", "busy"),
         ("not json", "busy"),
@@ -346,6 +469,17 @@ def test_a_missing_app_is_said_plainly(provider, folder, capsys):
     provider.reply = lambda prompt, n: FileNotFoundError("claude")
     assert go("try") == 1
     assert "Claude Code app" in capsys.readouterr().err
+
+
+def test_an_app_that_hangs_at_the_sign_in_check_is_said_plainly(
+    monkeypatch, provider, folder, capsys
+):
+    def hang(command, **options):
+        raise subprocess.TimeoutExpired(command, 300)
+
+    monkeypatch.setattr(rented.subprocess, "run", hang)
+    assert go() == 1
+    assert "did not respond" in capsys.readouterr().err
 
 
 def test_the_message_of_a_failure_is_shown_but_not_saved(provider, folder, capsys):

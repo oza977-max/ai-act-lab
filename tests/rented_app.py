@@ -93,11 +93,14 @@ class App:
     def __init__(self):
         self.reply = lambda prompt, n: finished("{}")
         self.version = "2.1.288 (Claude Code)"
+        self.sign_in = {"loggedIn": True, "authMethod": "claude.ai", "email": "x"}
         self.prompts, self.commands, self.settings = [], [], []
 
     def run(self, command, **options):
         if "--version" in command:
             return subprocess.CompletedProcess(command, 0, self.version + "\n", "")
+        if command[1:3] == ["auth", "status"]:
+            return subprocess.CompletedProcess(command, 0, json.dumps(self.sign_in), "")
         folder = Path(options["cwd"])
         self.prompts.append(options["input"])
         self.commands.append(command)
@@ -111,5 +114,7 @@ class App:
         reply = self.reply(options["input"], len(self.prompts))
         if isinstance(reply, BaseException):
             raise reply
+        if isinstance(reply, subprocess.CompletedProcess):
+            return reply
         text = reply if isinstance(reply, str) else json.dumps(reply)
         return subprocess.CompletedProcess(command, 0, text, "a warning")

@@ -219,7 +219,8 @@ A script also counted finance words in the exam: 66 of its 100 cases have one, s
 must come within 10 points of that.
 
 **A rented large model (28 December).** Why train a small model if you could rent a big one? You
-asked for that to be tested. Google's Gemini 3.8 Flash will sit the same exam, on its free version.
+asked for that to be tested. Claude Sonnet 5.6 will sit the same exam, on your Claude subscription. Claude also
+wrote the exam, so the score on the 46 answers you decided will be shown apart.
 The pass mark was saved first: right on 90% of the cases it answers, and answering at least 75% of
 all 100. You also decided it will sit the final test, after your own model has.
 

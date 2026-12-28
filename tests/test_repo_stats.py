@@ -2,6 +2,7 @@
 
 import datetime
 import importlib.util
+import re
 import sys
 
 import pytest
@@ -37,9 +38,25 @@ def test_handover_reading():
     assert repo_stats.read_handover("## Status: In progress\n") == (False, ())
 
 
+def test_the_newest_version_of_a_handover_counts(tmp_path):
+    (tmp_path / "specs").mkdir()
+    (tmp_path / "specs/implementation-guide.md").write_text("| P1-C02 A tool | x |\n")
+    folder = tmp_path / "build/handovers"
+    folder.mkdir(parents=True)
+    for name, count in [("", 1), ("-v2", 2), ("-v10", 3)]:
+        (folder / f"P1-C02{name}.md").write_text(
+            f"## Status: Complete\n**Review passes:** [(1, {count}), (2, 0)]\n"
+        )
+    (chunk,) = repo_stats.collect(tmp_path)
+    assert (chunk.record, chunk.passes) == ("P1-C02-v10", (3, 0))
+
+
 def test_real_repo_counts_match_the_files():
     chunks = repo_stats.collect(ROOT)
-    handovers = {p.stem for p in (ROOT / "build" / "handovers").glob("*.md")}
+    handovers = {
+        re.sub(r"-v\d+$", "", p.stem)
+        for p in (ROOT / "build" / "handovers").glob("*.md")
+    }
     done = {c.id for c in chunks if c.done}
     assert done <= handovers
     for name in handovers - done:  # a handover not yet complete says so

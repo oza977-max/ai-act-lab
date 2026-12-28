@@ -34,6 +34,7 @@ class Chunk:
     title: str
     done: bool
     passes: tuple[int, ...]  # serious (Critical or Important) findings per review pass
+    record: str  # the handover that counts, without ".md"
 
 
 def _expand(first: str, last: str | None) -> list[str]:
@@ -75,6 +76,17 @@ GUIDES = (
 )
 
 
+def newest_handover(root: Path, chunk_id: str) -> Path:
+    """A chunk that was redone has P1-C02-v2.md beside P1-C02.md; the newest counts."""
+    folder = root / "build" / "handovers"
+    versions = {
+        int(m.group(1)): path
+        for path in folder.glob(f"{chunk_id}-v*.md")
+        if (m := re.fullmatch(rf"{chunk_id}-v(\d+)", path.stem))
+    }
+    return versions[max(versions)] if versions else folder / f"{chunk_id}.md"
+
+
 def collect(root: Path) -> list[Chunk]:
     planned = []
     for guide in GUIDES:
@@ -82,13 +94,13 @@ def collect(root: Path) -> list[Chunk]:
             planned += planned_chunks((root / guide).read_text(encoding="utf-8"))
     chunks = []
     for chunk_id, title in planned:
-        path = root / "build" / "handovers" / f"{chunk_id}.md"
+        path = newest_handover(root, chunk_id)
         done, passes = (
             read_handover(path.read_text(encoding="utf-8"))
             if path.exists()
             else (False, ())
         )
-        chunks.append(Chunk(chunk_id, title, done, passes))
+        chunks.append(Chunk(chunk_id, title, done, passes, path.stem))
     return chunks
 
 
@@ -182,10 +194,10 @@ def render(chunks: list[Chunk], tests: str, root: Path, today: datetime.date) ->
     for c in chunks:
         if c.done:
             trail = " → ".join(str(n) for n in c.passes) or "not recorded"
-            record = f"[handover](build/handovers/{c.id}.md)"
+            record = f"[handover](build/handovers/{c.record}.md)"
         elif c.passes:  # built and reviewed, waiting for the owner's sign-off
             trail = " → ".join(str(n) for n in c.passes) + " (awaiting owner approval)"
-            record = f"[handover](build/handovers/{c.id}.md)"
+            record = f"[handover](build/handovers/{c.record}.md)"
         else:
             trail, record = "not started", ""
         lines.append(f"| {c.id} | {c.title} | {trail} | {record} |")

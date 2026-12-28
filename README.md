@@ -26,8 +26,10 @@ the same calculation, checked in high precision; in training the results differ 
 [checker for the training examples](docs/learning/035-checking-examples-before-they-teach.md) is
 built too: it removes bad answers, dates and near-copies, with the copy limit fixed before the
 first example was written. To find out whether training is needed at all, a
-[rented large model](docs/learning/036-renting-before-training.md) will sit the same exam; its tool is
-built and its pass mark was fixed first. The
+[rented large model](docs/learning/036-renting-before-training.md), Claude Sonnet 5.6, will sit the
+same exam: a small model against a large one. Its tool is built and its pass mark was fixed first.
+Claude also drafted this exam, so the score on the 46 answers the owner decided is shown apart. (The 22 failing
+tests below were written first for the spot-check tool, which is not finished.) The
 evaluation tool works and now marks answers strictly (a wrong field, a missing box
 or a second sentence makes an answer count as wrong, and any date in an answer is
 flagged), a first model runs on the laptop, and the owner has run a first practice
@@ -85,12 +87,12 @@ Pick the path that fits you:
 
 | Measure | Now |
 |---|---|
-| Build chunks done | 24 of 49 (5 of 8 phases complete) |
-| Automated tests | 774 passing |
-| Independent review passes | 72 passes over 24 chunks; 144 serious findings caught and fixed before commit |
-| Learning entries | 36, plus 1 film |
+| Build chunks done | 25 of 50 (5 of 8 phases complete) |
+| Automated tests | 870 passing, 22 failing |
+| Independent review passes | 76 passes over 25 chunks; 147 serious findings caught and fixed before commit |
+| Learning entries | 37, plus 1 film |
 | Training runs logged | 4 |
-| Commits | 113 |
+| Commits | 118 |
 
 **Build log.** Each chunk is reviewed by an independent reviewer until a pass finds nothing serious; the numbers show the serious findings each pass found.
 
@@ -119,6 +121,7 @@ Pick the path that fits you:
 | P4-C05 | End-to-end closure | 7 → 2 → 1 → 0 | [handover](build/handovers/P4-C05.md) |
 | P5-C01 | Spike and tracer: our training step, memory guard, train, save, score | 4 → 1 → 0 | [handover](build/handovers/P5-C01.md) |
 | P5-C02 | Reuse the frozen layers' work | 0 → 1 → 0 | [handover](build/handovers/P5-C02.md) |
+| P5-C03 | Rented large-model baseline | 1 → 1 → 1 → 0 | [handover](build/handovers/P5-C03-v2.md) |
 | P6-C01 | Example checks and near-copy filter | 1 → 1 → 0 | [handover](build/handovers/P6-C01.md) |
 | P6-C02 | Spot-check flow | not started |  |
 | P6-C03 | Mix, sector and freeze tooling | not started |  |
