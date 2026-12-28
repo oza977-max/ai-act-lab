@@ -17,8 +17,9 @@ legal advice.
 **Status (2026-12-28):** slice 1 complete: base model chosen (Qwen3.5-0.8B) and the whole pipeline checked end to end. Slice 2 (train and measure) is planned: its [requirements](requirements/requirements-002.md), [108 test cases](test-cases/test-cases-002.md) and [build plan](specs-002/implementation-guide.md) are approved, and its [design review](design-review/design-review-002.html) found and fixed a plan that would not have fitted in memory. The build has started: a first [spike](notebook/2026-12-28-01.md) proved the new training step works (its learning signal matches an independent calculation to 4 parts in a million) and measured it: 6 trained layers fit at 5.3 GB, about 5.8 seconds a step; 8 do not. The
 training tools are now built and tested: a [memory test and a practice "tracer" run](build/handovers/P5-C01.md)
 that trains, saves copies and scores a copy with the real exam, with a guard that stops
-training above 6.5 GB. A first 2-step practice run went through every stage; its score
-is marked "trial, not evidence", because two steps on twelve practice examples prove the
+training above 6.5 GB. The owner then ran the memory test (6 layers fit: peak 4.78 GB) and a
+20-step practice run. Its copy learned the answer format but gave the same answer to
+every trial case, so its score is marked "trial, not evidence": a practice run proves the
 pipe works, not that the model learned. The
 evaluation tool works and now marks answers strictly (a wrong field, a missing box
 or a second sentence makes an answer count as wrong, and any date in an answer is
@@ -81,8 +82,8 @@ Pick the path that fits you:
 | Automated tests | 690 passing |
 | Independent review passes | 66 passes over 22 chunks; 141 serious findings caught and fixed before commit |
 | Learning entries | 34, plus 1 film |
-| Training runs logged | 2 |
-| Commits | 107 |
+| Training runs logged | 3 |
+| Commits | 108 |
 
 **Build log.** Each chunk is reviewed by an independent reviewer until a pass finds nothing serious; the numbers show the serious findings each pass found.
 
@@ -228,7 +229,8 @@ measurement):
 | | Result |
 |---|---|
 | Training memory | Batch size 4 ran out of memory; batch 1 with gradient checkpointing and 8 layers peaked at 6.4 GB |
-| Our own training step, 2 practice steps, 6 layers | about 12 s a step on short practice lines; peak 4.35 GB, read four times a second |
+| Memory test 01 (owner-run): 10 steps, 6 layers, practice lines | passed: peak 4.78 GB against the 6.5 GB limit, about 5.4 s a step ([notebook](notebook/2026-12-28-02.md)) |
+| Practice run (owner-run): 20 steps | 2.1 minutes, peak 4.97 GB; its copy gave readable records on 5 of 5 trial cases but the same answer to all 5, so its 3 of 5 "correct" is luck, not evidence |
 | Training time | 12 minutes for 300 steps; trainable share 0.24%; adapter 7.2 MB |
 | Validation loss | 1.003 at the start, 0.149 at the end, still falling |
 | Held-out label accuracy | 5 of 20 untrained (it said "high-risk" every time); 16 of 20 after training |
