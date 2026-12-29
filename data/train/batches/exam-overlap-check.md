@@ -1,6 +1,6 @@
 # Exam overlap check, batches 01 and 02
 
-**Result: do not train on batches 01 and 02 as they are.** 74 of the 200 examples describe
+**First result: do not train on batches 01 and 02 as they were.** 74 of the 200 examples describe
 essentially the same scenario as an exam case, often in close paraphrase. Training on them
 would teach the model those exam answers, so an exam score afterwards would not measure unseen cases.
 
@@ -62,3 +62,20 @@ TD-0091/GC-019, TD-0198/GC-060.
   check by meaning against the training set has to run before it is used.
 - **The lesson:** a word-overlap filter is not enough when one model writes both the exam and the
   training data. Check by meaning.
+
+## After the fix
+
+**The owner chose to replace the flagged examples,** then set the bar to *close retellings only*.
+
+After the 74 were rewritten, a second agent compared all 200 examples with all 100 exam cases by
+meaning, on a stricter reading than the first check. It found 18 close retellings and 51 pairs that
+share the same deciding facts in a different setting. The exam covers nearly every rule in the
+guideline, so the examples cannot avoid sharing rules with it: that is what they are for. A close
+retelling is different, because it shows the model the exam case itself.
+
+The 18 were rewritten and re-checked, then 3, then 1, until none was left (rounds in
+`batches-01-02.record.md`). Each check was done by a fresh agent, and no person has checked them.
+
+**What this means for the score.** Nothing has been trained yet. When it is, the exam will be
+reported twice: on all 100 cases, and on only the cases that share no deciding facts with any
+training example. If both rise, the rise is more believable than either alone.

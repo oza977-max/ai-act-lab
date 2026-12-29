@@ -1,6 +1,6 @@
 # Batches 01 and 02: how they were written and checked
 
-**Status: do not train on these yet.** A check by meaning found 74 examples that retell exam cases; see `exam-overlap-check.md`.
+**Status: do not train on these yet.** The 74 examples that retold exam cases have been rewritten, and a check by meaning now finds no close retelling (see `exam-overlap-check.md`). The blind label check of the rewritten examples is still to do.
 
 **Written by:** Claude, checked by a second Claude agent that did not see the answers,
 and **not yet checked by a person**. Batch 1's ten-example sheet for the owner is ready at
@@ -83,3 +83,42 @@ these are needs-human-review with `unsettled-law`, as the guideline directs.
 Both checks were done by Claude agents. Two Claude agents may share the same blind spots, so their
 agreement is not proof that the labels are right. Only the owner's spot-check is a person's
 judgement. Until it is done, treat these batches as unchecked by a person.
+
+## Replacements after the exam overlap check
+
+**Why.** A check by meaning found that 74 examples retold exam cases (`exam-overlap-check.md`). The
+owner chose to replace them, and then set the bar: an example must not be a *close retelling* of an
+exam case. Sharing a rule and its deciding facts in a different product or decision is allowed,
+because the examples have to teach the same rules the exam tests.
+
+**How.** The original writer, who still had not read the exam, rewrote each of the 74 in a different
+kind of organisation, user and decision, keeping its id, answer and tags. A separate agent that had
+read the exam then checked them by meaning. Rewrites went back to the writer by id only, with a
+hint about the kind of setting to avoid but no exam text.
+
+| Round | Examples rewritten | Close retellings found afterwards |
+|---|---|---|
+| 1 | 74 | 18 |
+| 2 | 18 | 3 |
+| 3 | 3 | 1 |
+| 4 | 1 | 0 |
+
+In the last three rounds only the rewritten examples were re-checked; the other examples had not
+changed since the round-1 check, which found no other close retelling.
+
+**What did not change.** Answers, groups, Annex points, Article 50 flags, review reasons, boundary
+tags (34 / 36), planted instructions (5 / 5) and Article 6(3) results are as in the tables above.
+
+**The check script after the last round** (`python -m lab.examples check`):
+
+| | Batch 1 | Batch 2 |
+|---|---|---|
+| Kept | 100 of 100 | 100 of 100 |
+| Closest pair with an exam case | 0.11 | 0.09 |
+| Closest pair within the batch | 0.06 | 0.16 |
+| Finance share by keyword | 64 | 65 |
+
+**Not done yet.** The blind second check has not been run on the rewritten examples. Its first run
+stopped at an automated safety check, and the answers it left behind did not match the cases it
+was given, so they were not used. The owner will decide how to run it again. Batch 1's ten-example
+sheet was drawn again from the rewritten batch. It has the same ten ids, six of them with new text.

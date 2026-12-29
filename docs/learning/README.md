@@ -50,3 +50,4 @@ recap of the whole project that is updated at every milestone.
 | [035](035-checking-examples-before-they-teach.md) | Checking examples before they teach: near-copies, dates and the exam's secrecy (P6-C01) | 2026-12-28 |
 | [036](036-renting-before-training.md) | Renting before training: a rented large model as the baseline, with its rule fixed first (P5-C03) | 2026-12-28 |
 | [037](037-ten-out-of-a-hundred.md) | Ten out of a hundred: the owner's spot-check of each batch, and what it can miss (P6-C02) | 2026-12-28 |
+| [038](038-when-the-examples-know-the-exam.md) | When the examples know the exam: leakage by meaning, and where to draw the line | 2026-12-29 |
