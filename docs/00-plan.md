@@ -262,6 +262,12 @@ be verified when reached.
   setting is allowed, because the examples must teach the rules the exam tests. Every batch and the
   final test set get this check, and exam scores are also reported on the cases with no
   same-deciding-facts neighbour.
+- 2026-12-29 (D-S2-30): **one more early look: more passes.** The first two looks scored 46 (100
+  examples) and 45 (200): no clear gain from more examples, with the training loss still falling.
+  The owner chose Claude's recommendation: the same 200 examples read 5 times instead of 2, one
+  change only, with a prediction first (45 to 55). If the score does not clearly rise, the next
+  lever is more trained layers, after a memory test. Either way the full plan (500 examples, four
+  runs, sealed test) continues after.
 
 ## Sources
 
