@@ -242,7 +242,10 @@ first time on its own examples, twice: on 100 for about 6 minutes, and on 200 fo
 from 0 to **46 of 100** on the exam, then **45**. You had predicted 90 and 95. It learned to write a
 proper answer but not yet to tell the tiers apart: it got no prohibited or needs-human-review case right, and never once sent a case to a
 human. (Answering "high-risk" every time would have scored 35.) With 200 examples, 17 answers got stuck repeating a phrase. Doubling the examples did not
-clearly help, so the next question is whether each example needs more training.
+clearly help, so the next question is whether each example needs more training. So the model read
+the 200 examples five times instead of two (about 30 minutes): **53**, inside your guess of 45 to 55.
+The loops nearly went away and it began to send cases to a human, but it still missed every
+prohibited case, and 53 against 45 is below the bar for calling it a real gain.
 
 ## What comes next
 

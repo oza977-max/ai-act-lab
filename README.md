@@ -18,7 +18,9 @@ legal advice.
 [about 6 minutes](docs/learning/039-what-six-minutes-of-training-bought.md) on 100 of its own
 examples, the small model went from 0 to **46 of 100** on the exam. Trained on 200, it scored
 **45**: no clear gain, so more examples alone did not help at this amount of training. The owner had
-predicted 90 and 95. The model learned the answer format but not yet the distinctions between tiers,
+predicted 90 and 95. Reading the 200 examples five times instead of two gave
+[**53**](docs/learning/040-reading-the-same-examples-five-times.md), inside the owner's prediction of 45
+to 55, but still below the bar for claiming a real gain. The model learned the answer format but not yet the distinctions between tiers,
 and on 200 examples 17 answers got stuck repeating a phrase. For comparison, a rented large model
 scored 97. The full plan (500 examples, four runs, a sealed test) continues. Earlier: slice 1 complete: base model chosen (Qwen3.5-0.8B) and the whole pipeline checked end to end. Slice 2 (train and measure) is planned: its [requirements](requirements/requirements-002.md), [112 test cases](test-cases/test-cases-002.md) and [build plan](specs-002/implementation-guide.md) are approved, and its [design review](design-review/design-review-002.html) found and fixed a plan that would not have fitted in memory. The build has started: a first [spike](notebook/2026-12-28-01.md) proved the new training step works (its learning signal matches an independent calculation to 4 parts in a million) and measured it: 6 trained layers fit at 5.3 GB, about 5.8 seconds a step; 8 do not. The
 training tools are now built and tested: a [memory test and a practice "tracer" run](build/handovers/P5-C01.md)
@@ -98,11 +100,11 @@ Pick the path that fits you:
 | Measure | Now |
 |---|---|
 | Build chunks done | 27 of 51 (5 of 8 phases complete) |
-| Automated tests | 910 passing |
+| Automated tests | not measured (skipped) |
 | Independent review passes | 80 passes over 27 chunks; 150 serious findings caught and fixed before commit |
-| Learning entries | 40, plus 1 film |
-| Training runs logged | 6 |
-| Commits | 134 |
+| Learning entries | 41, plus 1 film |
+| Training runs logged | 7 |
+| Commits | 139 |
 
 **Build log.** Each chunk is reviewed by an independent reviewer until a pass finds nothing serious; the numbers show the serious findings each pass found.
 
@@ -261,16 +263,16 @@ measurement):
 
 **Early look: the first real training** (2026-12-29, decision D-S2-28; same settings for both:
 two passes, rate 1e-4, 6 of 24 layers, seed 2612; scored on the 100-case exam;
-[100 report](results/early-look/100/report.md), [200 report](results/early-look/200/report.md)):
+[100 report](results/early-look/100/report.md), [200 report](results/early-look/200/report.md), [5-pass report](results/early-look/200-p5/report.md)):
 
-| | Untrained | 100 examples | 200 examples | Rented large model |
-|---|---|---|---|---|
-| Tier correct (95% interval) | 0 of 100 | **46** (37% to 56%) | **45** (36% to 55%) | 97 (92% to 99%) |
-| On the 47 cases with no similar training example | — | 22 | 21 | — |
-| Readable answers | 1 | 98 | 83 | 100 |
-| Training time on the laptop | — | 5.9 minutes | 11.6 minutes | none |
-| Peak memory (limit 6.5 GB) | — | 3.8 GB | 3.7 GB | — |
-| Owner's prediction | — | 90 | 95 | — |
+| | Untrained | 100 examples | 200 examples | 200 examples, 5 passes | Rented large model |
+|---|---|---|---|---|---|
+| Tier correct (95% interval) | 0 of 100 | **46** (37% to 56%) | **45** (36% to 55%) | **53** (43% to 62%) | 97 (92% to 99%) |
+| On the 47 cases with no similar training example | — | 22 | 21 | 26 | — |
+| Readable answers | 1 | 98 | 83 | 97 | 100 |
+| Training time on the laptop | — | 5.9 minutes | 11.6 minutes | 29.0 minutes | none |
+| Peak memory (limit 6.5 GB) | — | 3.8 GB | 3.7 GB | 3.9 GB | — |
+| Owner's prediction | — | 90 | 95 | 45 to 55 | — |
 
 What it learned: the format (valid records, real articles, no dates). What it did not: in neither
 look did it get a single prohibited or needs-human-review case right, and it never sent a case to
@@ -278,7 +280,10 @@ human review, though 10 needed it. With 100 examples it also put 13 of the 35 hi
 lighter transparency-only tier. A yardstick: answering "high-risk" every time would score 35, since 35
 of the 100 cases are high-risk, so 46 is a modest step past that. With 200 examples it began to answer
 "minimal" and was right more often when readable (54%, from 47%), but 17 answers looped until cut
-off, which cancelled the gain. The "similar training example" list is in
+off, which cancelled the gain. Five passes (decision D-S2-30) cut the loops to 3 and the model began
+to send cases to human review, but it still got no prohibited case right and now calls most minimal
+cases high-risk. Its training loss fell to 0.06: it nearly knows its examples by heart, so more passes
+alone are near their limit. The "similar training example" list is in
 [exam-neighbours.json](data/train/batches/exam-neighbours.json); it was judged by agents, not a person.
 
 **Bake-off candidates, load test** (one sample case each, untrained, 2026-12-26; one
