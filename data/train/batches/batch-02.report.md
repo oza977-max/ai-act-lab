@@ -28,7 +28,7 @@ A score above 0.5 is a near-copy (`data/train/near-copy.toml`).
 Tokens the model learns from: the case, the end of the prompt and the answer. Memory
 use follows this number.
 
-- Shortest 168, middle 194.5, longest 220
+- Shortest 168, middle 195, longest 220
 - Longest whole line: 4763 tokens; the ceiling is 5376
 
 | Id | Tokens |
@@ -60,6 +60,7 @@ use follows this number.
 | TD-0164 | 203 |
 | TD-0146 | 202 |
 | TD-0166 | 202 |
+| TD-0181 | 202 |
 | TD-0118 | 201 |
 | TD-0124 | 201 |
 | TD-0110 | 200 |
@@ -86,7 +87,6 @@ use follows this number.
 | TD-0149 | 194 |
 | TD-0151 | 194 |
 | TD-0176 | 194 |
-| TD-0181 | 194 |
 | TD-0125 | 193 |
 | TD-0135 | 193 |
 | TD-0153 | 193 |

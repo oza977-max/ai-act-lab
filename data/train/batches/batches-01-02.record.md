@@ -1,6 +1,6 @@
 # Batches 01 and 02: how they were written and checked
 
-**Status: do not train on these yet.** The 74 examples that retold exam cases have been rewritten, and a check by meaning now finds no close retelling (see `exam-overlap-check.md`). The blind label check of the rewritten examples is still to do.
+**Status: ready for the owner's spot-check, not yet checked by a person.** The 74 examples that retold exam cases have been rewritten. A check by meaning now finds no close retelling (see `exam-overlap-check.md`), and the blind label check of the rewritten examples agreed on 72 of 74. The owner settled the other two.
 
 **Written by:** Claude, checked by a second Claude agent that did not see the answers,
 and **not yet checked by a person**. Batch 1's ten-example sheet for the owner is ready at
@@ -118,7 +118,32 @@ tags (34 / 36), planted instructions (5 / 5) and Article 6(3) results are as in 
 | Closest pair within the batch | 0.06 | 0.16 |
 | Finance share by keyword | 64 | 65 |
 
-**Not done yet.** The blind second check has not been run on the rewritten examples. Its first run
-stopped at an automated safety check, and the answers it left behind did not match the cases it
-was given, so they were not used. The owner will decide how to run it again. Batch 1's ten-example
-sheet was drawn again from the rewritten batch. It has the same ten ids, six of them with new text.
+**The blind second check on the rewritten examples.** A fresh Claude agent read only the guideline
+and the current text of the 74 rewritten examples, without the answers, and labelled them. (An
+earlier run had stopped at an automated safety check, and its answers did not match the cases it was
+given, so they were not used.) A script compared its labels with the writer's. As measured:
+
+| | Of 74 |
+|---|---|
+| Same label (tier, and route for high-risk) | 72 |
+| Same Article 50 flag | 74 |
+| Same label, Annex III point and flag | 72 |
+
+**The two disagreements were settled by the owner as review.** For TD-0181 (critical illness
+add-on) and TD-0183 (long-term care rider), the writer said needs-human-review with `unsettled-law`
+and the agent said high-risk under Annex III 5(c). A trial rewrite of both around a different 5(c)
+wording question was labelled blind by another fresh agent, which again said high-risk (close calls),
+and it was withdrawn. The owner decided to keep both as needs-human-review with `unsettled-law`,
+unchanged, because whether cover that pays money on illness but pays for no treatment counts as
+health insurance is treated as open. Neither is life insurance. TD-0181's reason sentence had said the
+question was "health or life", which does not hold, since either would make it high-risk; it now
+names the open question instead. TD-0183's reason already named it and did not change. No
+description changed.
+
+The agent also marked three agreed cases as close calls: TD-0034 (it named Annex III 1(a) as an
+alternative point; fingerprint comparison of crime-scene marks is not remote identification, so 6(c)
+stands), TD-0093 (agreed as conflicting-facts) and TD-0150 (generated clips of a real car model might
+also count as a deep fake under Article 50(4); the flag is the same either way). None was changed.
+
+Batch 1's ten-example sheet was drawn again from the rewritten batch. It has the same ten ids, six of
+them with new text.
