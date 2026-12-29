@@ -47,7 +47,11 @@ def paths(tmp_path):
     (tmp_path / "data" / "train" / "batches").mkdir(parents=True)
     for batch in (1, 2):
         start = 100 * (batch - 1) + 1
-        write_batch(tmp_path, [example(n, batch=batch) for n in range(start, start + 100)], batch)
+        write_batch(
+            tmp_path,
+            [example(n, batch=batch) for n in range(start, start + 100)],
+            batch,
+        )
         accept(tmp_path, batch)
     p = train.Paths(tmp_path)
     p.notebook.mkdir(parents=True)
@@ -87,9 +91,14 @@ def test_early_look_on_100_trains_two_passes_and_records_it(paths, capsys):
     assert (copy / "adapters.safetensors").is_file()
 
     text = note.read_text()
-    assert text.startswith(ENTRY.format(n=100, b=1)), "the owner's words stay as written"
+    assert text.startswith(ENTRY.format(n=100, b=1)), (
+        "the owner's words stay as written"
+    )
     assert "## Result (written by lab.train)" in text
-    assert "lab.bakeoff run" in out and "--adapter work/early-look-100/adapters/step-0200" in out
+    assert (
+        "lab.bakeoff run" in out
+        and "--adapter work/early-look-100/adapters/step-0200" in out
+    )
     assert "lab.evaluate" in out
 
 
@@ -155,3 +164,17 @@ def test_a_stopped_run_still_leaves_its_record(paths, capsys, monkeypatch):
     record = json.loads((paths.results / "early-look-100.json").read_text())
     assert record["status"] != "complete" and record["stop_reason"]
     assert record["final_copy"] is None
+
+
+def test_a_stopped_attempt_is_kept_when_the_look_is_rerun(paths, capsys, monkeypatch):
+    entry(paths)
+    monkeypatch.setenv("FAKE_CHILD_FAIL", "oom")
+    assert run(paths, "--batches", "1") == 1
+    monkeypatch.delenv("FAKE_CHILD_FAIL")
+    assert run(paths, "--batches", "1") == 0
+    first = json.loads((paths.results / "early-look-100-attempt-1.json").read_text())
+    assert first["status"] != "complete"
+    assert (
+        json.loads((paths.results / "early-look-100.json").read_text())["status"]
+        == "complete"
+    )

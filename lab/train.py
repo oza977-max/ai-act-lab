@@ -2,6 +2,7 @@
 
     python -m lab.train memory-test --lines fixture   10 steps on the 10 longest lines
     python -m lab.train tracer --steps 20 --save-every 10
+    python -m lab.train early-look --batches 1        two passes over batch 1 (D-S2-28)
 
 Both run `lab.trainchild` as a child process, kept awake with `caffeinate`. While it
 runs, the parent:
@@ -13,8 +14,9 @@ runs, the parent:
 
 The memory test refuses to start without a notebook entry whose header names it
 (`memory-test: NN`) and carries the owner's prediction. The tracer is a practice run
-in `work/`: it is never counted and needs no prediction. Training runs (`train run`)
-and scoring saved copies (`train score`) arrive in P7-C01.
+in `work/`: it is never counted and needs no prediction. The early look (P6-C10)
+trains on accepted batches 1 to N and refuses without the owner's prediction. Training
+runs (`train run`) and scoring saved copies (`train score`) arrive in P7-C01.
 """
 
 from __future__ import annotations
@@ -48,6 +50,7 @@ from lab.bakeoff import (
     adapter_sha256,
     load_registry,
 )
+from lab.spotcheck import load_state
 
 ROOT = Path(__file__).resolve().parent.parent
 MODEL = "qwen3.5-0.8b"
@@ -113,7 +116,11 @@ def read_header(path: Path) -> dict:
     """{kind, number, change, prediction} from a notebook entry's fixed header."""
     lines = Path(path).read_text(encoding="utf-8").splitlines()
     head = [line.strip() for line in lines if line.strip()][:1]
-    match = re.fullmatch(r"(run|memory-test):\s*(\d+)", head[0]) if head else None
+    match = (
+        re.fullmatch(r"(run|memory-test|early-look):\s*(\d+)", head[0])
+        if head
+        else None
+    )
     if not match:
         return {}
     change = next(
@@ -139,9 +146,10 @@ def read_header(path: Path) -> dict:
 
 def notebook_entry(paths: Paths, kind: str, number: int) -> Path:
     """The entry whose header names this test or run and carries a prediction."""
-    label = (
-        f"{kind}: {number:02d}" if kind == "memory-test" else f"{kind}: {number:03d}"
-    )
+    label = {
+        "memory-test": f"{kind}: {number:02d}",
+        "early-look": f"{kind}: {number}",
+    }.get(kind, f"{kind}: {number:03d}")
     found = [
         p
         for p in sorted(paths.notebook.glob("*.md"))
@@ -618,6 +626,203 @@ def tracer(
     return 0
 
 
+EARLY_LOOK_PASSES = 2
+
+
+def early_look_rows(batches: int, paths: Paths) -> tuple[list[dict], dict[str, str]]:
+    """Every example in batches 1 to N, once each batch is accepted and unchanged."""
+    rows, shas = [], {}
+    for batch in range(1, batches + 1):
+        path = examples.batch_path(paths.root, batch)
+        if not path.is_file():
+            raise TrainError(f"no batch file {path.name}")
+        state = load_state(paths.root, batch)
+        if not state or state.get("status") != "accepted":
+            raise TrainError(
+                f"batch {batch:02d} is not accepted by the spot-check yet; run "
+                f"python -m lab.examples spotcheck --batch {batch} first"
+            )
+        sha = hashlib.sha256(path.read_bytes()).hexdigest()
+        if sha != state.get("accepted_sha256"):
+            raise TrainError(
+                f"{path.name} has changed since the owner accepted it; the spot-check "
+                "must be redone before training on it"
+            )
+        shas[str(batch)] = sha
+        rows += examples.load_examples(path)
+    if barred := [r["id"] for r in rows if r.get("never_train")]:
+        raise TrainError(f"marked never-train: {', '.join(barred)}")
+    return rows, shas
+
+
+def early_look(batches: int, paths: Paths, child: list[str], echo) -> int:
+    """Train on batches 1 to N, two passes, one save at the end (D-S2-28)."""
+    if batches < 1:
+        raise TrainError("--batches must be 1 or more")
+    rows, shas = early_look_rows(batches, paths)
+    count = len(rows)
+    name = f"early-look-{count}"
+    record_path = paths.results / f"{name}.json"
+    if (
+        record_path.is_file()
+        and json.loads(record_path.read_text())["status"] == "complete"
+    ):
+        raise TrainError(
+            f"{paths.shown(record_path)} already exists: a look is trained and counted once"
+        )
+    entry = notebook_entry(paths, "early-look", count)
+    data = BAKEOFF_PROMPT.read_bytes()
+    if hashlib.sha256(data).hexdigest() != BAKEOFF_PROMPT_SHA256:
+        raise TrainError(f"{BAKEOFF_PROMPT.name} differs from the pinned exam prompt")
+    folder = paths.work / name
+    if folder.exists():
+        shutil.rmtree(folder)  # scratch from an earlier, unrecorded attempt
+    hashes = examples.build_lines(rows, data.decode("utf-8"), folder, set())
+    if problems := examples.check_lines(folder / "train.jsonl", data.decode("utf-8")):
+        raise TrainError("; ".join(problems))
+    steps = EARLY_LOOK_PASSES * count
+    layers = SETTINGS["layers"]
+    echo(
+        f"Early look: {count} examples from batches 1 to {batches}, {EARLY_LOOK_PASSES} passes "
+        f"({steps} steps), {layers} layers, one save at the end, limit {LIMIT_GB} GB."
+    )
+    if record_path.is_file():  # an earlier stopped attempt is kept, never overwritten
+        attempt = 1
+        while (paths.results / f"{name}-attempt-{attempt}.json").exists():
+            attempt += 1
+        for old, new in ((".json", ".json"), ("-loss.csv", "-loss.csv")):
+            src = paths.results / f"{name}{old}"
+            if src.is_file():
+                src.rename(paths.results / f"{name}-attempt-{attempt}{new}")
+    record = {"early_look": count, "notebook": paths.shown(entry)}
+    job = Job(folder, steps, steps, 0, layers, "shuffle")
+    try:
+        result, step_rows = train_job(job, paths, child, echo, record)
+    except BaseException as exc:  # a crash still leaves its record, Ctrl-C included
+        crashed = ChildResult(
+            "crashed", scrub(f"{type(exc).__name__}: {exc}", paths), None
+        )
+        record.setdefault("settings", {**SETTINGS, "layers": layers, "steps": steps})
+        record.setdefault("mlx_lm_version", _mlx_lm_version())
+        done = []  # the steps that ran before the crash, from the loss log
+        if (folder / "loss.csv").is_file():
+            with (folder / "loss.csv").open(encoding="utf-8") as f:
+                done = [
+                    {"train_loss": float(r["train_loss"])}
+                    for r in csv.DictReader(f)
+                    if r.get("train_loss")
+                ]
+        _write_early_look(
+            paths, folder, entry, batches, shas, hashes, crashed, done, record
+        )
+        raise
+    final, summary = _write_early_look(
+        paths, folder, entry, batches, shas, hashes, result, step_rows, record
+    )
+    if not final:
+        print(
+            f"train: early look {result.status}: {result.stop_reason}", file=sys.stderr
+        )
+        return 1
+    score, evaluate = _score_commands(count)
+    echo(
+        f"Early look {count} complete in {summary['minutes']} minutes; "
+        f"peak {_gb(result.peak_footprint_gb)}."
+    )
+    echo(
+        f"Written: results/training/early-look-{count}.json, its loss log, and a result in {entry.name}"
+    )
+    echo(f"Score the final copy: {score}")
+    echo(f"Then: {evaluate}")
+    return 0
+
+
+def _score_commands(count: int) -> tuple[str, str]:
+    copy = f"work/early-look-{count}/adapters/step-{EARLY_LOOK_PASSES * count:04d}"
+    return (
+        (
+            f"python -m lab.bakeoff run --model {MODEL} --adapter {copy} "
+            f"--out results/early-look/{count}"
+        ),
+        f"python -m lab.evaluate --gold data/gold/gold-v2.jsonl --run results/early-look/{count}/",
+    )
+
+
+def _write_early_look(
+    paths: Paths,
+    folder: Path,
+    entry: Path,
+    batches: int,
+    shas: dict[str, str],
+    hashes: dict[str, str],
+    result: ChildResult,
+    step_rows: list[dict],
+    record: dict,
+) -> tuple[dict | None, dict]:
+    """Write the committed record, its loss log and the notebook result; return the final copy."""
+    count = record["early_look"]
+    steps = EARLY_LOOK_PASSES * count
+    name = f"early-look-{count}"
+    losses = [
+        r["train_loss"]
+        for r in step_rows
+        if isinstance(r.get("train_loss"), (int, float))
+    ]
+
+    def mean(values: list[float]) -> float | None:
+        return round(sum(values) / len(values), 5) if values else None
+
+    copies = record.get("copies", [])
+    final = copies[-1] if result.status == "complete" and copies else None
+    summary = {
+        "early_look": count,
+        "decision": "D-S2-28",
+        "date": datetime.date.today().isoformat(),
+        "examples": count,
+        "batches": list(range(1, batches + 1)),
+        "batch_sha256": shas,
+        "line_files_sha256": hashes,
+        "steps": steps,
+        "passes": EARLY_LOOK_PASSES,
+        "validation": False,
+        "settings": record["settings"],
+        "base_model": MODEL,
+        "base_revision": load_registry(REGISTRY_PATH).get_entry(MODEL).revision,
+        "mlx_lm_version": record["mlx_lm_version"],
+        "limit_gb": LIMIT_GB,
+        "status": result.status,
+        "stop_reason": result.stop_reason,
+        "steps_done": len(step_rows),
+        "peak_footprint_gb": result.peak_footprint_gb,
+        "minutes": record.get("minutes"),
+        "mean_loss": {
+            "first_pass": mean(losses[:count]),
+            "second_pass": mean(losses[count:]),
+        },
+        "final_copy": final,
+        "notebook": paths.shown(entry),
+    }
+    paths.results.mkdir(parents=True, exist_ok=True)
+    _write_json(paths.results / f"{name}.json", summary)
+    if (folder / "loss.csv").is_file():
+        shutil.copyfile(folder / "loss.csv", paths.results / f"{name}-loss.csv")
+    stop = f" ({result.stop_reason})" if result.stop_reason else ""
+    with entry.open("a", encoding="utf-8") as f:
+        f.write(
+            f"\n## Result (written by lab.train)\n\n"
+            f"- Early look {count}: {result.status}{stop}; {len(step_rows)} of {steps} "
+            f"steps in {summary['minutes'] if summary['minutes'] is not None else 'an unmeasured number of'} minutes; peak footprint "
+            f"{_gb(result.peak_footprint_gb)} against the {LIMIT_GB} GB limit.\n"
+            f"- Mean training loss: first pass {summary['mean_loss']['first_pass']}, "
+            f"second pass {summary['mean_loss']['second_pass']}.\n"
+            f"- Record: results/training/{name}.json\n"
+        )
+        if final:
+            score, evaluate = _score_commands(count)
+            f.write(f"- Score it: `{score}`, then `{evaluate}`\n")
+    return final, summary
+
+
 def main(
     argv: list[str] | None = None,
     paths: Paths | None = None,
@@ -636,12 +841,18 @@ def main(
     tr.add_argument("--steps", type=int, default=20)
     tr.add_argument("--save-every", type=int, default=10)
     tr.add_argument("--layers", type=int, default=SETTINGS["layers"])
+    look = sub.add_parser(
+        "early-look", help="two passes over accepted batches 1 to N (D-S2-28)"
+    )
+    look.add_argument("--batches", type=int, required=True)
     args = parser.parse_args(argv)
     paths = paths or Paths(ROOT)
     child = child or CHILD
     if paths.root == ROOT:
         _stop_on_hangup_or_term()  # a closed terminal stops the child, like Ctrl-C
     try:
+        if args.command == "early-look":
+            return early_look(args.batches, paths, child, print)
         if not 1 <= args.layers <= 24:
             raise TrainError("--layers must be between 1 and 24")
         if args.command == "memory-test":

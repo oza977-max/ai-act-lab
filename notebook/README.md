@@ -25,3 +25,7 @@ Use the next number for each new attempt (`memory-test: 02`, and so on) and say 
 `change:` what is different from the last one. The command adds a "Result" section
 under your prediction when it finishes. How to read the result:
 `docs/learning/033-reading-a-training-run.md`.
+
+An early look (D-S2-28) works the same way, with the number of examples as its number:
+`early-look: 100` or `early-look: 200`, then `change:` and `## Prediction`. Each look is
+counted once; a stopped attempt is kept as `early-look-NNN-attempt-K` and may be run again.
