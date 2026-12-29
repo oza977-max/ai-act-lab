@@ -1,3 +1,4 @@
+# ruff: noqa: F811  (paths is the P6-C10 fixture, imported)
 """P6-C11 acceptance: `train early-look --passes P` (D-S2-30)."""
 
 import json

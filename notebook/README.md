@@ -28,4 +28,5 @@ under your prediction when it finishes. How to read the result:
 
 An early look (D-S2-28) works the same way, with the number of examples as its number:
 `early-look: 100` or `early-look: 200`, then `change:` and `## Prediction`. Each look is
-counted once; a stopped attempt is kept as `early-look-NNN-attempt-K` and may be run again.
+counted once; a stopped attempt is kept as `early-look-NNN-attempt-K` and may be run again. A look with
+other than two passes adds ` pP` to its header, for example `early-look: 200 p5` (D-S2-30).

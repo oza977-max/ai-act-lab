@@ -117,7 +117,7 @@ def read_header(path: Path) -> dict:
     lines = Path(path).read_text(encoding="utf-8").splitlines()
     head = [line.strip() for line in lines if line.strip()][:1]
     match = (
-        re.fullmatch(r"(run|memory-test|early-look):\s*(\d+)", head[0])
+        re.fullmatch(r"(run|memory-test|early-look):\s*(\d+)(?:\s+p(\d+))?", head[0])
         if head
         else None
     )
@@ -139,21 +139,30 @@ def read_header(path: Path) -> dict:
     return {
         "kind": match.group(1),
         "number": int(match.group(2)),
+        "passes": int(match.group(3)) if match.group(3) else None,
         "change": change,
         "prediction": "\n".join(prediction).strip(),
     }
 
 
-def notebook_entry(paths: Paths, kind: str, number: int) -> Path:
-    """The entry whose header names this test or run and carries a prediction."""
+def notebook_entry(
+    paths: Paths, kind: str, number: int, passes: int | None = None
+) -> Path:
+    """The entry whose header names this test or run and carries a prediction.
+
+    `passes` is for an early look with other than two passes: its header ends in " pP".
+    """
     label = {
         "memory-test": f"{kind}: {number:02d}",
-        "early-look": f"{kind}: {number}",
+        "early-look": f"{kind}: {number}" + (f" p{passes}" if passes else ""),
     }.get(kind, f"{kind}: {number:03d}")
     found = [
         p
         for p in sorted(paths.notebook.glob("*.md"))
-        if (h := read_header(p)) and h["kind"] == kind and h["number"] == number
+        if (h := read_header(p))
+        and h["kind"] == kind
+        and h["number"] == number
+        and h["passes"] == passes
     ]
     if not found:
         raise TrainError(
@@ -626,7 +635,15 @@ def tracer(
     return 0
 
 
-EARLY_LOOK_PASSES = 2
+EARLY_LOOK_PASSES = 2  # the default (D-S2-28); --passes changes it (D-S2-30)
+MAX_PASSES = 10
+
+
+def early_look_name(count: int, passes: int) -> str:
+    """early-look-200 for the default two passes, early-look-200-p5 otherwise."""
+    return f"early-look-{count}" + (
+        "" if passes == EARLY_LOOK_PASSES else f"-p{passes}"
+    )
 
 
 def early_look_rows(batches: int, paths: Paths) -> tuple[list[dict], dict[str, str]]:
@@ -655,13 +672,21 @@ def early_look_rows(batches: int, paths: Paths) -> tuple[list[dict], dict[str, s
     return rows, shas
 
 
-def early_look(batches: int, paths: Paths, child: list[str], echo) -> int:
+def early_look(
+    batches: int,
+    paths: Paths,
+    child: list[str],
+    echo,
+    passes: int = EARLY_LOOK_PASSES,
+) -> int:
     """Train on batches 1 to N, two passes, one save at the end (D-S2-28)."""
     if batches < 1:
         raise TrainError("--batches must be 1 or more")
+    if not 1 <= passes <= MAX_PASSES:
+        raise TrainError(f"--passes must be between 1 and {MAX_PASSES}")
     rows, shas = early_look_rows(batches, paths)
     count = len(rows)
-    name = f"early-look-{count}"
+    name = early_look_name(count, passes)
     record_path = paths.results / f"{name}.json"
     if (
         record_path.is_file()
@@ -670,7 +695,9 @@ def early_look(batches: int, paths: Paths, child: list[str], echo) -> int:
         raise TrainError(
             f"{paths.shown(record_path)} already exists: a look is trained and counted once"
         )
-    entry = notebook_entry(paths, "early-look", count)
+    entry = notebook_entry(
+        paths, "early-look", count, None if passes == EARLY_LOOK_PASSES else passes
+    )
     data = BAKEOFF_PROMPT.read_bytes()
     if hashlib.sha256(data).hexdigest() != BAKEOFF_PROMPT_SHA256:
         raise TrainError(f"{BAKEOFF_PROMPT.name} differs from the pinned exam prompt")
@@ -680,10 +707,10 @@ def early_look(batches: int, paths: Paths, child: list[str], echo) -> int:
     hashes = examples.build_lines(rows, data.decode("utf-8"), folder, set())
     if problems := examples.check_lines(folder / "train.jsonl", data.decode("utf-8")):
         raise TrainError("; ".join(problems))
-    steps = EARLY_LOOK_PASSES * count
+    steps = passes * count
     layers = SETTINGS["layers"]
     echo(
-        f"Early look: {count} examples from batches 1 to {batches}, {EARLY_LOOK_PASSES} passes "
+        f"Early look: {count} examples from batches 1 to {batches}, {passes} passes "
         f"({steps} steps), {layers} layers, one save at the end, limit {LIMIT_GB} GB."
     )
     if record_path.is_file():  # an earlier stopped attempt is kept, never overwritten
@@ -694,7 +721,7 @@ def early_look(batches: int, paths: Paths, child: list[str], echo) -> int:
             src = paths.results / f"{name}{old}"
             if src.is_file():
                 src.rename(paths.results / f"{name}-attempt-{attempt}{new}")
-    record = {"early_look": count, "notebook": paths.shown(entry)}
+    record = {"early_look": count, "passes": passes, "notebook": paths.shown(entry)}
     job = Job(folder, steps, steps, 0, layers, "shuffle")
     try:
         result, step_rows = train_job(job, paths, child, echo, record)
@@ -724,27 +751,26 @@ def early_look(batches: int, paths: Paths, child: list[str], echo) -> int:
             f"train: early look {result.status}: {result.stop_reason}", file=sys.stderr
         )
         return 1
-    score, evaluate = _score_commands(count)
+    score, evaluate = _score_commands(count, passes)
     echo(
         f"Early look {count} complete in {summary['minutes']} minutes; "
         f"peak {_gb(result.peak_footprint_gb)}."
     )
     echo(
-        f"Written: results/training/early-look-{count}.json, its loss log, and a result in {entry.name}"
+        f"Written: results/training/{name}.json, its loss log, and a result in {entry.name}"
     )
     echo(f"Score the final copy: {score}")
     echo(f"Then: {evaluate}")
     return 0
 
 
-def _score_commands(count: int) -> tuple[str, str]:
-    copy = f"work/early-look-{count}/adapters/step-{EARLY_LOOK_PASSES * count:04d}"
+def _score_commands(count: int, passes: int) -> tuple[str, str]:
+    name = early_look_name(count, passes)
+    out = f"results/early-look/{name.removeprefix('early-look-')}"
+    copy = f"work/{name}/adapters/step-{passes * count:04d}"
     return (
-        (
-            f"python -m lab.bakeoff run --model {MODEL} --adapter {copy} "
-            f"--out results/early-look/{count}"
-        ),
-        f"python -m lab.evaluate --gold data/gold/gold-v2.jsonl --run results/early-look/{count}/",
+        (f"python -m lab.bakeoff run --model {MODEL} --adapter {copy} --out {out}"),
+        f"python -m lab.evaluate --gold data/gold/gold-v2.jsonl --run {out}/",
     )
 
 
@@ -760,9 +786,9 @@ def _write_early_look(
     record: dict,
 ) -> tuple[dict | None, dict]:
     """Write the committed record, its loss log and the notebook result; return the final copy."""
-    count = record["early_look"]
-    steps = EARLY_LOOK_PASSES * count
-    name = f"early-look-{count}"
+    count, passes = record["early_look"], record["passes"]
+    steps = passes * count
+    name = early_look_name(count, passes)
     losses = [
         r["train_loss"]
         for r in step_rows
@@ -776,14 +802,14 @@ def _write_early_look(
     final = copies[-1] if result.status == "complete" and copies else None
     summary = {
         "early_look": count,
-        "decision": "D-S2-28",
+        "decision": "D-S2-28" if passes == EARLY_LOOK_PASSES else "D-S2-30",
         "date": datetime.date.today().isoformat(),
         "examples": count,
         "batches": list(range(1, batches + 1)),
         "batch_sha256": shas,
         "line_files_sha256": hashes,
         "steps": steps,
-        "passes": EARLY_LOOK_PASSES,
+        "passes": passes,
         "validation": False,
         "settings": record["settings"],
         "base_model": MODEL,
@@ -797,7 +823,10 @@ def _write_early_look(
         "minutes": record.get("minutes"),
         "mean_loss": {
             "first_pass": mean(losses[:count]),
-            "second_pass": mean(losses[count:]),
+            "last_pass": mean(losses[(passes - 1) * count :]),
+            "by_pass": [
+                mean(losses[k * count : (k + 1) * count]) for k in range(passes)
+            ],
         },
         "final_copy": final,
         "notebook": paths.shown(entry),
@@ -814,11 +843,11 @@ def _write_early_look(
             f"steps in {summary['minutes'] if summary['minutes'] is not None else 'an unmeasured number of'} minutes; peak footprint "
             f"{_gb(result.peak_footprint_gb)} against the {LIMIT_GB} GB limit.\n"
             f"- Mean training loss: first pass {summary['mean_loss']['first_pass']}, "
-            f"second pass {summary['mean_loss']['second_pass']}.\n"
+            f"last pass {summary['mean_loss']['last_pass']}.\n"
             f"- Record: results/training/{name}.json\n"
         )
         if final:
-            score, evaluate = _score_commands(count)
+            score, evaluate = _score_commands(count, passes)
             f.write(f"- Score it: `{score}`, then `{evaluate}`\n")
     return final, summary
 
@@ -842,9 +871,10 @@ def main(
     tr.add_argument("--save-every", type=int, default=10)
     tr.add_argument("--layers", type=int, default=SETTINGS["layers"])
     look = sub.add_parser(
-        "early-look", help="two passes over accepted batches 1 to N (D-S2-28)"
+        "early-look", help="passes over accepted batches 1 to N (D-S2-28, D-S2-30)"
     )
     look.add_argument("--batches", type=int, required=True)
+    look.add_argument("--passes", type=int, default=EARLY_LOOK_PASSES)
     args = parser.parse_args(argv)
     paths = paths or Paths(ROOT)
     child = child or CHILD
@@ -852,7 +882,7 @@ def main(
         _stop_on_hangup_or_term()  # a closed terminal stops the child, like Ctrl-C
     try:
         if args.command == "early-look":
-            return early_look(args.batches, paths, child, print)
+            return early_look(args.batches, paths, child, print, args.passes)
         if not 1 <= args.layers <= 24:
             raise TrainError("--layers must be between 1 and 24")
         if args.command == "memory-test":
