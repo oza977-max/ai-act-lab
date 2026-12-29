@@ -28,6 +28,7 @@
 | P6-C03 Mix, sector and freeze tooling | P6-C01 | P6-C04 | P6-C02 |
 | P6-C04 to P6-C08 Batches 1 to 5 (P6-C08 ends with the freeze) | P6-C02, P6-C03, then each previous batch | P6-C09, P8-C02 | P7-C01, P7-C02 |
 | P6-C09 Memory test on the real lines (owner) | P6-C08, P7-C01 | P7-C03 | P8 drafting |
+| P6-C10 Early look: train on 100 and on 200 (D-S2-28) | P5-C02, P6-C02, batches 1 and 2 accepted | none (a look, not a run) | P6-C03 |
 | P7-C01 Run machinery | P5-C01 | P6-C09, P7-C03 | P6 batches |
 | P7-C02 Selection rule | P5-C01 | P7-C03 (rule committed before any score), P7-C07, P8-C01, P8-C08 | P6 batches |
 | P7-C03 to P7-C05 Runs 1 to 3 (owner) | P6-C09, P7-C01, P7-C02 | P7-C06 | P8-C02 to P8-C08 |
@@ -59,6 +60,7 @@ Track B (test):   P6-C01, P7-C02 ─> P8-C01 ── after freeze ─> P8-C02..C0
 | `python -m lab.rented try` / `run` | `lab.bakeoff.load_exam`, `lab.evaluate` | P5-C03 | P5-C03 (TC-R2-ME-9-01) |
 | `python -m lab.bakeoff run --adapter --out --gold`, `python -m lab.evaluate --trial` | `lab.prompt.render_chat`, existing generator with adapter path, `lab.seal.is_sealed` (stub until P8-C01) | P5-C01 | P5-C01 (TC-R2-TR-5-04) |
 | `python -m lab.examples check` / `sample` / `spotcheck` / `sectors` / `freeze` | `lab.records`, `lab.similarity`, `lab.examples`, `lab.spotcheck` | P6-C01, P6-C02, P6-C03 | P6-C04 (the first batch must be checkable) |
+| `python -m lab.train early-look` | `lab.examples.build_lines`, `lab.spotcheck.load_state`, `lab.trainchild`, run-record writer | P6-C10 | P6-C10 (the owner's two early-look predictions, D-S2-28) |
 | `python -m lab.train run` / `score` | `lab.examples.build_lines`, `lab.trainchild`, `lab.bakeoff` | P7-C01 | P6-C09 (the memory test on real lines); P7-C03 (the owner's run 1) |
 | `python -m lab.select` | `lab.select.choose` | P7-C02 | P7-C07 (TC-R2-TR-6-01) |
 | `python -m lab.testset check` / `build` / `leakage` | `lab.gold` (parameterised), `lab.similarity`, `lab.seal` | P8-C01 | P8-C02 (the first test batch must be checkable) |
@@ -135,6 +137,8 @@ Tests: TC-R2-TD-1-01 to TC-R2-TD-1-04, TC-R2-TD-3-04, TC-R2-TD-4-01 to TC-R2-TD-
 P6-C08 ends with `examples freeze` and the leakage and sector reports.
 
 **P6-C09 Memory test on the real lines (owner about 20 minutes; machine about 15 minutes).** Once the set is frozen: the owner writes a prediction, then runs `train memory-test --lines frozen` on the 10 longest real lines, with one validation pass and one save. Its result gates run 1 (R2-TR-2). Tests: TC-R2-TR-2-01 to TC-R2-TR-2-03 (on the real record).
+
+**P6-C10 Early look (about 1.5 hours, added 2026-12-29 for D-S2-28).** `train early-look --batches N` trains on batches 1 to N under the same memory guard as the tracer. It refuses without a notebook entry headed `early-look: NNN` (the number of examples) that carries the owner's prediction. It also refuses unless every batch is accepted by the spot-check with an unchanged file, and if that look already has a record. It runs two passes in shuffled order with one save at the end and no validation. It writes `results/training/early-look-NNN.json` and the loss log, appends the result to the notebook entry and prints the scoring commands. The lines and the copy stay in `work/`. Scoring uses the existing `bakeoff run --adapter` and `evaluate`.
 
 ### Phase 7 — Training runs
 

@@ -249,6 +249,19 @@ be verified when reached.
   comparison. Each case gets a new conversation with no memory, tools or files; the result is also
   given for the owner's 46 answers alone; and in the final test the owner judges every case before
   seeing a draft. Decided before any exam case was sent. The pass mark is unchanged.
+- 2026-12-29 (D-S2-28): **an early look before the full set.** The owner asked to see whether
+  training helps before all 500 examples exist. The model is trained twice: once on batch 1 (100
+  examples) and once on batches 1 and 2 (200). Both use the same settings (rate 1e-4, 6 layers, seed
+  2612, two passes, no validation), and only each run's final copy sits the exam. Both scores are
+  reported, and "more examples helped" is claimed only if the gap is clear (more than about 10 to 15
+  points). These are not runs 1 to 4: the full plan continues afterwards. The owner's predictions are
+  committed first (R2-LG-2).
+- 2026-12-29 (D-S2-29): **what counts as too close to the exam.** A check by meaning found training
+  examples that retold exam cases. The owner chose to replace them, and set the bar: an example must
+  not be a *close retelling* of an exam case. Sharing a rule and its deciding facts in a different
+  setting is allowed, because the examples must teach the rules the exam tests. Every batch and the
+  final test set get this check, and exam scores are also reported on the cases with no
+  same-deciding-facts neighbour.
 
 ## Sources
 
