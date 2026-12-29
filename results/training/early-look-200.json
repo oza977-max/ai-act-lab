@@ -1,0 +1,56 @@
+{
+  "early_look": 200,
+  "decision": "D-S2-28",
+  "date": "2026-12-29",
+  "examples": 200,
+  "batches": [
+    1,
+    2
+  ],
+  "batch_sha256": {
+    "1": "4c0cdea38e09e32cf0035312e2d9b0573e732b9deb1ce37bebe50216944673b0",
+    "2": "b961d180e35bfa092d3f21cc4581d7e2e4121f780454bc7db4dd270459533fdd"
+  },
+  "line_files_sha256": {
+    "train": "ed43dbfa83dc3c27e3fcdebe5ac17b915c2cc7a0cd54b60b2a3abda812c30cd1",
+    "valid": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "steps": 400,
+  "passes": 2,
+  "validation": false,
+  "settings": {
+    "method": "lora",
+    "rank": 8,
+    "scale": 20.0,
+    "dropout": 0.0,
+    "layers": 6,
+    "learning_rate": 0.0001,
+    "batch_size": 1,
+    "seed": 2612,
+    "max_tokens": 5376,
+    "prompt_masking": true,
+    "frozen_prefix": true,
+    "gradient_checkpointing": false,
+    "cache_limit_gb": 0.25,
+    "loop": "lab.trainchild",
+    "steps": 400
+  },
+  "base_model": "qwen3.5-0.8b",
+  "base_revision": "da28692b5f139cb0ec58a356b437486b7dac7462",
+  "mlx_lm_version": "0.32.2",
+  "limit_gb": 6.5,
+  "status": "complete",
+  "stop_reason": null,
+  "steps_done": 400,
+  "peak_footprint_gb": 3.715,
+  "minutes": 11.56,
+  "mean_loss": {
+    "first_pass": 0.7078,
+    "second_pass": 0.32976
+  },
+  "final_copy": {
+    "step": 400,
+    "adapter_sha256": "3f2b6973ac2895e16d9064f5c2ffee50a5a7d6126c667a97f4b729c51881ce28"
+  },
+  "notebook": "notebook/2026-12-29-02.md"
+}

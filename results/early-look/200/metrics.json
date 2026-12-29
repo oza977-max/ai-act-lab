@@ -1,0 +1,126 @@
+{
+  "interval_method": "Wilson score interval, 95%",
+  "measures": {
+    "annex_iii_area_accuracy": {
+      "high": 0.2562144131526662,
+      "k": 3,
+      "low": 0.03459925995971615,
+      "n": 30,
+      "value": 0.1
+    },
+    "answered_case_accuracy": {
+      "high": 0.6451080058629257,
+      "k": 45,
+      "low": 0.43549852372657977,
+      "n": 83,
+      "value": 0.5421686746987951
+    },
+    "art50_flag_accuracy": {
+      "high": 0.7633098918454312,
+      "k": 68,
+      "low": 0.5833719774632082,
+      "n": 100,
+      "value": 0.68
+    },
+    "art50_flag_yes_accuracy": {
+      "high": 0.6105170307888017,
+      "k": 11,
+      "low": 0.255441899027294,
+      "n": 26,
+      "value": 0.4230769230769231
+    },
+    "citation_overlap": {
+      "high": 0.5820083459942756,
+      "k": 48,
+      "low": 0.3888205792655413,
+      "n": 99,
+      "value": 0.48484848484848486
+    },
+    "citation_validity": {
+      "case_ids": [],
+      "high": 0.9999999999999998,
+      "k": 124,
+      "low": 0.9699503135129721,
+      "n": 124,
+      "value": 1.0
+    },
+    "dates_found": {
+      "case_ids": [],
+      "high": 0.03699480747600191,
+      "k": 0,
+      "low": 0.0,
+      "n": 100,
+      "value": 0.0
+    },
+    "format_failures": {
+      "case_ids": [
+        "GC-009",
+        "GC-016",
+        "GC-019",
+        "GC-021",
+        "GC-025",
+        "GC-031",
+        "GC-044",
+        "GC-056",
+        "GC-073",
+        "GC-078",
+        "GC-081",
+        "GC-083",
+        "GC-084",
+        "GC-088",
+        "GC-090",
+        "GC-095",
+        "GC-101"
+      ],
+      "high": 0.25548181233642975,
+      "k": 17,
+      "low": 0.10893476059773155,
+      "n": 100,
+      "value": 0.17
+    },
+    "missing_answers": {
+      "case_ids": [],
+      "high": 0.03699480747600191,
+      "k": 0,
+      "low": 0.0,
+      "n": 100,
+      "value": 0.0
+    },
+    "review_when_gold_not": {
+      "high": 0.04093706842168078,
+      "k": 0,
+      "low": 0.0,
+      "n": 90,
+      "value": 0.0
+    },
+    "review_when_gold_review": {
+      "high": 0.2775401687666165,
+      "k": 0,
+      "low": 0.0,
+      "n": 10,
+      "value": 0.0
+    },
+    "share_answered": {
+      "high": 0.8910652394022684,
+      "k": 83,
+      "low": 0.7445181876635703,
+      "n": 100,
+      "value": 0.83
+    },
+    "tier_accuracy": {
+      "high": 0.5475557296835656,
+      "k": 45,
+      "low": 0.3561437510640347,
+      "n": 100,
+      "value": 0.45
+    }
+  },
+  "run": {
+    "build_revision": "da28692b5f139cb0ec58a356b437486b7dac7462",
+    "gold_version": "v2",
+    "guideline_version": "v3",
+    "model": "qwen3.5-0.8b",
+    "prompt_version": "v3",
+    "run_date": "2026-12-29"
+  }
+}
