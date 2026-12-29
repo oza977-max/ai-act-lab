@@ -81,6 +81,11 @@ From the handovers and the README's "what went wrong" list:
   memory guard reading too slowly to see a short peak. The reviewers then found three
   error paths the tests skipped: a child that failed, a parent that failed, and an
   error message cut in the middle of a local folder name. (P5-C01)
+- A word-overlap check passed every training example, but a separate check by meaning found 74
+  that retold exam cases. They were rewritten until none was left, before any training. (P6)
+- The early-look command passed its tests, but the reviewer found that rerunning after a stopped
+  attempt would have overwritten that attempt's record, hiding the failure. Stopped attempts are
+  now kept. (P6-C10)
 
 None of these would have failed an ordinary test written by the same author,
 because the author's blind spots are in the tests too. That is the case for

@@ -235,10 +235,19 @@ right or wrong. One wrong is corrected. Two or more, and the whole batch is rewr
 batch fails too, all writing stops until you decide. Ten cannot prove a batch is perfect: with 5 bad
 answers in 100, it would be rejected only about 8% of the time. It is there to catch a bad batch.
 
+**The first real training (29 December).** Some exam cases had been retold by the examples, so
+those examples were rewritten until no close retelling was left. You then checked ten from each
+batch: all ten right in batch 1, nine in batch 2 (one corrected). Then the model was trained for the
+first time on its own examples, twice: on 100 for about 6 minutes, and on 200 for about 12. It went
+from 0 to **46 of 100** on the exam, then **45**. You had predicted 90 and 95. It learned to write a
+proper answer but not yet to tell the tiers apart: it never once said "prohibited" or "needs human
+review". With 200 examples, 17 answers got stuck repeating a phrase. Doubling the examples did not
+clearly help, so the next question is whether each example needs more training.
+
 ## What comes next
 
-- **Next:** the freeze tool, then 500 examples in five batches. You
-  spot-check 10 in each batch.
+- **Next:** decide what the early look tells us: more passes or layers, or carry on to the 500
+  examples. Then the freeze tool and batches 3 to 5, with your spot-check of 10 in each.
 - **Then:** a memory test on the real examples, your three predictions, the four real runs and
   the final test. The before-and-after score is the project's result.
 

@@ -14,7 +14,13 @@ that is right about nine times in ten on the cases it answers, hands the rest to
 human, and runs with no data leaving the laptop. This is a learning project, not
 legal advice.
 
-**Status (2026-12-28):** slice 1 complete: base model chosen (Qwen3.5-0.8B) and the whole pipeline checked end to end. Slice 2 (train and measure) is planned: its [requirements](requirements/requirements-002.md), [112 test cases](test-cases/test-cases-002.md) and [build plan](specs-002/implementation-guide.md) are approved, and its [design review](design-review/design-review-002.html) found and fixed a plan that would not have fitted in memory. The build has started: a first [spike](notebook/2026-12-28-01.md) proved the new training step works (its learning signal matches an independent calculation to 4 parts in a million) and measured it: 6 trained layers fit at 5.3 GB, about 5.8 seconds a step; 8 do not. The
+**Status (2026-12-29):** **the first real training is done.** Trained on the laptop for
+[about 6 minutes](docs/learning/039-what-six-minutes-of-training-bought.md) on 100 of its own
+examples, the small model went from 0 to **46 of 100** on the exam. Trained on 200, it scored
+**45**: no clear gain, so more examples alone did not help at this amount of training. The owner had
+predicted 90 and 95. The model learned the answer format but not yet the distinctions between tiers,
+and on 200 examples 17 answers got stuck repeating a phrase. For comparison, a rented large model
+scored 97. The full plan (500 examples, four runs, a sealed test) continues. Earlier: slice 1 complete: base model chosen (Qwen3.5-0.8B) and the whole pipeline checked end to end. Slice 2 (train and measure) is planned: its [requirements](requirements/requirements-002.md), [112 test cases](test-cases/test-cases-002.md) and [build plan](specs-002/implementation-guide.md) are approved, and its [design review](design-review/design-review-002.html) found and fixed a plan that would not have fitted in memory. The build has started: a first [spike](notebook/2026-12-28-01.md) proved the new training step works (its learning signal matches an independent calculation to 4 parts in a million) and measured it: 6 trained layers fit at 5.3 GB, about 5.8 seconds a step; 8 do not. The
 training tools are now built and tested: a [memory test and a practice "tracer" run](build/handovers/P5-C01.md)
 that trains, saves copies and scores a copy with the real exam, with a guard that stops
 training above 6.5 GB. The owner then ran the memory test (6 layers fit: peak 4.78 GB) and a
@@ -91,12 +97,12 @@ Pick the path that fits you:
 
 | Measure | Now |
 |---|---|
-| Build chunks done | 26 of 50 (5 of 8 phases complete) |
-| Automated tests | 901 passing |
-| Independent review passes | 78 passes over 26 chunks; 149 serious findings caught and fixed before commit |
-| Learning entries | 39, plus 1 film |
-| Training runs logged | 4 |
-| Commits | 126 |
+| Build chunks done | 27 of 51 (5 of 8 phases complete) |
+| Automated tests | 910 passing |
+| Independent review passes | 80 passes over 27 chunks; 150 serious findings caught and fixed before commit |
+| Learning entries | 40, plus 1 film |
+| Training runs logged | 6 |
+| Commits | 134 |
 
 **Build log.** Each chunk is reviewed by an independent reviewer until a pass finds nothing serious; the numbers show the serious findings each pass found.
 
@@ -135,6 +141,7 @@ Pick the path that fits you:
 | P6-C07 | Batches 1 to 5 (P6-C08 ends with the freeze) | not started |  |
 | P6-C08 | Batches 1 to 5 (P6-C08 ends with the freeze) | not started |  |
 | P6-C09 | Memory test on the real lines (owner) | not started |  |
+| P6-C10 | Early look: train on 100 and on 200 (D-S2-28) | 1 → 0 | [handover](build/handovers/P6-C10.md) |
 | P7-C01 | Run machinery | not started |  |
 | P7-C02 | Selection rule | not started |  |
 | P7-C03 | Runs 1 to 3 (owner) | not started |  |
@@ -252,6 +259,25 @@ measurement):
 | Held-out label accuracy | 5 of 20 untrained (it said "high-risk" every time); 16 of 20 after training |
 | Halfway snapshot (step 200) | Good loss (0.176) but 0 usable answers: every answer looped repeating article numbers |
 
+**Early look: the first real training** (2026-12-29, decision D-S2-28; same settings for both:
+two passes, rate 1e-4, 6 of 24 layers, seed 2612; scored on the 100-case exam;
+[100 report](results/early-look/100/report.md), [200 report](results/early-look/200/report.md)):
+
+| | Untrained | 100 examples | 200 examples | Rented large model |
+|---|---|---|---|---|
+| Tier correct (95% interval) | 0 of 100 | **46** (37% to 56%) | **45** (36% to 55%) | 97 (92% to 99%) |
+| On the 47 cases with no similar training example | — | 22 | 21 | — |
+| Readable answers | 1 | 98 | 83 | 100 |
+| Training time on the laptop | — | 5.9 minutes | 11.6 minutes | none |
+| Peak memory (limit 6.5 GB) | — | 3.8 GB | 3.7 GB | — |
+| Owner's prediction | — | 90 | 95 | — |
+
+What it learned: the format (valid records, real articles, no dates). What it did not: it never
+answered "prohibited" or "needs human review" in either look. With 200 examples it began to answer
+"minimal" and was right more often when readable (54%, from 47%), but 17 answers looped until cut
+off, which cancelled the gain. The "similar training example" list is in
+[exam-neighbours.json](data/train/batches/exam-neighbours.json); it was judged by agents, not a person.
+
 **Bake-off candidates, load test** (one sample case each, untrained, 2026-12-26; one
 case says nothing about accuracy):
 
@@ -327,6 +353,14 @@ after building the exam, and only the tier was compared; [result](data/gold/rela
 
 Kept here on purpose: these are the most useful lessons.
 
+- **The owner's prediction missed by about half, and that is kept.** The owner predicted 90 and 95;
+  the scores were 46 and 45. The predictions were written down before training, so the miss is
+  visible rather than explained away. The lesson so far: a model can learn the shape of an answer
+  long before it learns the judgement inside it, and a lower training loss (0.33 against 0.41) did
+  not mean a better score.
+- **A check's raw list must be committed when it is made.** To score the "clean" exam cases, the
+  pair list from the earlier meaning check was needed, but only its summary had been committed.
+  It had to be recovered from the session record. It is now in the repository.
 - **A reviewer can be wrong, and so can we.** A paper's figure in the reading list
   ("tens to a few hundred examples per task") came from an older version; checking
   the source before citing it found "a few hundred to a thousand". A verification
