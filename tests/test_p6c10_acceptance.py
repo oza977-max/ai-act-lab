@@ -82,7 +82,7 @@ def test_early_look_on_100_trains_two_passes_and_records_it(paths, capsys):
     assert record["validation"] is False
     assert len(record["final_copy"]["adapter_sha256"]) == 64
     assert record["final_copy"]["step"] == 200
-    assert record["mean_loss"]["first_pass"] > record["mean_loss"]["second_pass"]
+    assert record["mean_loss"]["first_pass"] > record["mean_loss"]["last_pass"]
     assert str(paths.root) not in json.dumps(record), "no absolute local paths"
 
     with (paths.results / "early-look-100-loss.csv").open() as f:
