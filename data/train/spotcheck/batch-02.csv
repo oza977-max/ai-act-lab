@@ -1,0 +1,51 @@
+id,description,record,verdict,cause,note
+TD-0139,"Brewhouse Kettle Systems builds large pressure vessels for breweries and dairies. Its latest model has a controller with a trained network that predicts dangerous pressure build-up from temperature and flow readings and opens the relief valves before the limit is reached. The controller is sold as a safety accessory under the pressure equipment rules, in a category that needs a notified body to assess it before it can be placed on the market.","tier: high-risk
+route: annex-i
+legislation: Directive 2014/68/EU on pressure equipment
+art50: false
+articles: Art. 6(1); Annex I 7
+reason: The model acts as a safety accessory of pressure equipment that needs notified-body assessment under Annex I legislation, so it is high-risk.",,,
+TD-0190,"The product page of Tenantcheck says it only converts tenants' bank statements into a standard spreadsheet format and never assesses anyone. The same page, further down, says that letting agents use the affordability rating it gives each tenant applicant to decide who gets a flat. Both statements appear on the same page of the vendor's website. The tool is sold to letting agents in several cities.","tier: needs-human-review
+art50: false
+articles: Art. 6(3); Annex III 5(b)
+review_reason: conflicting-facts
+reason: The page says the tool only converts formats and also that it rates applicants' affordability for housing, and the tier depends on which is true.",,,
+TD-0165,"Recruiters at Elmbridge Hospital decide whom to hire as porters and write a short report on each candidate they interviewed. After the hiring decision is made, an AI tool checks the spelling and grammar of each report before it is filed. It changes only spelling and grammar and leaves the content as the recruiter wrote it. The hospital hires about sixty porters a year.","tier: minimal
+art50: false
+articles: Art. 6(3); Annex III 4(a)
+reason: Checking spelling after the hiring decision is made improves a completed human activity, a narrow task under the Article 6(3) exception within recruitment.",,,
+TD-0114,"Every quarter, Velan Card Services runs a model over its existing cardholders to decide who gets a higher credit limit and whose limit is cut. The model uses spending, repayments, credit bureau updates and income signals from the account. Changes are applied automatically and cardholders are told by message. About half a million cardholders are reviewed each time. Cardholders whose limit is cut can call to ask why, but the change stands.","tier: high-risk
+route: annex-iii
+area: 5
+point: 5(b)
+art50: false
+articles: Art. 6(2); Annex III 5(b)
+reason: Raising or cutting credit limits from an evaluation of each cardholder's creditworthiness is an Annex III use.",,,
+TD-0160,"The annual report of Greyfield Bank includes illustrations created by an image generator: a skyline made of coins, a tree growing from a savings book and portraits of fictional customers. The design team writes the prompts and selects the best images. The report is published on the bank's website and printed for shareholders. The bank's printers produce about ten thousand copies.","tier: transparency-only
+art50: true
+articles: Art. 50(2)
+reason: Generating synthetic images for a report is not high-risk, but the images must be marked as artificially generated.",,,
+TD-0140,Brigade Air makes breathing apparatus that firefighters wear inside burning buildings. A learned model in the apparatus predicts from the wearer's breathing rate and cylinder pressure when the air will run out and sets off the withdrawal alarm early enough for them to get out. The apparatus is protective equipment against deadly risks and needs assessment by a notified body.,"tier: high-risk
+route: annex-i
+legislation: Regulation (EU) 2016/425 on personal protective equipment
+art50: false
+articles: Art. 6(1); Annex I 9
+reason: Breathing apparatus is protective equipment against a deadly risk that needs notified-body assessment, and the model is its safety component, so the Annex I route applies.",,,
+TD-0174,"Customer emails to Fairholt Insurance arrive in one shared inbox. A model reads each email and sends it to the right queue, such as claims, renewals, complaints or cancellations, so that the right team picks it up. It does not reply to customers or assess them. The insurer receives about five thousand emails a day. Each team answers the emails in its own queue.","tier: minimal
+art50: false
+articles: Art. 95(1)
+reason: Routing emails to the right team is not banned, not listed as high-risk and generates no content, so the system is minimal.",,,
+TD-0168,"An electric car maker adds a model that learns each driver's routine and schedules battery charging for the cheapest electricity hours. Braking, steering and the battery's safety systems are separate and do not depend on the model; if it fails, the car simply charges as soon as it is plugged in. The car itself needs type approval. Drivers can switch the feature off in the car's settings.","tier: minimal
+art50: false
+articles: Art. 95(1)
+reason: A model used only for convenience and cost, whose failure endangers no one, is not a safety component of the vehicle, so the system is minimal.",,,
+TD-0183,"When members of Calloway Pensions retire, they can buy an annuity with a rider that pays for care at home or in a care home if they later can no longer look after themselves. A model sets each member's price for the care rider from their health questionnaire, age and medical history. The annuity itself is priced separately without the model. The rider is underwritten by a partner insurer.","tier: needs-human-review
+art50: false
+articles: Annex III 5(c)
+review_reason: unsettled-law
+reason: It is not settled whether long-term care cover counts as health insurance under Annex III 5(c), and the tier of this rider pricing depends on it.",,,
+TD-0189,Orbital Insight Labs supplies a model that analyses satellite images to detect vehicles and buildings for a national security agency. The description does not say whether the agency uses it only for national security or also lends it to civilian bodies such as an insurer assessing storm damage. The model was trained on several million labelled images. The supplier is a civilian company with offices in three EU countries.,"tier: needs-human-review
+art50: false
+articles: Art. 2(3)
+review_reason: missing-fact
+reason: The system is out of scope only if used exclusively for national security, and the description does not say whether it is also used for civilian purposes.",,,

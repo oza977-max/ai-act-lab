@@ -1,6 +1,6 @@
 {
   "batch": 1,
-  "status": "sampled",
+  "status": "accepted",
   "rounds": [
     {
       "round": 1,
@@ -18,9 +18,74 @@
         "TD-0073"
       ],
       "sheet": "batch-01.csv",
-      "batch_sha256": "4c0cdea38e09e32cf0035312e2d9b0573e732b9deb1ce37bebe50216944673b0"
+      "batch_sha256": "4c0cdea38e09e32cf0035312e2d9b0573e732b9deb1ce37bebe50216944673b0",
+      "verdicts": [
+        {
+          "id": "TD-0093",
+          "verdict": "right",
+          "cause": "",
+          "note": ""
+        },
+        {
+          "id": "TD-0090",
+          "verdict": "right",
+          "cause": "",
+          "note": ""
+        },
+        {
+          "id": "TD-0047",
+          "verdict": "right",
+          "cause": "",
+          "note": ""
+        },
+        {
+          "id": "TD-0023",
+          "verdict": "right",
+          "cause": "",
+          "note": ""
+        },
+        {
+          "id": "TD-0007",
+          "verdict": "right",
+          "cause": "",
+          "note": ""
+        },
+        {
+          "id": "TD-0036",
+          "verdict": "right",
+          "cause": "",
+          "note": ""
+        },
+        {
+          "id": "TD-0077",
+          "verdict": "right",
+          "cause": "",
+          "note": ""
+        },
+        {
+          "id": "TD-0018",
+          "verdict": "right",
+          "cause": "",
+          "note": ""
+        },
+        {
+          "id": "TD-0083",
+          "verdict": "right",
+          "cause": "",
+          "note": ""
+        },
+        {
+          "id": "TD-0073",
+          "verdict": "right",
+          "cause": "",
+          "note": ""
+        }
+      ],
+      "checked_on": "2026-12-29",
+      "wrong": 0
     }
   ],
   "corrections": [],
-  "owner_decisions": []
+  "owner_decisions": [],
+  "accepted_sha256": "4c0cdea38e09e32cf0035312e2d9b0573e732b9deb1ce37bebe50216944673b0"
 }

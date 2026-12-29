@@ -1,0 +1,26 @@
+{
+  "batch": 2,
+  "status": "sampled",
+  "rounds": [
+    {
+      "round": 1,
+      "seed": 2102,
+      "ids": [
+        "TD-0139",
+        "TD-0190",
+        "TD-0165",
+        "TD-0114",
+        "TD-0160",
+        "TD-0140",
+        "TD-0174",
+        "TD-0168",
+        "TD-0183",
+        "TD-0189"
+      ],
+      "sheet": "batch-02.csv",
+      "batch_sha256": "f2619bdcbd0b5e0657096387d8f44e982e3bc461fc35d16ae5bebc8d09e44528"
+    }
+  ],
+  "corrections": [],
+  "owner_decisions": []
+}
