@@ -240,8 +240,8 @@ those examples were rewritten until no close retelling was left. You then checke
 batch: all ten right in batch 1, nine in batch 2 (one corrected). Then the model was trained for the
 first time on its own examples, twice: on 100 for about 6 minutes, and on 200 for about 12. It went
 from 0 to **46 of 100** on the exam, then **45**. You had predicted 90 and 95. It learned to write a
-proper answer but not yet to tell the tiers apart: it never once said "prohibited" or "needs human
-review". With 200 examples, 17 answers got stuck repeating a phrase. Doubling the examples did not
+proper answer but not yet to tell the tiers apart: it got no prohibited or needs-human-review case right, and never once sent a case to a
+human. (Answering "high-risk" every time would have scored 35.) With 200 examples, 17 answers got stuck repeating a phrase. Doubling the examples did not
 clearly help, so the next question is whether each example needs more training.
 
 ## What comes next

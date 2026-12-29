@@ -29,8 +29,10 @@ your predictions first: 90 and 95 out of 100.
 
 - **Six minutes took the model from 0 to 46.** It learned the *format*: valid records, real
   articles, no dates. That alone is a large step; untrained, it could not write a usable answer.
-- **It did not learn the *judgement*.** In both looks it never said "prohibited" or "needs human
-  review", although the examples included both. With 100 examples it defaulted to
+- **It did not learn the *judgement*.** In neither look did it get one prohibited or needs-human-review
+  case right, and it never sent a case to human review, although the examples included both. A
+  yardstick: always answering "high-risk" would score 35, so 46 is a modest step past guessing the
+  commonest tier. With 100 examples it defaulted to
   "transparency-only"; with 200 it spread its answers better and was right more often when readable.
 - **A new failure appeared.** With 200 examples, 17 answers got stuck repeating a phrase until the
   length limit. The practice run showed the same thing at its halfway copy: a model that has half

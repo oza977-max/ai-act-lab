@@ -272,8 +272,11 @@ two passes, rate 1e-4, 6 of 24 layers, seed 2612; scored on the 100-case exam;
 | Peak memory (limit 6.5 GB) | — | 3.8 GB | 3.7 GB | — |
 | Owner's prediction | — | 90 | 95 | — |
 
-What it learned: the format (valid records, real articles, no dates). What it did not: it never
-answered "prohibited" or "needs human review" in either look. With 200 examples it began to answer
+What it learned: the format (valid records, real articles, no dates). What it did not: in neither
+look did it get a single prohibited or needs-human-review case right, and it never sent a case to
+human review, though 10 needed it. With 100 examples it also put 13 of the 35 high-risk cases in the
+lighter transparency-only tier. A yardstick: answering "high-risk" every time would score 35, since 35
+of the 100 cases are high-risk, so 46 is a modest step past that. With 200 examples it began to answer
 "minimal" and was right more often when readable (54%, from 47%), but 17 answers looped until cut
 off, which cancelled the gain. The "similar training example" list is in
 [exam-neighbours.json](data/train/batches/exam-neighbours.json); it was judged by agents, not a person.
