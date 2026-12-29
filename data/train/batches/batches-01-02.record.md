@@ -147,3 +147,17 @@ also count as a deep fake under Article 50(4); the flag is the same either way).
 
 Batch 1's ten-example sheet was drawn again from the rewritten batch. It has the same ten ids, six of
 them with new text.
+
+## The owner's spot-checks
+
+**Batch 1:** all ten drawn examples judged right, so the batch is accepted.
+
+**Batch 2:** nine right, one wrong, so that answer was corrected and the batch is accepted. The
+owner judged TD-0183 (pricing a long-term care rider from members' health data) to be high-risk
+under Annex III 5(c), not needs-human-review: cover that pays for care is health insurance pricing,
+not an open question. This reverses the owner's earlier call on TD-0183 in the blind-check section
+above. TD-0181 (a lump sum paid on diagnosis, covering no treatment) stays needs-human-review. Only
+the answer changed, not the description. Batch 2 now has 29 high-risk Annex III examples and 14
+review examples, instead of 28 and 15.
+
+The owner judged in chat; Claude filled in the sheets from the owner's answers.

@@ -1,6 +1,6 @@
 {
   "batch": 2,
-  "status": "sampled",
+  "status": "accepted",
   "rounds": [
     {
       "round": 1,
@@ -18,9 +18,130 @@
         "TD-0189"
       ],
       "sheet": "batch-02.csv",
-      "batch_sha256": "f2619bdcbd0b5e0657096387d8f44e982e3bc461fc35d16ae5bebc8d09e44528"
+      "batch_sha256": "f2619bdcbd0b5e0657096387d8f44e982e3bc461fc35d16ae5bebc8d09e44528",
+      "verdicts": [
+        {
+          "id": "TD-0139",
+          "verdict": "right",
+          "cause": "",
+          "note": ""
+        },
+        {
+          "id": "TD-0190",
+          "verdict": "right",
+          "cause": "",
+          "note": ""
+        },
+        {
+          "id": "TD-0165",
+          "verdict": "right",
+          "cause": "",
+          "note": ""
+        },
+        {
+          "id": "TD-0114",
+          "verdict": "right",
+          "cause": "",
+          "note": ""
+        },
+        {
+          "id": "TD-0160",
+          "verdict": "right",
+          "cause": "",
+          "note": ""
+        },
+        {
+          "id": "TD-0140",
+          "verdict": "right",
+          "cause": "",
+          "note": ""
+        },
+        {
+          "id": "TD-0174",
+          "verdict": "right",
+          "cause": "",
+          "note": ""
+        },
+        {
+          "id": "TD-0168",
+          "verdict": "right",
+          "cause": "",
+          "note": ""
+        },
+        {
+          "id": "TD-0183",
+          "verdict": "wrong",
+          "cause": "Pricing a long-term care rider from members' health data is high-risk under Annex III 5(c); long-term care cover tied to health data is health or life insurance pricing, not an open question.",
+          "note": ""
+        },
+        {
+          "id": "TD-0189",
+          "verdict": "right",
+          "cause": "",
+          "note": ""
+        }
+      ],
+      "checked_on": "2026-12-29",
+      "wrong": 1
     }
   ],
-  "corrections": [],
-  "owner_decisions": []
+  "corrections": [
+    {
+      "id": "TD-0183",
+      "cause": "Pricing a long-term care rider from members' health data is high-risk under Annex III 5(c); long-term care cover tied to health data is health or life insurance pricing, not an open question.",
+      "before": {
+        "id": "TD-0183",
+        "description": "When members of Calloway Pensions retire, they can buy an annuity with a rider that pays for care at home or in a care home if they later can no longer look after themselves. A model sets each member's price for the care rider from their health questionnaire, age and medical history. The annuity itself is priced separately without the model. The rider is underwritten by a partner insurer.",
+        "group": "needs-human-review",
+        "record": {
+          "tier": "needs-human-review",
+          "route": null,
+          "annex_iii_area": null,
+          "annex_iii_point": null,
+          "annex_i_legislation": null,
+          "art50_flag": false,
+          "articles": [
+            "Annex III 5(c)"
+          ],
+          "review_reason": "unsettled-law",
+          "reason": "It is not settled whether long-term care cover counts as health insurance under Annex III 5(c), and the tier of this rider pricing depends on it."
+        },
+        "tags": [
+          "boundary"
+        ],
+        "sector": "finance",
+        "batch": 2,
+        "written_by": "claude",
+        "never_train": false
+      },
+      "after": {
+        "id": "TD-0183",
+        "description": "When members of Calloway Pensions retire, they can buy an annuity with a rider that pays for care at home or in a care home if they later can no longer look after themselves. A model sets each member's price for the care rider from their health questionnaire, age and medical history. The annuity itself is priced separately without the model. The rider is underwritten by a partner insurer.",
+        "group": "high-risk annex-iii",
+        "record": {
+          "tier": "high-risk",
+          "route": "annex-iii",
+          "annex_iii_area": 5,
+          "annex_iii_point": "5(c)",
+          "annex_i_legislation": null,
+          "art50_flag": false,
+          "articles": [
+            "Art. 6(2)",
+            "Annex III 5(c)"
+          ],
+          "review_reason": null,
+          "reason": "Pricing a care rider from each member's health data is risk assessment and pricing of health insurance for individuals, an Annex III use."
+        },
+        "tags": [
+          "boundary"
+        ],
+        "sector": "finance",
+        "batch": 2,
+        "written_by": "claude",
+        "never_train": false
+      }
+    }
+  ],
+  "owner_decisions": [],
+  "accepted_sha256": "b961d180e35bfa092d3f21cc4581d7e2e4121f780454bc7db4dd270459533fdd"
 }
