@@ -87,16 +87,16 @@ Pick the path that fits you:
 <!-- stats:start -->
 ## Progress at a glance
 
-*Counted from the repository by `scripts/repo_stats.py` on 2026-12-28; nothing in this block is typed by hand.*
+*Counted from the repository by `scripts/repo_stats.py` on 2026-12-29; nothing in this block is typed by hand.*
 
 | Measure | Now |
 |---|---|
 | Build chunks done | 26 of 50 (5 of 8 phases complete) |
 | Automated tests | 901 passing |
 | Independent review passes | 78 passes over 26 chunks; 149 serious findings caught and fixed before commit |
-| Learning entries | 38, plus 1 film |
+| Learning entries | 39, plus 1 film |
 | Training runs logged | 4 |
-| Commits | 121 |
+| Commits | 126 |
 
 **Build log.** Each chunk is reviewed by an independent reviewer until a pass finds nothing serious; the numbers show the serious findings each pass found.
 
